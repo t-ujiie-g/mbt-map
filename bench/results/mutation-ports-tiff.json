@@ -1,0 +1,767 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/tiff",
+  "target": "wasm-gc",
+  "tests": 106,
+  "generated": 1059,
+  "sampled": 1059,
+  "seed": null,
+  "killed": 1006,
+  "timeout": 6,
+  "crash": 1,
+  "survived": 40,
+  "invalid": 6,
+  "score": 0.9620132953466287,
+  "seconds": 673,
+  "perTest": {
+    "block_test.mbt: lzw decodes a code naming the entry it is about to add": {
+      "kills": 64,
+      "unique": 2
+    },
+    "block_test.mbt: lzw adds an entry after a literal zero": {
+      "kills": 60,
+      "unique": 0
+    },
+    "block_test.mbt: lzw ends with its data when no end code comes, missing bits read as zeros": {
+      "kills": 56,
+      "unique": 0
+    },
+    "block_test.mbt: lzw starts its table again at a clear code and ends at an end code after one": {
+      "kills": 60,
+      "unique": 1
+    },
+    "block_test.mbt: lzw takes data that starts without a clear code, adding no entry for its first code": {
+      "kills": 62,
+      "unique": 1
+    },
+    "block_test.mbt: lzw widens its codes at 511, 1023 and 2047 entries and stays at 12 bits": {
+      "kills": 75,
+      "unique": 0
+    },
+    "block_test.mbt: lzw adds no entry to a full table": {
+      "kills": 66,
+      "unique": 1
+    },
+    "block_test.mbt: lzw repeats a literal zero for a code naming the entry it is about to add": {
+      "kills": 58,
+      "unique": 2
+    },
+    "block_test.mbt: lzw reads a whole byte of bits past its data as zeros": {
+      "kills": 56,
+      "unique": 1
+    },
+    "block_test.mbt: lzw reads no code once it has the size asked": {
+      "kills": 53,
+      "unique": 0
+    },
+    "block_test.mbt: packbits copies 1 to 128 literal bytes and repeats a byte 2 to 128 times": {
+      "kills": 21,
+      "unique": 2
+    },
+    "block_test.mbt: packbits stops at the end of truncated data and at the size asked": {
+      "kills": 20,
+      "unique": 4
+    },
+    "block_test.mbt: unpredict adds whole samples of each byte order, carrying between their bytes": {
+      "kills": 39,
+      "unique": 1
+    },
+    "block_test.mbt: unpredict adds each sample to the same sample of the pixel before": {
+      "kills": 19,
+      "unique": 1
+    },
+    "block_test.mbt: unpredict takes a block of fewer rows than its height, or of none": {
+      "kills": 22,
+      "unique": 3
+    },
+    "block_test.mbt: unpredict gives each row of 32-bit floats from its byte planes": {
+      "kills": 30,
+      "unique": 0
+    },
+    "block_test.mbt: unpack_bits gives samples of 9 to 16 bits two bytes and wider ones four": {
+      "kills": 41,
+      "unique": 6
+    },
+    "block_test.mbt: unpack_bits reads each row's samples of every pixel from a byte boundary": {
+      "kills": 38,
+      "unique": 1
+    },
+    "block_test.mbt: unpack_bits names the byte of the first sample a short block lacks": {
+      "kills": 22,
+      "unique": 3
+    },
+    "block_test.mbt: Window decodes LZW (5) and PackBits (32773) blocks, not ones the host decoded": {
+      "kills": 221,
+      "unique": 0
+    },
+    "block_test.mbt: Window decodes a block to the bytes of every sample of its pixels": {
+      "kills": 178,
+      "unique": 1
+    },
+    "block_test.mbt: Window decodes no more than the bytes of its block, one sample's with planar 2": {
+      "kills": 248,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff reads the same directory in both byte orders, TIFF and BigTIFF": {
+      "kills": 136,
+      "unique": 0
+    },
+    "directory_test.mbt: a BigTIFF entry holds eight bytes of values, its offsets 64 bits": {
+      "kills": 126,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff reads each tag it takes by its number": {
+      "kills": 153,
+      "unique": 7
+    },
+    "directory_test.mbt: read_tiff gives geotiff's defaults for the tags a directory lacks": {
+      "kills": 112,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff reads a short ASCII no-data value from its entry": {
+      "kills": 101,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff passes over entries of no values, unknown types and tags it does not take": {
+      "kills": 110,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff takes 16777216 values of a tag and refuses one more": {
+      "kills": 60,
+      "unique": 4
+    },
+    "directory_test.mbt: read_tiff names the byte it needs past a truncated header or directory": {
+      "kills": 135,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff names the end of a tag's values past the bytes it has": {
+      "kills": 111,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff refuses a BigTIFF header of other offset sizes or too many entries": {
+      "kills": 52,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff refuses mixed byte order marks and a big-endian file of another version": {
+      "kills": 23,
+      "unique": 1
+    },
+    "directory_test.mbt: read_tiff reads 256 directories in file order and refuses one more": {
+      "kills": 107,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff refuses a width or height of zero, below it or of 2^31": {
+      "kills": 120,
+      "unique": 2
+    },
+    "directory_test.mbt: read_tiff takes 1 to 64 samples per pixel": {
+      "kills": 109,
+      "unique": 2
+    },
+    "directory_test.mbt: read_tiff gives each sample its bits and format, checking only the samples there are": {
+      "kills": 124,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff takes planar configurations 1 and 2, a block per sample with 2": {
+      "kills": 112,
+      "unique": 3
+    },
+    "directory_test.mbt: read_tiff refuses tiles of no size or more than 4096 pixels past the image": {
+      "kills": 109,
+      "unique": 6
+    },
+    "directory_test.mbt: read_tiff takes blocks of 2^26 pixels and 2^28 bytes and refuses larger": {
+      "kills": 133,
+      "unique": 5
+    },
+    "directory_test.mbt: a strip is as wide as its image and no taller, the whole image without RowsPerStrip": {
+      "kills": 103,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff refuses fewer offsets or byte counts than blocks": {
+      "kills": 105,
+      "unique": 0
+    },
+    "directory_test.mbt: read_tiff refuses a directory without a width or a height": {
+      "kills": 43,
+      "unique": 1
+    },
+    "limits_test.mbt: read_tiff refuses what is no TIFF or holds no image": {
+      "kills": 36,
+      "unique": 0
+    },
+    "limits_test.mbt: read_tiff refuses tags and sizes out of range": {
+      "kills": 105,
+      "unique": 0
+    },
+    "limits_test.mbt: read_tiff refuses bits per sample out of range, not missing ones": {
+      "kills": 124,
+      "unique": 1
+    },
+    "limits_test.mbt: blocks whose bytes pass the limit are refused, without wrapping": {
+      "kills": 128,
+      "unique": 2
+    },
+    "limits_test.mbt: images near 2^31 pixels count their blocks without wrapping": {
+      "kills": 131,
+      "unique": 0
+    },
+    "limits_test.mbt: a GeoKey directory's count is capped by its values": {
+      "kills": 124,
+      "unique": 0
+    },
+    "limits_test.mbt: lzw takes empty data and repeated clears and refuses an unknown first code": {
+      "kills": 57,
+      "unique": 0
+    },
+    "limits_test.mbt: unpack_bits refuses blocks shorter than their rows or past the limit": {
+      "kills": 11,
+      "unique": 2
+    },
+    "limits_test.mbt: unpredict refuses rows past a block, however wide": {
+      "kills": 8,
+      "unique": 3
+    },
+    "limits_test.mbt: Window refuses windows, formats and compressions it cannot read": {
+      "kills": 161,
+      "unique": 4
+    },
+    "limits_wbtest.mbt: values read as lists count over all of a file's IFDs": {
+      "kills": 108,
+      "unique": 4
+    },
+    "limits_wbtest.mbt: geo_keys reads only the keys its directory holds": {
+      "kills": 24,
+      "unique": 0
+    },
+    "limits_wbtest.mbt: band_bytes has no size for bits below one": {
+      "kills": 6,
+      "unique": 0
+    },
+    "tiff_test.mbt: read_tiff reads a strip image's directory": {
+      "kills": 111,
+      "unique": 0
+    },
+    "tiff_test.mbt: read_tiff reports what it needs past truncated bytes": {
+      "kills": 50,
+      "unique": 0
+    },
+    "tiff_test.mbt: read_tiff refuses directories that loop and images without size": {
+      "kills": 98,
+      "unique": 0
+    },
+    "tiff_test.mbt: Window copies a block's pixels, filling what lies outside the image": {
+      "kills": 183,
+      "unique": 1
+    },
+    "tiff_test.mbt: Window reads 16-bit samples, predictor 2 and half floats": {
+      "kills": 255,
+      "unique": 0
+    },
+    "tiff_test.mbt: lzw decodes early-change codes and stops at the size asked": {
+      "kills": 67,
+      "unique": 5
+    },
+    "tiff_test.mbt: packbits decodes literal and repeated runs, -128 doing nothing": {
+      "kills": 26,
+      "unique": 3
+    },
+    "tiff_test.mbt: unpredict undoes horizontal and floating-point differencing": {
+      "kills": 42,
+      "unique": 2
+    },
+    "tiff_test.mbt: unpack_bits reads samples narrower than a byte, rows on byte boundaries": {
+      "kills": 42,
+      "unique": 0
+    },
+    "tiff_wbtest.mbt: band_bytes follows geotiff's typed arrays": {
+      "kills": 45,
+      "unique": 9
+    },
+    "tiff_wbtest.mbt: row_bytes rounds a row's bits up to whole bytes": {
+      "kills": 5,
+      "unique": 1
+    },
+    "tiff_wbtest.mbt: half_to_float keeps zeros, normals, subnormals, infinities and NaN": {
+      "kills": 35,
+      "unique": 5
+    },
+    "value_wbtest.mbt: value reads the unsigned TIFF 6.0 field types in both byte orders": {
+      "kills": 25,
+      "unique": 2
+    },
+    "value_wbtest.mbt: value reads the signed field types as two's complement from half their range": {
+      "kills": 30,
+      "unique": 11
+    },
+    "value_wbtest.mbt: value reads rationals as quotients and floats by their bits": {
+      "kills": 45,
+      "unique": 20
+    },
+    "value_wbtest.mbt: value is zero for field types TIFF does not define": {
+      "kills": 3,
+      "unique": 0
+    },
+    "value_wbtest.mbt: type_size gives the bytes of field types 1 to 13 and 16 to 18, else zero": {
+      "kills": 23,
+      "unique": 5
+    },
+    "value_wbtest.mbt: need takes ranges ending at the last byte and names the end of longer ones": {
+      "kills": 9,
+      "unique": 1
+    },
+    "value_wbtest.mbt: geo_keys takes a directory shorter than its header as empty": {
+      "kills": 3,
+      "unique": 0
+    },
+    "value_wbtest.mbt: geo_keys reads the projected, geographic and raster type keys": {
+      "kills": 29,
+      "unique": 0
+    },
+    "value_wbtest.mbt: geo_keys passes over keys whose value lies in another tag": {
+      "kills": 26,
+      "unique": 1
+    },
+    "value_wbtest.mbt: geo_keys takes codes 1 to 32766, a projected one first": {
+      "kills": 36,
+      "unique": 11
+    },
+    "window_wbtest.mbt: Window places a tiled image's blocks by column, then row": {
+      "kills": 70,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window copies only the pixels of a block inside it": {
+      "kills": 87,
+      "unique": 1
+    },
+    "window_wbtest.mbt: Window leaves what a tile holds past the image's edge": {
+      "kills": 76,
+      "unique": 2
+    },
+    "window_wbtest.mbt: the last strip of an image holds the rows left over": {
+      "kills": 69,
+      "unique": 0
+    },
+    "window_wbtest.mbt: across and down round a partial block up and count an exact fit once": {
+      "kills": 5,
+      "unique": 0
+    },
+    "window_wbtest.mbt: sample_bytes rounds bits up to whole bytes": {
+      "kills": 4,
+      "unique": 0
+    },
+    "window_wbtest.mbt: pixel_bytes sums the samples of a pixel, or takes one sample's with planar 2": {
+      "kills": 10,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window splits a pixel's samples into bands in the order asked": {
+      "kills": 93,
+      "unique": 1
+    },
+    "window_wbtest.mbt: Window gives big-endian 32-bit samples as little-endian": {
+      "kills": 52,
+      "unique": 0
+    },
+    "window_wbtest.mbt: with planar 2 a block holds one sample, the samples' blocks in turn": {
+      "kills": 84,
+      "unique": 0
+    },
+    "window_wbtest.mbt: predictor 2 differences each sample from the pixel before": {
+      "kills": 106,
+      "unique": 6
+    },
+    "window_wbtest.mbt: predictor 3 gives little-endian floats whatever the file's byte order": {
+      "kills": 111,
+      "unique": 3
+    },
+    "window_wbtest.mbt: a predictor is refused for samples of different sizes, an unknown one ignored": {
+      "kills": 55,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window unpacks samples narrower than a byte, a short last strip too": {
+      "kills": 105,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window gives 12-bit samples of a big-endian file as little-endian": {
+      "kills": 90,
+      "unique": 1
+    },
+    "window_wbtest.mbt: Window unpacks every sample of a pixel, or one sample's block with planar 2": {
+      "kills": 107,
+      "unique": 6
+    },
+    "window_wbtest.mbt: Window widens half floats of either byte order": {
+      "kills": 98,
+      "unique": 6
+    },
+    "window_wbtest.mbt: Window names the first pixel a short block lacks": {
+      "kills": 64,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window::new takes an empty window and refuses one turned inside out": {
+      "kills": 22,
+      "unique": 0
+    },
+    "window_wbtest.mbt: Window::new takes sides up to 268435456 pixels": {
+      "kills": 23,
+      "unique": 7
+    },
+    "window_wbtest.mbt: Window::new fills bands with a value in the samples' format, zero for NaN": {
+      "kills": 45,
+      "unique": 2
+    },
+    "window_wbtest.mbt: Window::empty fills one block's pixels, with zero for NaN": {
+      "kills": 62,
+      "unique": 1
+    },
+    "window_wbtest.mbt: store truncates toward zero and wraps integers as a typed array does": {
+      "kills": 12,
+      "unique": 2
+    },
+    "window_wbtest.mbt: store writes zero for integers that are not finite": {
+      "kills": 4,
+      "unique": 1
+    },
+    "window_wbtest.mbt: store writes floats by their bits, rounded to float32 in four bytes": {
+      "kills": 16,
+      "unique": 4
+    },
+    "window_wbtest.mbt: with planar 2 the blocks of a sample follow all those of the sample before": {
+      "kills": 68,
+      "unique": 1
+    },
+    "window_wbtest.mbt: predictor 2 adds the samples of a big-endian file in its byte order": {
+      "kills": 101,
+      "unique": 1
+    },
+    "window_wbtest.mbt: Window::new counts the bytes of its samples against the limit": {
+      "kills": 15,
+      "unique": 1
+    }
+  },
+  "survivors": [
+    {
+      "file": "block.mbt",
+      "line": 24,
+      "op": "int",
+      "from": "4096",
+      "to": "4097",
+      "code": "const LZW_MAX : Int32 = 4096"
+    },
+    {
+      "file": "block.mbt",
+      "line": 33,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "for i in 0..<LZW_CLEAR {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 62,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "while c != LZW_MAX && len < LZW_MAX {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 78,
+      "op": "if",
+      "from": "size < LZW_MAX",
+      "to": "true",
+      "code": "if size < LZW_MAX {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 78,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if size < LZW_MAX {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 84,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let mut old = -1"
+    },
+    {
+      "file": "block.mbt",
+      "line": 97,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if code > LZW_CLEAR {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 122,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "old = -1"
+    },
+    {
+      "file": "block.mbt",
+      "line": 129,
+      "op": "if",
+      "from": "n == max",
+      "to": "false",
+      "code": "if n == max {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 139,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let out = Array(capacity=@cmp.minimum(max, data.length() * 2))"
+    },
+    {
+      "file": "block.mbt",
+      "line": 139,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "let out = Array(capacity=@cmp.minimum(max, data.length() * 2))"
+    },
+    {
+      "file": "block.mbt",
+      "line": 141,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "while i < data.length() && out.length() < max {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 181,
+      "op": "int",
+      "from": "0L",
+      "to": "1L",
+      "code": "if size <= 0L || b.length() == 0 {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 199,
+      "op": "int",
+      "from": "0L",
+      "to": "1L",
+      "code": "let mut v = 0L"
+    },
+    {
+      "file": "block.mbt",
+      "line": 245,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if bytes > MAX_BLOCK_BYTES.to_int64() {"
+    },
+    {
+      "file": "block.mbt",
+      "line": 302,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "1 if bits >= 1 && bits <= 16 => 2"
+    },
+    {
+      "file": "block.mbt",
+      "line": 302,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "1 if bits >= 1 && bits <= 16 => 2"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 23,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "const MAX_FILE_VALUES : Int32 = 4 * MAX_VALUES"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 171,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "(y + 1).to_int64() * self.block_height.to_int64() <= self.height.to_int64() {"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 249,
+      "op": "int",
+      "from": "9223372036854775808",
+      "to": "9223372036854775809",
+      "code": "17 => signed(self.uint(at, 8), 9223372036854775808)"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 325,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "let t0 : Tiff = { b, little, big: false, values: 0, max_values, }"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 325,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let t0 : Tiff = { b, little, big: false, values: 0, max_values, }"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 580,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if dir.length() < 4 {"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 580,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "if dir.length() < 4 {"
+    },
+    {
+      "file": "ifd.mbt",
+      "line": 602,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "} else if geographic >= 1 && geographic <= 32766 && projected == 0 {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 35,
+      "op": "if",
+      "from": "v.is_nan() || v.is_inf()",
+      "to": "false",
+      "code": "} else if v.is_nan() || v.is_inf() {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 35,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "} else if v.is_nan() || v.is_inf() {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 38,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let t = if v < 0.0 { -(-v).floor() } else { v.floor() }"
+    },
+    {
+      "file": "window.mbt",
+      "line": 40,
+      "op": "if",
+      "from": "m < 0.0",
+      "to": "true",
+      "code": "(if m < 0.0 { m + 4294967296.0 } else { m }).to_int64()"
+    },
+    {
+      "file": "window.mbt",
+      "line": 40,
+      "op": "if",
+      "from": "m < 0.0",
+      "to": "false",
+      "code": "(if m < 0.0 { m + 4294967296.0 } else { m }).to_int64()"
+    },
+    {
+      "file": "window.mbt",
+      "line": 40,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "(if m < 0.0 { m + 4294967296.0 } else { m }).to_int64()"
+    },
+    {
+      "file": "window.mbt",
+      "line": 40,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "(if m < 0.0 { m + 4294967296.0 } else { m }).to_int64()"
+    },
+    {
+      "file": "window.mbt",
+      "line": 69,
+      "op": "int",
+      "from": "0L",
+      "to": "1L",
+      "code": "let mut total = 0L"
+    },
+    {
+      "file": "window.mbt",
+      "line": 80,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if total > MAX_WINDOW_BYTES.to_int64() {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 151,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if img.formats[0] == 1 && bits0 % 8 != 0 && bits0 <= 32 {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 151,
+      "op": "int",
+      "from": "32",
+      "to": "33",
+      "code": "if img.formats[0] == 1 && bits0 % 8 != 0 && bits0 <= 32 {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 169,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "self.copy(FixedArray::make(0, b'\\x00'), bx, by, sample, true, Some(v))"
+    },
+    {
+      "file": "window.mbt",
+      "line": 169,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "self.copy(FixedArray::make(0, b'\\x00'), bx, by, sample, true, Some(v))"
+    },
+    {
+      "file": "window.mbt",
+      "line": 254,
+      "op": "if",
+      "from": "k >= src",
+      "to": "false",
+      "code": "band[out * size + k] = if k >= src {"
+    },
+    {
+      "file": "window.mbt",
+      "line": 254,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "band[out * size + k] = if k >= src {"
+    }
+  ]
+}

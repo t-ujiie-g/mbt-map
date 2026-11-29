@@ -58,33 +58,6 @@ fn error_of(f : () -> Unit raise @tiff.TiffError) -> String {
 }
 
 ///|
-/// The directory of a 1 x 1 image in one `tile` x `tile` tile.
-fn tile_entries(tile : Int32) -> Array[(Int32, Int32, Int32, Int32)] {
-  [
-    (256, 3, 1, 1),
-    (257, 3, 1, 1),
-    (258, 3, 1, 8),
-    (259, 3, 1, 1),
-    (277, 3, 1, 1),
-    (322, 3, 1, tile),
-    (323, 3, 1, tile),
-    (324, 4, 1, 8),
-    (325, 4, 1, 6),
-  ]
-}
-
-///|
-test "read_tiff refuses a tile far larger than its image" {
-  let (images, _) = @tiff.read_tiff(tiff_of(tile_entries(4096)))
-  assert_eq(images[0].block_width, 4096)
-  assert_true(
-    error_of(() => @tiff.read_tiff(tiff_of(tile_entries(4098))) |> ignore).contains(
-      "invalid tile size",
-    ),
-  )
-}
-
-///|
 test "read_tiff reads a strip image's directory" {
   let (images, little) = @tiff.read_tiff(strip_tiff([]))
   assert_true(little)
@@ -111,7 +84,7 @@ test "read_tiff reports what it needs past truncated bytes" {
     Truncated(n) => n
     _ => -1.0
   }
-  assert_true(need > 20.0 && need <= t.length().to_double())
+  assert_eq(need, 116)
   assert_eq(
     error_of(() => @tiff.read_tiff(b"GIF89a..") |> ignore),
     "malformed TIFF at 0: not a TIFF file",
