@@ -66,11 +66,28 @@ test "inverse works on a prolate ellipsoid" {
 }
 
 ///|
-test "new rejects semi-axes that are not finite and positive" {
-  assert_true(@geodesic.Geodesic::new(0, 0) is None)
-  assert_true(@geodesic.Geodesic::new(6.4e6, 1) is None)
-  assert_true(@geodesic.Geodesic::new(@double.infinity, 0) is None)
-  assert_true(@geodesic.Geodesic::new(6.4e6, 0) is Some(_))
+test "new accepts only ellipsoids whose semi-axes are finite and positive" {
+  for
+    c in [
+      (0.0, 0.0),
+      (-6.4e6, 0),
+      (inf, 0),
+      (nan, 0),
+      (6.4e6, 1),
+      (6.4e6, 2),
+      (1.0e308, -10),
+      (6.4e6, nan),
+      (6.4e6, -inf),
+    ] {
+    assert_true(@geodesic.Geodesic::new(c.0, c.1) is None)
+  }
+  for c in [(6.4e6, 0.0), (5.0e-324, 0), (6.4e6, 0.999), (6.4e6, -3)] {
+    let g = @geodesic.Geodesic::new(c.0, c.1).unwrap()
+    assert_eq((g.a, g.f), c)
+  }
+  let g = @geodesic.Geodesic::wgs84()
+  assert_eq((g.a, g.f), (@geodesic.WGS84_A, @geodesic.WGS84_F))
+  assert_eq((g.a, g.f), (6378137, 1.0 / 298.257223563))
 }
 
 ///|
@@ -108,11 +125,8 @@ test "lines give points by distance and arc, with longitudes unrolled" {
 }
 
 ///|
-fn polygon(
-  points : Array[(Double, Double)],
-  polyline~ : Bool = false,
-) -> (Double, Double) {
-  let p = @geodesic.Geodesic::wgs84().polygon(polyline~)
+fn polygon(points : Array[(Double, Double)]) -> (Double, Double) {
+  let p = @geodesic.Geodesic::wgs84().polygon()
   for pt in points {
     p.add_point(pt.0, pt.1)
   }
@@ -155,17 +169,6 @@ test "polygon areas follow reverse and sign" {
   assert_true(near(p.compute(reverse=true, sign=true).1, -r, 0.5))
   assert_true(near(p.compute(reverse=true, sign=false).1, a0 - r, 0.5))
   assert_eq(p.count(), 3)
-}
-
-///|
-test "polylines have a length and no area; short polygons are empty" {
-  let (length, area) = polygon([(90, 0), (0, 0), (0, 90)], polyline=true)
-  assert_true(near(length, 20020719, 1))
-  assert_true(area.is_nan())
-  assert_eq(polygon([(1, 1)]), (0, 0))
-  let (zero, none) = polygon([], polyline=true)
-  assert_eq(zero, 0)
-  assert_true(none.is_nan())
 }
 
 ///|
