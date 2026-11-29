@@ -6,6 +6,7 @@
     "build:moon": "cd .. && for t in wasm-gc js; do moon build bench/entry --release --target $t || exit 1; done && moon build worker bench/worker/compile_entry analysis_worker geometry_worker relate_worker shapes_worker surface_worker viewshed_worker route_worker proj_worker table_worker geodesic_worker data_worker arrow_worker parquet_worker zstd_worker geotiff_worker services_worker --release --target wasm-gc && moon build bundle/main bench/expr --release --target js",
     "test": "node --test lib/*.test.mjs",
     "moonbit:style": "node moonbit/gen-style.mjs",
+    "mutation": "node mutation/run.mjs",
     "fixtures": "node maplibre/fetch-tiles.mjs",
     "maplibre:parse": "node maplibre/parse-tile.mjs",
     "maplibre": "node maplibre/run.mjs --runs=5 && node maplibre/run.mjs --runs=5 --uncapped && node maplibre/run.mjs --runs=5 --throttle=4 && node maplibre/run.mjs --runs=5 --throttle=4 --uncapped",

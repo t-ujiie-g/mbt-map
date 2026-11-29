@@ -128,6 +128,8 @@ A `.mbt` file over ~500 lines is a smell, not a rule. Split only at a logical bo
 ### 7.4 Test adequacy
 §6 holds: golden tests at every decode/tessellation boundary, the area check for tessellation, every error path covered. Tests assert on values, not just shapes, and pass on all four targets.
 
+In the review after a phase, run `npm --prefix bench run mutation -- <package dir>…` on the packages it added (`docs/dev/COMMANDS.md`), read each survivor (a test gap, an equivalent change or dead code) and each test that is the only one to catch nothing, and fix the tests. The score is a reading aid, not a gate, and it is not part of CI.
+
 ### 7.5 Performance
 - Hot paths stay allocation-free (§4).
 - A refactor touching a hot path reruns the relevant bench and records any regression in PROGRESS.md before merging.

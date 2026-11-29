@@ -15,6 +15,7 @@ Where things stand, decisions and open issues. The development history before th
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
 - **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
+- **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。ほかのパッケージへ広げるかはこの結果を見てから。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -76,6 +77,25 @@ padding の段階が足したもの（`core`・`globe`・`map`・`bundle/main`�
 - 文書とコメント（§7.6、§7.7）：3 行を超えるコメントは段階の前と同じ 47。`.mbti` の差分は `Padding::none` と `CameraTarget::padding_from` だけ。
 - セキュリティ（§8）：`npm audit` は `npm/`・`bench/` とも 0 件、Dependabot の開いている警告 0 件。依存は足していない。padding はファサード（TypeError）と要素（厳密な読み取り）とエンジン（`Padding::valid`：有限で 0 以上）の 3 か所で確かめる。例の追加は `textContent` と属性だけで、データから HTML を作らない。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1026、wasm-gc 1039、js 1086、native 1026）、npm のテスト 479、bench のテスト 23、`camera:golden`・`globe:golden`・`padding:golden`、pack test。`mbt-map` 169.9KB（予算 172KB）。
+
+## ミューテーションテスト（2026-11-29、Mac）
+
+きっかけはユーザーの懸念（AI に任せた開発で無駄なテストがあるのでは）。進め方は 2026-11-29 にユーザーと決めた：CI には入れず `bench/` の手元のコマンドにして、段階の後の点検で抜き取りで回す（AGENTS.md §7.4）。ほかのパッケージへ広げるのはこの結果を見てから。
+
+- 道具：`npm --prefix bench run mutation -- <パッケージ>`（`bench/mutation/run.mjs`、変異の生成は `bench/lib/mutants.mjs`）。HEAD の使い捨ての作業ツリーに手元のパッケージを重ね、コードを 1 か所ずつ変えて（比較・算術の演算子、`&&`/`||`、真偽と整数のリテラル、`if` の条件）そのパッケージのテストを回す。テストが気づかなかった変更（生存）と、テストごとの検出数・そのテストだけが検出した数を出す。依存は足していない（mooncakes の `f4ah6o/turtles` は作者 1 人・約 2 か月・`moon.work` の扱いが未確認、`Magic486/moon_mutest` は 4 か月半更新なし）。
+- 結果（全変異、wasm-gc、`bench/results/mutation-ports-pbf.json`・`mutation-ports-robust.json`）：
+
+  | | 変異 | 前 | 後 |
+  | --- | --- | --- | --- |
+  | `ports/pbf` | 286 | 208 検出・78 生存（72.7%） | 263 検出・23 生存（92.0%） |
+  | `ports/robust` | 246 | 165 検出・81 生存（67.1%） | 同じ（テストを 1 つ消しても変わらない） |
+
+- 無駄だったテスト（17 個中）：`robust` の「orient2d sign tells clockwise…」（同じ 2 つの呼び出しがビット一致の表の先頭にある。消した）。`pbf` の「read_varint32 decodes 1 to 5 byte varints」は書いて読む往復で、検出がすべて別のテストと重なっていた（実バイトと突き合わせる形に直した）。「…10-byte negative int32」は値が `-2` で、`shift < 32` の条件を外しても落ちなかった（下位に 0 のビットがある値を足した）。
+- 見つかったテストの穴（`pbf`、足した）：「最初のエラーを保つ」が 2 回とも同じエラーで保持を確かめていなかった、失敗した入れ子の後の `exit`、`reset` の境界（負の始点、終点が始点より前、空の範囲、終点がちょうど末尾）、途中で切れた `read_varint64`、末尾ちょうどで終わる fixed32/64、長さ 0 のフィールド（`read_bytes`・`enter`・`read_len_start`）、ワイヤ型とタグの値（書く側と読む側が同じ定数を使う往復だけだった）、UTF-8 の先頭バイトと継続バイトの範囲（有効な 2 バイト列や `E0`・`ED`・`F1`〜`F4` の入力が無かった）。コードの不具合は見つかっていない。
+- 残った生存：`pbf` の 23 件は読んで、挙動が変わらない変更と判断した（1 バイトの近道を外す、`return -1` を `-2` に、7 の倍数しか取らない `shift` の `< 32` を `<= 32` に、使われない組の要素、確保する配列の初期値）。`robust` の 81 件は誤差の上限の定数、段階の打ち切り（通さなくても最後の厳密な段が同じ値を出す）、展開の下位の語で、39 行の表は符号と最上位の語しか縛っていない。そのままにした。
+- 限界：テキスト単位の変異で、文の削除や戻り値の差し替えはしない。パッケージの中のテストしか数えない（`bench/` のゴールデンで守られている分は見えない）。wasm-gc だけ（`*_js.mbt` と js 専用の `map`・`render_webgl2` は測れない）。スコアは目安で、門にしない。
+- かかる時間：変異 1 つ約 0.3 秒（`pbf` 全部で約 95 秒）。全体では変異が約 6〜8 万で 7〜15 時間、パッケージごとに 150 の抜き取りで 1〜1.5 時間の見込み。
+- 確かめ：`moon test --target all`（`pbf` 14 → 17、`robust` 3 → 2）、bench のテスト（23 → 30）。
 
 ## MoonBit 1.0 RC（2026-11-29〜、Mac）
 

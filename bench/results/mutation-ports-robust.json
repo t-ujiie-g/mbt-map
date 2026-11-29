@@ -1,0 +1,679 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/robust",
+  "target": "wasm-gc",
+  "tests": 2,
+  "generated": 246,
+  "sampled": 246,
+  "seed": null,
+  "killed": 161,
+  "timeout": 4,
+  "crash": 0,
+  "survived": 81,
+  "invalid": 0,
+  "score": 0.6707317073170732,
+  "seconds": 138,
+  "perTest": {
+    "orient2d_test.mbt: orient2d matches robust-predicates bit for bit": {
+      "kills": 155,
+      "unique": 131
+    },
+    "orient2d_test.mbt: orient2d propagates NaN and infinities as robust-predicates does": {
+      "kills": 34,
+      "unique": 10
+    }
+  },
+  "survivors": [
+    {
+      "file": "orient2d.mbt",
+      "line": 11,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let resulterrbound : Double = (3.0 + 8.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 11,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let resulterrbound : Double = (3.0 + 8.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 11,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let resulterrbound : Double = (3.0 + 8.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 14,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let ccwerrbound_a : Double = (3.0 + 16.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 17,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let ccwerrbound_b : Double = (2.0 + 12.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 17,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let ccwerrbound_b : Double = (2.0 + 12.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 17,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let ccwerrbound_b : Double = (2.0 + 12.0 * epsilon) * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 20,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let ccwerrbound_c : Double = (9.0 + 64.0 * epsilon) * epsilon * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 20,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let ccwerrbound_c : Double = (9.0 + 64.0 * epsilon) * epsilon * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 20,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let ccwerrbound_c : Double = (9.0 + 64.0 * epsilon) * epsilon * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 20,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let ccwerrbound_c : Double = (9.0 + 64.0 * epsilon) * epsilon * epsilon"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 23,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "let b_exp : FixedArray[Double] = FixedArray::make(4, 0.0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 26,
+      "op": "int",
+      "from": "8",
+      "to": "9",
+      "code": "let c1_exp : FixedArray[Double] = FixedArray::make(8, 0.0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 29,
+      "op": "int",
+      "from": "12",
+      "to": "13",
+      "code": "let c2_exp : FixedArray[Double] = FixedArray::make(12, 0.0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 32,
+      "op": "int",
+      "from": "16",
+      "to": "17",
+      "code": "let d_exp : FixedArray[Double] = FixedArray::make(16, 0.0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 35,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "let u_exp : FixedArray[Double] = FixedArray::make(4, 0.0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 62,
+      "op": "if",
+      "from": "(fnow > enow) == (fnow > -enow)",
+      "to": "true",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 62,
+      "op": "if",
+      "from": "(fnow > enow) == (fnow > -enow)",
+      "to": "false",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 62,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 62,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 62,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 68,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "findex += 1"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 72,
+      "op": "if",
+      "from": "eindex < elen && findex < flen",
+      "to": "true",
+      "code": "if eindex < elen && findex < flen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 72,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if eindex < elen && findex < flen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 72,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "if eindex < elen && findex < flen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 72,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if eindex < elen && findex < flen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 75,
+      "op": "if",
+      "from": "(fnow > enow) == (fnow > -enow)",
+      "to": "true",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 75,
+      "op": "if",
+      "from": "(fnow > enow) == (fnow > -enow)",
+      "to": "false",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 75,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 75,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 75,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 76,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "qnew = enow + q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 77,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "hh = q - (qnew - enow)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 81,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "qnew = fnow + q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 82,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "hh = q - (qnew - fnow)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 87,
+      "op": "if",
+      "from": "hh != 0.0",
+      "to": "true",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 87,
+      "op": "if",
+      "from": "hh != 0.0",
+      "to": "false",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 87,
+      "op": "rel",
+      "from": "!=",
+      "to": "==",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 89,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "hindex += 1"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 91,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "while eindex < elen && findex < flen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 93,
+      "op": "if",
+      "from": "(fnow > enow) == (fnow > -enow)",
+      "to": "false",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 93,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 93,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if (fnow > enow) == (fnow > -enow) {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 95,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "bvirt = qnew - q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 96,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "hh = q - (qnew - bvirt) + (enow - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 96,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "hh = q - (qnew - bvirt) + (enow - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 101,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "bvirt = qnew - q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 102,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "hh = q - (qnew - bvirt) + (fnow - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 107,
+      "op": "if",
+      "from": "hh != 0.0",
+      "to": "true",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 115,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let bvirt = qnew - q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 116,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let hh = q - (qnew - bvirt) + (enow - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 120,
+      "op": "if",
+      "from": "hh != 0.0",
+      "to": "true",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 127,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let bvirt = qnew - q"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 128,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let hh = q - (qnew - bvirt) + (fnow - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 132,
+      "op": "if",
+      "from": "hh != 0.0",
+      "to": "true",
+      "code": "if hh != 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 137,
+      "op": "if",
+      "from": "q != 0.0 || hindex == 0",
+      "to": "true",
+      "code": "if q != 0.0 || hindex == 0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 147,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "for i in 1..<elen {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 183,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let mut i = s0 - t0"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 184,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let mut bvirt = s0 - i"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 185,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "out[0] = s0 - (i + bvirt) + (bvirt - t0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 185,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "out[0] = s0 - (i + bvirt) + (bvirt - t0)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 191,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "out[1] = z - (i + bvirt) + (bvirt - t1)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 191,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "out[1] = z - (i + bvirt) + (bvirt - t1)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 191,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "out[1] = z - (i + bvirt) + (bvirt - t1)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 193,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "bvirt = u3 - j"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 194,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "out[2] = j - (u3 - bvirt) + (i - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 194,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "out[2] = j - (u3 - bvirt) + (i - bvirt)"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 222,
+      "op": "if",
+      "from": "det >= errbound || -det >= errbound",
+      "to": "false",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 222,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 222,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 222,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 229,
+      "op": "if",
+      "from": "acxtail == 0.0 && acytail == 0.0 && bcxtail == 0.0 && bcytail == 0.0",
+      "to": "false",
+      "code": "if acxtail == 0.0 && acytail == 0.0 && bcxtail == 0.0 && bcytail == 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 229,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if acxtail == 0.0 && acytail == 0.0 && bcxtail == 0.0 && bcytail == 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 229,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if acxtail == 0.0 && acytail == 0.0 && bcxtail == 0.0 && bcytail == 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 229,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if acxtail == 0.0 && acytail == 0.0 && bcxtail == 0.0 && bcytail == 0.0 {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 232,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "errbound = ccwerrbound_c * detsum + resulterrbound * det.abs()"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 232,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "errbound = ccwerrbound_c * detsum + resulterrbound * det.abs()"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 234,
+      "op": "if",
+      "from": "det >= errbound || -det >= errbound",
+      "to": "false",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 234,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 234,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if det >= errbound || -det >= errbound {"
+    },
+    {
+      "file": "orient2d.mbt",
+      "line": 234,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if det >= errbound || -det >= errbound {"
+    }
+  ]
+}

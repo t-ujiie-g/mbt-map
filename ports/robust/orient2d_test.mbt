@@ -215,9 +215,3 @@ test "orient2d propagates NaN and infinities as robust-predicates does" {
   assert_true(@robust.orient2d(@double.not_a_number, 0, 1, 1, 2, 2).is_nan())
   assert_eq(@robust.orient2d(@double.infinity, 0, 1, 1, 2, 2), @double.infinity)
 }
-
-///|
-test "orient2d sign tells clockwise from counter-clockwise" {
-  assert_true(@robust.orient2d(0, 0, 1, 0, 0, 1) < 0)
-  assert_true(@robust.orient2d(0, 0, 0, 1, 1, 0) > 0)
-}
