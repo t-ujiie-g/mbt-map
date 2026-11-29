@@ -3,7 +3,6 @@
     "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
     "node": "v22.23.4"
   },
-  "note": "Merged from two steps on the same 300 mutants (seed 1): a full run of bench/mutation/run.mjs at 81 tests (221 killed, 74 survived), then its 74 survivors run again against the final 84 tests (8 more killed). perTest counts of tests added or renamed after the full run only include those 74 mutants.",
   "package": "ports/clipper",
   "target": "wasm-gc",
   "tests": 84,
@@ -11,12 +10,12 @@
   "sampled": 300,
   "seed": 1,
   "killed": 214,
-  "timeout": 15,
-  "crash": 0,
+  "timeout": 11,
+  "crash": 4,
   "survived": 66,
   "invalid": 5,
   "score": 0.7762711864406779,
-  "seconds": 3351,
+  "seconds": 4013,
   "perTest": {
     "boolean_test.mbt: counter-clockwise squares fill under every rule but Negative": {
       "kills": 44,
@@ -104,18 +103,18 @@
     },
     "boolean_test.mbt: open paths that start inside a clip or a closed subject": {
       "kills": 45,
-      "unique": 2
+      "unique": 1
     },
     "boolean_test.mbt: a subject inside two nested clips is in or out by the clips' winding": {
-      "kills": 1,
+      "kills": 41,
       "unique": 1
     },
     "boolean_test.mbt: two overlapping diamonds, as subject and clip and as two subjects": {
-      "kills": 2,
+      "kills": 50,
       "unique": 2
     },
     "boolean_test.mbt: open paths whose lowest point is inside nested clips or subjects": {
-      "kills": 3,
+      "kills": 39,
       "unique": 3
     },
     "clipper_test.mbt: collinear points are kept unless told otherwise, and solutions can be reversed": {
@@ -307,7 +306,7 @@
       "unique": 0
     },
     "offset_test.mbt: caps and joins on slanted edges; a nearly straight corner gets one point": {
-      "kills": 54,
+      "kills": 55,
       "unique": 1
     },
     "offset_test.mbt: round joins and ends: arcs on triangles, lines, shrunk and clockwise shapes": {
