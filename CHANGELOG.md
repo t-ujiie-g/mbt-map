@@ -6,6 +6,7 @@ All notable changes to the npm package `mbt-map` and the MoonBit modules `t-ujii
 
 - `mbt-map/data`: a GeoTIFF tag stored as SLONG8 (BigTIFF's signed 64-bit type) with a negative value is read as that value. Small negative values were read as 0.
 - `mbt-map/geodesic`: `densify` counts the point of a zero-length edge (a repeated vertex) against its limit of 1,000,000 points.
+- CRSs: the Bonne projection with a southern standard parallel (`+proj=bonne +lat_1=-30`) converts back to longitude and latitude, as PROJ does. It gave no result.
 
 ## 0.2.1
 

@@ -226,7 +226,7 @@ Part of the architecture reference ([index](ARCHITECTURE.md)). The entry points 
 
 - `proj` (pure) ports proj4js 2.22.0's pipeline (27 projections of lib/projections/, 3- and 7-parameter `towgs84` shifts through WGS 84, prime meridians, units; `npm run proj:golden` against proj4js must stay within 1 mm / 1e-8°).
 - A CRS is a `Definition` (a parsed PROJ string; radians, NaN for a parameter not given) or an EPSG code `Crs::from_epsg` knows (Japan's datums, plane rectangular zones and UTM, WGS 84 UTM, Web Mercator).
-- Where proj4js is plainly wrong the port follows PROJ and says so in a comment (false origins it drops, `+R_A`'s radius).
+- Where proj4js is plainly wrong the port follows PROJ and says so in a comment (false origins it drops, `+R_A`'s radius, Bonne's inverse with a southern standard parallel).
 - Projections give NaN out of reach and `transform` turns that into `None`.
 - Computing goes through `Trig` (call-site default `Trig::moonbit()`): `proj_worker` (proj.wasm, its own size row, loaded by the analysis and data workers on first CRS use) passes the host's `Math`, which leaves core math out of it, computes as proj4js does and is faster than `@math` in wasm-gc (PROGRESS.md).
 - Datasets in the analysis worker are always in 4326; the worker takes coordinates through proj.wasm as f64 pairs (`coords_out` / `with_coords`, `@geom.Table::map_coords`), never Table bytes.
