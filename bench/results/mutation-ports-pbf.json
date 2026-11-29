@@ -1,0 +1,275 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/pbf",
+  "target": "wasm-gc",
+  "tests": 17,
+  "generated": 286,
+  "sampled": 286,
+  "seed": null,
+  "killed": 263,
+  "timeout": 0,
+  "crash": 0,
+  "survived": 23,
+  "invalid": 0,
+  "score": 0.9195804195804196,
+  "seconds": 70,
+  "perTest": {
+    "reader_test.mbt: read_varint32 decodes 1 to 5 byte varints from their wire bytes": {
+      "kills": 29,
+      "unique": 0
+    },
+    "reader_test.mbt: read_varint32 keeps the low 32 bits of a 10-byte negative int32": {
+      "kills": 26,
+      "unique": 1
+    },
+    "reader_test.mbt: varints longer than 10 bytes record VarintTooLong": {
+      "kills": 26,
+      "unique": 4
+    },
+    "reader_test.mbt: a failed read stops at the end and keeps the first error": {
+      "kills": 27,
+      "unique": 6
+    },
+    "reader_test.mbt: a varint cut off by the end of the buffer is UnexpectedEof": {
+      "kills": 21,
+      "unique": 5
+    },
+    "reader_test.mbt: fixed-width fields may end exactly at the end of the buffer": {
+      "kills": 20,
+      "unique": 1
+    },
+    "reader_test.mbt: tags and wire types have protobuf's values": {
+      "kills": 6,
+      "unique": 2
+    },
+    "reader_test.mbt: zigzag and 64-bit integers round-trip": {
+      "kills": 58,
+      "unique": 17
+    },
+    "reader_test.mbt: fixed-width, float, double and bool fields": {
+      "kills": 32,
+      "unique": 5
+    },
+    "reader_test.mbt: strings decode UTF-8 and replace invalid sequences": {
+      "kills": 56,
+      "unique": 1
+    },
+    "reader_test.mbt: read_bytes returns a view over the original buffer": {
+      "kills": 12,
+      "unique": 0
+    },
+    "reader_test.mbt: enter and exit narrow the reader in place, skipping unread fields": {
+      "kills": 23,
+      "unique": 2
+    },
+    "reader_test.mbt: reset repositions a reader and rejects bounds outside the buffer": {
+      "kills": 13,
+      "unique": 6
+    },
+    "reader_test.mbt: skip handles every wire type": {
+      "kills": 23,
+      "unique": 2
+    },
+    "reader_test.mbt: lengths beyond the buffer and group wire types are errors": {
+      "kills": 13,
+      "unique": 2
+    },
+    "reader_test.mbt: read_len_start skips a length-delimited field and gives its start": {
+      "kills": 24,
+      "unique": 5
+    },
+    "reader_test.mbt: read_string replaces each malformed subpart as @utf8.decode_lossy does": {
+      "kills": 127,
+      "unique": 72
+    }
+  },
+  "survivors": [
+    {
+      "file": "reader.mbt",
+      "line": 26,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "self.pos = 0"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 103,
+      "op": "if",
+      "from": "p < self.end",
+      "to": "false",
+      "code": "if p < self.end {"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 105,
+      "op": "if",
+      "from": "b < 0x80",
+      "to": "false",
+      "code": "if b < 0x80 {"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 125,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let v = if shift < 32 { v | ((b & 0x7f) << shift) } else { v }"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 125,
+      "op": "int",
+      "from": "32",
+      "to": "33",
+      "code": "let v = if shift < 32 { v | ((b & 0x7f) << shift) } else { v }"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 189,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 235,
+      "op": "if",
+      "from": "self.error is Some(_)",
+      "to": "false",
+      "code": "if self.error is Some(_) {"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 236,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 236,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 240,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 240,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 250,
+      "op": "if",
+      "from": "len < 0",
+      "to": "false",
+      "code": "if len < 0 {"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 272,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if len < 0 {"
+    },
+    {
+      "file": "reader.mbt",
+      "line": 272,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if len < 0 {"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 10,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let out = FixedArray::make(n, (0 : UInt16))"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 30,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "_ => (0, 0, 0, 0)"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 30,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "_ => (0, 0, 0, 0)"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 30,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "_ => (0, 0, 0, 0)"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 30,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "_ => (0, 0, 0, 0)"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 49,
+      "op": "if",
+      "from": "need == 0",
+      "to": "false",
+      "code": "i = if need == 0 { i + 1 } else { j }"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 49,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "i = if need == 0 { i + 1 } else { j }"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 62,
+      "op": "if",
+      "from": "w == n",
+      "to": "false",
+      "code": "if w == n {"
+    },
+    {
+      "file": "utf8_nonjs.mbt",
+      "line": 65,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let trimmed = FixedArray::make(w, (0 : UInt16))"
+    }
+  ]
+}
