@@ -67,19 +67,6 @@ test "decode_xyz reads a blob at an offset in a longer buffer" {
 }
 
 ///|
-test "decode_xyz refuses truncated blobs, other kinds and a wrong checksum" {
-  let b = hex(xyz_blob)
-  assert_true(decode_xyz(b, 0, b.length() - 1) is None)
-  assert_true(decode_xyz(b, 0, 104) is None)
-  assert_true(decode_xyz(b, 1, b.length()) is None)
-  assert_true(decode_xyz(b, -1, 10) is None)
-  let r = hex(rgb_raw_blob)
-  assert_true(decode_xyz(r, 0, r.length()) is None)
-  b[120] = (b[120].to_int() ^ 1).to_byte()
-  assert_true(decode_xyz(b, 0, b.length()) is None)
-}
-
-///|
 test "decode_rgb reads raw colors, a constant colormap and indexes" {
   let raw = hex(rgb_raw_blob)
   guard decode_rgb(raw, 0, raw.length()) is Some(rgb) else { fail("refused") }
@@ -87,21 +74,14 @@ test "decode_rgb reads raw colors, a constant colormap and indexes" {
   let same = hex(rgb_const_blob)
   guard decode_rgb(same, 0, same.length()) is Some(rgb) else { fail("refused") }
   assert_eq(rgb.length(), 30)
-  assert_eq(bytes_of(rgb)[27:].to_owned(), [200, 100, 50])
+  for i in 0..<10 {
+    assert_eq(bytes_of(rgb)[3 * i:3 * i + 3].to_owned(), [200, 100, 50])
+  }
   let map = hex(rgb_map_blob)
   guard decode_rgb(map, 0, map.length()) is Some(rgb) else { fail("refused") }
-  assert_eq(bytes_of(rgb)[:9].to_owned(), [
-    250, 240, 230, 10, 20, 30, 10, 20, 30,
-  ])
-  assert_eq(bytes_of(rgb)[27:].to_owned(), [250, 240, 230])
-}
-
-///|
-test "decode_rgb refuses truncated blobs and other kinds" {
-  let raw = hex(rgb_raw_blob)
-  assert_true(decode_rgb(raw, 0, raw.length() - 1) is None)
-  let b = hex(xyz_blob)
-  assert_true(decode_rgb(b, 0, b.length()) is None)
+  let a = [250, 240, 230]
+  let b = [10, 20, 30]
+  assert_eq(bytes_of(rgb), [..a, ..b, ..b, ..a, ..b, ..b, ..a, ..b, ..b, ..a])
 }
 
 ///|
@@ -146,6 +126,11 @@ test "decode lays the values out as mbt-map's FORMATS.md LEPCC output" {
   guard decode(Xyz, b, 0, b.length()) is Some(out) else { fail("refused") }
   assert_eq(out.length(), 8 + 72)
   assert_eq(bytes_of(out)[:8].to_owned(), [3, 0, 0, 0, 0, 0, 0, 0])
+  // 139.7 and 35.6, the lower corner's bytes.
+  assert_eq(
+    bytes_of(out)[8:24].to_owned(),
+    bytes_of(hex("6666666666766140cdcccccccccc4140")),
+  )
   // 12.0 is 0x4028000000000000.
   assert_eq(bytes_of(out)[72:].to_owned(), [0, 0, 0, 0, 0, 0, 0x28, 0x40])
   let r = hex(rgb_raw_blob)

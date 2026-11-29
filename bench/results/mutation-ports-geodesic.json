@@ -1,0 +1,727 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/geodesic",
+  "target": "wasm-gc",
+  "tests": 116,
+  "generated": 1487,
+  "sampled": 300,
+  "seed": 1,
+  "killed": 268,
+  "timeout": 1,
+  "crash": 0,
+  "survived": 30,
+  "invalid": 1,
+  "score": 0.8996655518394648,
+  "seconds": 3539,
+  "perTest": {
+    "geodesic_test.mbt: inverse solves the library's first test case": {
+      "kills": 90,
+      "unique": 0
+    },
+    "geodesic_test.mbt: inverse handles nearly antipodal, meridional and equatorial lines": {
+      "kills": 61,
+      "unique": 0
+    },
+    "geodesic_test.mbt: inverse works on a prolate ellipsoid": {
+      "kills": 52,
+      "unique": 0
+    },
+    "geodesic_test.mbt: new accepts only ellipsoids whose semi-axes are finite and positive": {
+      "kills": 18,
+      "unique": 1
+    },
+    "geodesic_test.mbt: direct inverts the library's first test case": {
+      "kills": 68,
+      "unique": 0
+    },
+    "geodesic_test.mbt: lines give points by distance and arc, with longitudes unrolled": {
+      "kills": 73,
+      "unique": 0
+    },
+    "geodesic_test.mbt: polygons measure perimeter and signed area, around poles too": {
+      "kills": 98,
+      "unique": 0
+    },
+    "geodesic_test.mbt: polygon areas follow reverse and sign": {
+      "kills": 83,
+      "unique": 0
+    },
+    "geodesic_test.mbt: measure_path gives length, area and the distance to each vertex": {
+      "kills": 93,
+      "unique": 0
+    },
+    "geodesic_test.mbt: densify splits edges into steps and unrolls longitudes": {
+      "kills": 50,
+      "unique": 0
+    },
+    "geodesic_test.mbt: circle places points at the radius, closed back to the first": {
+      "kills": 78,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: astroid finds the positive root on both sides of the evolute and on its axes": {
+      "kills": 8,
+      "unique": 1
+    },
+    "geodesic_wbtest.mbt: transit counts crossings of the prime meridian, by the shorter way round": {
+      "kills": 11,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: inverse_start takes the spherical azimuth away from the antipode": {
+      "kills": 28,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: inverse_start solves lines under a few centimeters outright": {
+      "kills": 31,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: inverse_start near the antipode takes the strip by the cut or the astroid": {
+      "kills": 49,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: inverse_start on a prolate ellipsoid swaps the roles of latitude and longitude": {
+      "kills": 61,
+      "unique": 1
+    },
+    "geodesic_wbtest.mbt: inverse_start skips the astroid on a very eccentric ellipsoid": {
+      "kills": 22,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: inverse_start falls back to due east on a non-positive sine": {
+      "kills": 20,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 gives the longitude error and its derivative for a guessed azimuth": {
+      "kills": 58,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 keeps the symmetry of opposite latitudes": {
+      "kills": 57,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 leaves the derivative out past the Newton iterations": {
+      "kills": 48,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 on a flattened ellipsoid": {
+      "kills": 73,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 tilts a start due east along the equator off the degenerate line": {
+      "kills": 36,
+      "unique": 0
+    },
+    "geodesic_wbtest.mbt: lambda12 hands the azimuth over unchanged between mirrored latitudes": {
+      "kills": 25,
+      "unique": 1
+    },
+    "inverse_test.mbt: inverse follows the equator until the far point nears the antipode": {
+      "kills": 93,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on one meridian heads exactly north or south, over a pole too": {
+      "kills": 59,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse from a pole leaves along the far point's meridian": {
+      "kills": 60,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse of coincident points has no length and azimuths of 0 or 180": {
+      "kills": 37,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse of nearly antipodal points": {
+      "kills": 118,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse mirrors across the equator, the antimeridian and swapped ends": {
+      "kills": 93,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse of points a few centimeters to meters apart": {
+      "kills": 102,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse area between the line and the equator, for narrow, wide and tall spans": {
+      "kills": 94,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse near a pole tells apart latitudes whose sines round to the same value": {
+      "kills": 83,
+      "unique": 1
+    },
+    "inverse_test.mbt: inverse is NaN for a latitude out of range or a non-finite input": {
+      "kills": 28,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on a sphere": {
+      "kills": 67,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on a prolate ellipsoid leaves the meridian near the antipode": {
+      "kills": 128,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on a slightly prolate ellipsoid": {
+      "kills": 104,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on a flattened ellipsoid": {
+      "kills": 133,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse on a very flattened ellipsoid, where bisection takes over": {
+      "kills": 124,
+      "unique": 1
+    },
+    "inverse_test.mbt: inverse on a strongly prolate ellipsoid": {
+      "kills": 121,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse brackets the azimuth when Newton's method stalls": {
+      "kills": 95,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse brackets the azimuth on a strongly prolate ellipsoid": {
+      "kills": 107,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse brackets the azimuth on a half-flattened ellipsoid": {
+      "kills": 125,
+      "unique": 1
+    },
+    "inverse_test.mbt: inverse on extreme ellipsoids": {
+      "kills": 131,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse keeps distances far below a nanometer along a meridian and the equator": {
+      "kills": 44,
+      "unique": 0
+    },
+    "inverse_test.mbt: inverse rounds a separation below the angle's resolution to zero": {
+      "kills": 35,
+      "unique": 0
+    },
+    "line_test.mbt: direct along the equator or a meridian stays on it": {
+      "kills": 62,
+      "unique": 0
+    },
+    "line_test.mbt: direct takes azimuths and longitudes beyond one turn": {
+      "kills": 71,
+      "unique": 0
+    },
+    "line_test.mbt: direct at azimuths of 30 and 45 degrees, where the sine and cosine are exact": {
+      "kills": 69,
+      "unique": 0
+    },
+    "line_test.mbt: direct over zero, negative and more than half-way-round distances": {
+      "kills": 73,
+      "unique": 1
+    },
+    "line_test.mbt: direct from and through a pole": {
+      "kills": 62,
+      "unique": 0
+    },
+    "line_test.mbt: direct is NaN for a latitude out of range or a non-finite input, but for the longitude alone": {
+      "kills": 34,
+      "unique": 0
+    },
+    "line_test.mbt: direct on a sphere and on strongly flattened and prolate ellipsoids": {
+      "kills": 86,
+      "unique": 0
+    },
+    "line_test.mbt: positions by arc length give the distance": {
+      "kills": 68,
+      "unique": 0
+    },
+    "line_test.mbt: positions by arc on a flattened ellipsoid": {
+      "kills": 85,
+      "unique": 0
+    },
+    "line_test.mbt: a quarter turn north from the equator ends exactly on the pole": {
+      "kills": 43,
+      "unique": 0
+    },
+    "line_test.mbt: a quarter turn from a pole ends on the equator": {
+      "kills": 46,
+      "unique": 0
+    },
+    "line_test.mbt: unrolled positions keep counting the longitude past the antimeridian": {
+      "kills": 72,
+      "unique": 0
+    },
+    "line_test.mbt: unrolled positions start from the longitude as given": {
+      "kills": 72,
+      "unique": 0
+    },
+    "line_test.mbt: unrolled positions go west for a westward or barely negative azimuth": {
+      "kills": 57,
+      "unique": 0
+    },
+    "line_test.mbt: unrolled positions along the equator turn with the arc": {
+      "kills": 45,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line ends at the second point": {
+      "kills": 79,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line across the antimeridian unrolls to the far longitude": {
+      "kills": 83,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line slightly west of south heads west": {
+      "kills": 56,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line through the south pole": {
+      "kills": 65,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line of coincident points has no length": {
+      "kills": 56,
+      "unique": 0
+    },
+    "line_test.mbt: inverse_line on a prolate ellipsoid": {
+      "kills": 97,
+      "unique": 0
+    },
+    "line_test.mbt: positions by arc return the arc exactly as given": {
+      "kills": 23,
+      "unique": 0
+    },
+    "line_test.mbt: line keeps its start point, reduces the azimuth to [-180, 180] and has no end": {
+      "kills": 25,
+      "unique": 0
+    },
+    "math_wbtest.mbt: ang_round coarsens angles below 1/16 and keeps the sign of zero": {
+      "kills": 4,
+      "unique": 0
+    },
+    "math_wbtest.mbt: remainder is in [-y/2, y/2), y/2 itself folding to -y/2": {
+      "kills": 2,
+      "unique": 0
+    },
+    "math_wbtest.mbt: ang_normalize gives 180 the sign of the angle": {
+      "kills": 3,
+      "unique": 0
+    },
+    "math_wbtest.mbt: lat_fix keeps latitudes up to 90 and makes the rest NaN": {
+      "kills": 0,
+      "unique": 0
+    },
+    "math_wbtest.mbt: jround rounds halves up and keeps a negative zero": {
+      "kills": 1,
+      "unique": 0
+    },
+    "math_wbtest.mbt: jmax and jmin order -0 below 0 and let NaN win": {
+      "kills": 4,
+      "unique": 1
+    },
+    "math_wbtest.mbt: copysign reads the sign of zero and takes NaN as positive": {
+      "kills": 3,
+      "unique": 0
+    },
+    "math_wbtest.mbt: hypot is the square root of the sum of squares": {
+      "kills": 1,
+      "unique": 0
+    },
+    "math_wbtest.mbt: sum returns the rounded sum and its exact error": {
+      "kills": 1,
+      "unique": 0
+    },
+    "math_wbtest.mbt: ang_diff reduces to [-180, 180] exactly, the sign of 0 and 180 following y - x": {
+      "kills": 5,
+      "unique": 0
+    },
+    "math_wbtest.mbt: sincosd is exact at multiples of 30 and 45 degrees and keeps the sign of zero": {
+      "kills": 13,
+      "unique": 0
+    },
+    "math_wbtest.mbt: sincosd reduces other angles to within 45 degrees first": {
+      "kills": 5,
+      "unique": 0
+    },
+    "math_wbtest.mbt: sincosd leaves tiny angles as they are, sincosde coarsens them": {
+      "kills": 7,
+      "unique": 1
+    },
+    "math_wbtest.mbt: sincosde adds the correction after reducing and coarsens the angle": {
+      "kills": 7,
+      "unique": 0
+    },
+    "math_wbtest.mbt: sincosde gives a zero sine the sign of the whole angle": {
+      "kills": 9,
+      "unique": 1
+    },
+    "math_wbtest.mbt: atan2d is exact on the axes, 180 taking the sign of y": {
+      "kills": 6,
+      "unique": 1
+    },
+    "math_wbtest.mbt: atan2d places each octant": {
+      "kills": 4,
+      "unique": 0
+    },
+    "math_wbtest.mbt: polyval evaluates from an offset, leading coefficient first": {
+      "kills": 2,
+      "unique": 0
+    },
+    "math_wbtest.mbt: an accumulator keeps the rounding error of each addition": {
+      "kills": 4,
+      "unique": 1
+    },
+    "math_wbtest.mbt: an accumulator whose high word cancels promotes the low word": {
+      "kills": 2,
+      "unique": 0
+    },
+    "math_wbtest.mbt: an accumulator negates, copies and reduces both words": {
+      "kills": 4,
+      "unique": 0
+    },
+    "math_wbtest.mbt: an accumulator starts from a value": {
+      "kills": 3,
+      "unique": 0
+    },
+    "path_test.mbt: measure_path of a triangle and of a ring across the antimeridian": {
+      "kills": 104,
+      "unique": 0
+    },
+    "path_test.mbt: measure_path of fewer than three vertices has no area": {
+      "kills": 73,
+      "unique": 0
+    },
+    "path_test.mbt: densify follows each edge's geodesic, carrying the unrolled longitude on": {
+      "kills": 77,
+      "unique": 0
+    },
+    "path_test.mbt: densify counts the points against max_points": {
+      "kills": 56,
+      "unique": 0
+    },
+    "path_test.mbt: circle around a point by the antimeridian and around a pole": {
+      "kills": 69,
+      "unique": 1
+    },
+    "polygon_test.mbt: polygons around a pole count the crossing of the prime meridian": {
+      "kills": 100,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons circling a pole several times add the area of each circuit": {
+      "kills": 96,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons with an edge through the antipode along a parallel have no area": {
+      "kills": 74,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons with vertices on the prime meridian and the antimeridian": {
+      "kills": 100,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons of half and of an eighth of the ellipsoid": {
+      "kills": 66,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons of two vertices, repeated vertices or one meridian have no area": {
+      "kills": 99,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons with a vertex out of range are NaN": {
+      "kills": 30,
+      "unique": 0
+    },
+    "polygon_test.mbt: polylines add edge lengths without closing and have no area": {
+      "kills": 73,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons on a sphere": {
+      "kills": 70,
+      "unique": 0
+    },
+    "polygon_test.mbt: polygons on a prolate ellipsoid": {
+      "kills": 109,
+      "unique": 0
+    },
+    "polygon_test.mbt: compute leaves the polygon open to more vertices": {
+      "kills": 96,
+      "unique": 0
+    },
+    "polygon_test.mbt: compute by default signs a clockwise polygon negative": {
+      "kills": 93,
+      "unique": 0
+    },
+    "series_wbtest.mbt: the A1 and A2 scale factors evaluate as the library's": {
+      "kills": 8,
+      "unique": 0
+    },
+    "series_wbtest.mbt: the C1, C1' and C2 Fourier coefficients evaluate as the library's": {
+      "kills": 10,
+      "unique": 1
+    },
+    "series_wbtest.mbt: sin_cos_series sums sine and cosine series of even and odd length": {
+      "kills": 6,
+      "unique": 0
+    },
+    "series_wbtest.mbt: new derives the ellipsoid's constants": {
+      "kills": 23,
+      "unique": 2
+    },
+    "series_wbtest.mbt: new expands the A3, C3 and C4 polynomials in the third flattening": {
+      "kills": 61,
+      "unique": 1
+    },
+    "series_wbtest.mbt: a3f, c3f and c4f evaluate the expansions at eps": {
+      "kills": 64,
+      "unique": 0
+    },
+    "series_wbtest.mbt: lengths gives the distance, the reduced length or both": {
+      "kills": 25,
+      "unique": 1
+    }
+  },
+  "survivors": [
+    {
+      "file": "geodesic.mbt",
+      "line": 49,
+      "op": "if",
+      "from": "t3 < 0.0",
+      "to": "false",
+      "code": "t3 += if t3 < 0.0 { -disc.sqrt() } else { disc.sqrt() }"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 124,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let p = if ORDER - j - 1 < j { ORDER - j - 1 } else { j }"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 214,
+      "op": "if",
+      "from": "reduced",
+      "to": "true",
+      "code": "} else if reduced {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 279,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "let mut calp1 = if comg12 >= 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 291,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "(if comg12 >= 0.0 { sq(somg12) / (1.0 + comg12) } else { 1.0 - comg12 })"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 324,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "false,"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 337,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if y > -TOL1 && x > -1.0 - XTHRESH {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 342,
+      "op": "if",
+      "from": "x > -TOL1",
+      "to": "false",
+      "code": "calp1 = jmax(if x > -TOL1 { 0.0 } else { -1.0 }, x)"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 342,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "calp1 = jmax(if x > -TOL1 { 0.0 } else { -1.0 }, x)"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 412,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "(if cbet1 < -sbet1 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 514,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if swapp < 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 558,
+      "op": "if",
+      "from": "meridian",
+      "to": "true",
+      "code": "if meridian {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 587,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if sig12 < 3.0 * TINY || (sig12 < TOL0 && (s12b < 0.0 || m12x < 0.0)) {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 587,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if sig12 < 3.0 * TINY || (sig12 < TOL0 && (s12b < 0.0 || m12x < 0.0)) {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 587,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if sig12 < 3.0 * TINY || (sig12 < TOL0 && (s12b < 0.0 || m12x < 0.0)) {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 651,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "} else if v < 0.0 && (numit < MAXIT1 || calp1 / salp1 < calp1a / salp1a) {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 656,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "if numit < MAXIT1 && dv > 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 656,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if numit < MAXIT1 && dv > 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 662,
+      "op": "if",
+      "from": "nsalp1 > 0.0",
+      "to": "true",
+      "code": "if nsalp1 > 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 681,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "(salp1 - salp1b).abs() + (calp1 - calp1b) < TOL0"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 683,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "numit += 1"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 695,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "numit < MAXIT1,"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 756,
+      "op": "if",
+      "from": "!meridian && comg12 > -0.7071 && sbet2 - sbet1 < 1.75",
+      "to": "false",
+      "code": "let alp12 = if !meridian && comg12 > -0.7071 && sbet2 - sbet1 < 1.75 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 775,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "s12_area *= swapp * lonsign * latsign"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 778,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if swapp < 0.0 {"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 788,
+      "op": "arith",
+      "from": "*=",
+      "to": "/=",
+      "code": "salp2 *= swapp * lonsign"
+    },
+    {
+      "file": "geodesic.mbt",
+      "line": 788,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "salp2 *= swapp * lonsign"
+    },
+    {
+      "file": "math.mbt",
+      "line": 196,
+      "op": "if",
+      "from": "y.abs() > x.abs()",
+      "to": "false",
+      "code": "let (y, x, q) = if y.abs() > x.abs() { (x, y, 2) } else { (y, x, 0) }"
+    },
+    {
+      "file": "math.mbt",
+      "line": 197,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let (x, q) = if copysign(1.0, x) < 0.0 { (-x, q + 1) } else { (x, q) }"
+    },
+    {
+      "file": "polygon.mbt",
+      "line": 114,
+      "op": "if",
+      "from": "area.sum(0.0) > area0 / 2.0",
+      "to": "false",
+      "code": "if area.sum(0.0) > area0 / 2.0 {"
+    }
+  ]
+}

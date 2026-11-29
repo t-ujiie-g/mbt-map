@@ -1,0 +1,887 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/clipper",
+  "target": "wasm-gc",
+  "tests": 84,
+  "generated": 2726,
+  "sampled": 300,
+  "seed": 1,
+  "killed": 214,
+  "timeout": 11,
+  "crash": 4,
+  "survived": 66,
+  "invalid": 5,
+  "score": 0.7762711864406779,
+  "seconds": 4013,
+  "perTest": {
+    "boolean_test.mbt: counter-clockwise squares fill under every rule but Negative": {
+      "kills": 44,
+      "unique": 0
+    },
+    "boolean_test.mbt: clockwise squares fill under every rule but Positive, and come out counter-clockwise": {
+      "kills": 44,
+      "unique": 0
+    },
+    "boolean_test.mbt: each operation on two overlapping squares, point by point; NoClip gives nothing": {
+      "kills": 34,
+      "unique": 0
+    },
+    "boolean_test.mbt: squares sharing an edge merge; sharing a corner or nothing, they stay apart": {
+      "kills": 33,
+      "unique": 0
+    },
+    "boolean_test.mbt: a square clipped with itself and with a square inside it": {
+      "kills": 36,
+      "unique": 0
+    },
+    "boolean_test.mbt: winding numbers of nested and overlapping subjects under each fill rule": {
+      "kills": 49,
+      "unique": 0
+    },
+    "boolean_test.mbt: paths without area contribute nothing; duplicate points and spikes are dropped": {
+      "kills": 23,
+      "unique": 0
+    },
+    "boolean_test.mbt: a bow tie splits at its crossing; triangles of either winding come out counter-clockwise": {
+      "kills": 31,
+      "unique": 1
+    },
+    "boolean_test.mbt: operations with subjects or clips missing": {
+      "kills": 28,
+      "unique": 0
+    },
+    "boolean_test.mbt: an open path crossing a square under each clip type": {
+      "kills": 31,
+      "unique": 0
+    },
+    "boolean_test.mbt: open paths keep their direction and vertices, and need a clip to intersect": {
+      "kills": 40,
+      "unique": 2
+    },
+    "boolean_test.mbt: open paths are cut by the clips alone, next to closed subjects": {
+      "kills": 39,
+      "unique": 0
+    },
+    "boolean_test.mbt: a Clipper64 can run again, take more paths between runs, and be cleared": {
+      "kills": 39,
+      "unique": 0
+    },
+    "boolean_test.mbt: execute_tree: siblings, holes cut by a difference, and an empty tree": {
+      "kills": 43,
+      "unique": 0
+    },
+    "boolean_test.mbt: execute_tree returns open paths beside the tree and honours reverse_solution": {
+      "kills": 44,
+      "unique": 1
+    },
+    "boolean_test.mbt: slanted edges are cut where they cross": {
+      "kills": 52,
+      "unique": 1
+    },
+    "boolean_test.mbt: two crossing bars: one outline under NonZero, four arms under EvenOdd": {
+      "kills": 40,
+      "unique": 0
+    },
+    "boolean_test.mbt: triangles with two points a unit apart are dropped; coordinates near 2^40 stay exact": {
+      "kills": 31,
+      "unique": 0
+    },
+    "boolean_test.mbt: open paths see the clips' winding under each fill rule, and never the subjects'": {
+      "kills": 39,
+      "unique": 0
+    },
+    "boolean_test.mbt: shapes spanning -MAX_COORD to MAX_COORD clip exactly": {
+      "kills": 37,
+      "unique": 0
+    },
+    "boolean_test.mbt: execute_tree: an island with every vertex on its hole's edge is listed beside the hole": {
+      "kills": 49,
+      "unique": 0
+    },
+    "boolean_test.mbt: open paths that start inside a clip or a closed subject": {
+      "kills": 45,
+      "unique": 1
+    },
+    "boolean_test.mbt: a subject inside two nested clips is in or out by the clips' winding": {
+      "kills": 41,
+      "unique": 1
+    },
+    "boolean_test.mbt: two overlapping diamonds, as subject and clip and as two subjects": {
+      "kills": 50,
+      "unique": 2
+    },
+    "boolean_test.mbt: open paths whose lowest point is inside nested clips or subjects": {
+      "kills": 39,
+      "unique": 3
+    },
+    "clipper_test.mbt: collinear points are kept unless told otherwise, and solutions can be reversed": {
+      "kills": 42,
+      "unique": 5
+    },
+    "clipper_test.mbt: execute_tree nests holes under their outer polygons": {
+      "kills": 42,
+      "unique": 0
+    },
+    "clipper_test.mbt: inflate_paths grows and shrinks polygons and buffers lines": {
+      "kills": 61,
+      "unique": 0
+    },
+    "clipper_test.mbt: ClipperOffset offsets several groups at once": {
+      "kills": 44,
+      "unique": 0
+    },
+    "core_wbtest.mbt: nearbyint rounds ties to even": {
+      "kills": 0,
+      "unique": 0
+    },
+    "core_wbtest.mbt: multiply_u64 gives both halves of the 128-bit product": {
+      "kills": 2,
+      "unique": 2
+    },
+    "core_wbtest.mbt: products_are_equal compares magnitudes beyond 64 bits and signs": {
+      "kills": 1,
+      "unique": 0
+    },
+    "core_wbtest.mbt: cross_product_sign is exact for either turn, small and large": {
+      "kills": 4,
+      "unique": 1
+    },
+    "core_wbtest.mbt: dot_product, perpendic_dist_from_line_sqrd and area_triangle on small triangles": {
+      "kills": 2,
+      "unique": 1
+    },
+    "core_wbtest.mbt: area of odd and even point counts, and of fewer than three points": {
+      "kills": 7,
+      "unique": 0
+    },
+    "core_wbtest.mbt: get_line_intersect_pt clamps to the first segment and truncates": {
+      "kills": 1,
+      "unique": 0
+    },
+    "core_wbtest.mbt: segments_intersect: crossings, touching ends only when inclusive, misses, in every direction": {
+      "kills": 8,
+      "unique": 6
+    },
+    "core_wbtest.mbt: get_closest_point_on_segment projects, clamps to the ends and rounds ties to even": {
+      "kills": 3,
+      "unique": 3
+    },
+    "core_wbtest.mbt: point_in_polygon on edges, vertices, a concave polygon and degenerate input": {
+      "kills": 16,
+      "unique": 0
+    },
+    "core_wbtest.mbt: stable_sort orders by the key and keeps equal keys in input order": {
+      "kills": 8,
+      "unique": 0
+    },
+    "core_wbtest.mbt: path2_contains_path1 for paths inside, outside and touching the boundary": {
+      "kills": 14,
+      "unique": 1
+    },
+    "core_wbtest.mbt: bounds_of, Rect64::contains_rect and rect_is_empty": {
+      "kills": 2,
+      "unique": 1
+    },
+    "core_wbtest.mbt: get_dx is the inverse slope, with horizontals at the ends of the range": {
+      "kills": 0,
+      "unique": 0
+    },
+    "core_wbtest.mbt: pts_really_close is within one unit on both axes": {
+      "kills": 0,
+      "unique": 0
+    },
+    "core_wbtest.mbt: the scanline heap pops each y once, largest first": {
+      "kills": 5,
+      "unique": 0
+    },
+    "engine_wbtest.mbt: point_in_polygon and point_in_op_polygon agree with ray casting on every grid point": {
+      "kills": 27,
+      "unique": 5
+    },
+    "engine_wbtest.mbt: point_in_op_polygon is outside every ring of fewer than three points or without height": {
+      "kills": 2,
+      "unique": 1
+    },
+    "engine_wbtest.mbt: area_op is the signed area of a ring": {
+      "kills": 0,
+      "unique": 0
+    },
+    "engine_wbtest.mbt: is_very_small_triangle needs three points with any two within a unit": {
+      "kills": 1,
+      "unique": 0
+    },
+    "engine_wbtest.mbt: is_valid_closed_path needs three points that are not a very small triangle": {
+      "kills": 3,
+      "unique": 2
+    },
+    "engine_wbtest.mbt: build_path64 walks a ring from its second point, or backwards from its first": {
+      "kills": 2,
+      "unique": 0
+    },
+    "engine_wbtest.mbt: get_clean_path drops points inside horizontal and vertical runs only": {
+      "kills": 2,
+      "unique": 1
+    },
+    "engine_wbtest.mbt: path2_contains_path1_op for rings inside, outside and sharing an edge": {
+      "kills": 14,
+      "unique": 0
+    },
+    "engine_wbtest.mbt: OutPt rings: duplicate_op inserts on either side, dispose_out_pt unlinks": {
+      "kills": 0,
+      "unique": 0
+    },
+    "libcxx_sort_wbtest.mbt: libcxx_sort leaves equal keys in std::sort's order, short of its depth limit": {
+      "kills": 43,
+      "unique": 13
+    },
+    "libcxx_sort_wbtest.mbt: libcxx_sort sorts patterned and shuffled permutations of distinct keys of every length up to 300": {
+      "kills": 31,
+      "unique": 1
+    },
+    "offset_test.mbt: each join type on a square's corners": {
+      "kills": 67,
+      "unique": 0
+    },
+    "offset_test.mbt: a delta under a half only merges the paths": {
+      "kills": 58,
+      "unique": 2
+    },
+    "offset_test.mbt: shrinking a square by half its width or more leaves nothing": {
+      "kills": 47,
+      "unique": 0
+    },
+    "offset_test.mbt: clockwise polygons grow outwards and stay clockwise": {
+      "kills": 49,
+      "unique": 0
+    },
+    "offset_test.mbt: a hole shrinks as its outer polygon grows, and closes": {
+      "kills": 56,
+      "unique": 0
+    },
+    "offset_test.mbt: the path with the lowest point sets which way a group grows": {
+      "kills": 59,
+      "unique": 0
+    },
+    "offset_test.mbt: grown squares that meet are merged": {
+      "kills": 38,
+      "unique": 0
+    },
+    "offset_test.mbt: the miter limit squares off corners sharper than it allows": {
+      "kills": 39,
+      "unique": 0
+    },
+    "offset_test.mbt: the arc tolerance sets how many points round a corner": {
+      "kills": 38,
+      "unique": 0
+    },
+    "offset_test.mbt: each end type on a single segment": {
+      "kills": 43,
+      "unique": 0
+    },
+    "offset_test.mbt: each end type on an elbow": {
+      "kills": 73,
+      "unique": 0
+    },
+    "offset_test.mbt: a closed square offset as a line: both sides when Joined, a gap when Butt": {
+      "kills": 50,
+      "unique": 0
+    },
+    "offset_test.mbt: a single point becomes a square, or a circle with round joins": {
+      "kills": 39,
+      "unique": 1
+    },
+    "offset_test.mbt: offsetting drops duplicate points and treats flat polygons as lines": {
+      "kills": 37,
+      "unique": 0
+    },
+    "offset_test.mbt: concave corners move in with the edges; collinear points vanish": {
+      "kills": 63,
+      "unique": 0
+    },
+    "offset_test.mbt: ClipperOffset keeps collinear points or reverses its output when asked": {
+      "kills": 37,
+      "unique": 0
+    },
+    "offset_test.mbt: caps and joins on slanted edges; a nearly straight corner gets one point": {
+      "kills": 55,
+      "unique": 1
+    },
+    "offset_test.mbt: round joins and ends: arcs on triangles, lines, shrunk and clockwise shapes": {
+      "kills": 78,
+      "unique": 0
+    },
+    "offset_test.mbt: open rings keep their closing point; polygon spikes are offset on both sides": {
+      "kills": 66,
+      "unique": 0
+    },
+    "offset_test.mbt: a point's circle falls back to about pi sqrt(r) points once the arc tolerance reaches the delta": {
+      "kills": 30,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: round_away rounds halves away from zero": {
+      "kills": 0,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: get_unit_normal points to the right of the direction of travel": {
+      "kills": 1,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: normalize_vector scales to length one and zeroes vectors under 0.001": {
+      "kills": 0,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: get_perpendic moves a point along a normal, rounding the result": {
+      "kills": 2,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: get_line_intersect_pt_d clamps to the first segment and keeps fractions": {
+      "kills": 4,
+      "unique": 1
+    },
+    "offset_wbtest.mbt: strip_duplicates drops repeats, and the closing point of closed paths": {
+      "kills": 3,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: get_lowest_closed_path_info picks the largest y, then the smallest x, and skips flat paths": {
+      "kills": 9,
+      "unique": 0
+    },
+    "offset_wbtest.mbt: ellipse walks a circle counter-clockwise from its rightmost point": {
+      "kills": 3,
+      "unique": 0
+    }
+  },
+  "survivors": [
+    {
+      "file": "core.mbt",
+      "line": 110,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if ab.0 > cd.0 {"
+    },
+    {
+      "file": "core.mbt",
+      "line": 115,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "} else if ab.1 > cd.1 {"
+    },
+    {
+      "file": "core.mbt",
+      "line": 265,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if t > 0.0 {"
+    },
+    {
+      "file": "core.mbt",
+      "line": 344,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut prev = 0"
+    },
+    {
+      "file": "core.mbt",
+      "line": 478,
+      "op": "if",
+      "from": "pip == IsInside",
+      "to": "true",
+      "code": "if pip == IsInside {"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 137,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if l < n && h[l] > h[m] {"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 403,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if a.wind_cnt * a.wind_dx < 0 {"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 405,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if a.wind_dx * e.wind_dx < 0 {"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 456,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "e.wind_cnt = if cnt1 % 2 != 0 { 1 } else { 0 }"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 620,
+      "op": "if",
+      "from": "l.dx < r.dx",
+      "to": "true",
+      "code": "} else if l.dx < r.dx {"
+    },
+    {
+      "file": "engine.mbt",
+      "line": 648,
+      "op": "if",
+      "from": "!is_horizontal(left)",
+      "to": "false",
+      "code": "if !is_horizontal(left) {"
+    },
+    {
+      "file": "engine_helpers.mbt",
+      "line": 109,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if ae.wind_dx > 0 {"
+    },
+    {
+      "file": "engine_helpers.mbt",
+      "line": 170,
+      "op": "if",
+      "from": "e.wind_dx > 0",
+      "to": "true",
+      "code": "if e.wind_dx > 0 {"
+    },
+    {
+      "file": "engine_helpers.mbt",
+      "line": 416,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let mut is_above = op.pt.y < pt.y"
+    },
+    {
+      "file": "engine_helpers.mbt",
+      "line": 446,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "} else if pt.x > op2.p().pt.x && pt.x > op2.pt.x {"
+    },
+    {
+      "file": "engine_types.mbt",
+      "line": 175,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if p.y < t {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 15,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "was_trimmed = true"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 21,
+      "op": "if",
+      "from": "was_trimmed",
+      "to": "false",
+      "code": "if was_trimmed {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 35,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if op_p.pt.x < op_n.pt.x {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 74,
+      "op": "if",
+      "from": "result",
+      "to": "true",
+      "code": "if result {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 90,
+      "op": "if",
+      "from": "j < 2",
+      "to": "false",
+      "code": "if j < 2 {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 188,
+      "op": "if",
+      "from": "path2_contains_path1_op(or2.pts.unwrap(), or1.pts.unwrap())",
+      "to": "false",
+      "code": "} else if path2_contains_path1_op(or2.pts.unwrap(), or1.pts.unwrap()) {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 249,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "} else if horz.curr_x < horz.top.x {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 271,
+      "op": "if",
+      "from": "horz_is_open",
+      "to": "true",
+      "code": "let vertex_max = if horz_is_open {"
+    },
+    {
+      "file": "horizontal.mbt",
+      "line": 331,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "} else if top_x(ae, pt.y) <= pt.x {"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 174,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "sort5(a, first, first + 1, first + 2, first + 3, last - 1, c)"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 230,
+      "op": "if",
+      "from": "begin == first - 1",
+      "to": "true",
+      "code": "if begin == first - 1 {"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 371,
+      "op": "if",
+      "from": "depth == 0",
+      "to": "false",
+      "code": "if depth == 0 {"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 380,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "depth -= 1"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 423,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "while 1 << (log2 + 1) <= n {"
+    },
+    {
+      "file": "libcxx_sort.mbt",
+      "line": 426,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "introsort(a, 0, n, less, 2 * log2, true)"
+    },
+    {
+      "file": "offset.mbt",
+      "line": 123,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if t <= 0.0 {"
+    },
+    {
+      "file": "offset.mbt",
+      "line": 420,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if sin_a > 1.0 {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 88,
+      "op": "if",
+      "from": "outrec.owner is Some(o) && o.front_edge is None",
+      "to": "true",
+      "code": "if outrec.owner is Some(o) && o.front_edge is None {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 92,
+      "op": "if",
+      "from": "e1.wind_dx < 0",
+      "to": "false",
+      "code": "if e1.wind_dx < 0 {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 97,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "} else if or1.idx < or2.idx {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 163,
+      "op": "int",
+      "from": "0L",
+      "to": "1L",
+      "code": "bounds: { left: 0L, top: 0L, right: 0L, bottom: 0L, },"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 251,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if abs_area1 < 2.0 {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 257,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if ip == prev_op.pt || ip == next_next_op.pt {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 268,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "(abs_area2 > abs_area1 || (area2 > 0.0) == (area1 > 0.0)) {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 279,
+      "op": "if",
+      "from": "self.using_polytree",
+      "to": "true",
+      "code": "if self.using_polytree {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 280,
+      "op": "if",
+      "from": "path2_contains_path1_op(prev_op, new_op)",
+      "to": "true",
+      "code": "if path2_contains_path1_op(prev_op, new_op) {"
+    },
+    {
+      "file": "outrec.mbt",
+      "line": 301,
+      "op": "if",
+      "from": "physical_equal(op2, pts) || physical_equal(op2.n(), pts)",
+      "to": "false",
+      "code": "if physical_equal(op2, pts) || physical_equal(op2.n(), pts) {"
+    },
+    {
+      "file": "solution.mbt",
+      "line": 48,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "return false"
+    },
+    {
+      "file": "solution.mbt",
+      "line": 71,
+      "op": "arith",
+      "from": "+=",
+      "to": "-=",
+      "code": "idx += 1"
+    },
+    {
+      "file": "solution.mbt",
+      "line": 106,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if outrec.polypath is Some(_) || rect_is_empty(outrec.bounds) {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 97,
+      "op": "if",
+      "from": "edge_c.wind_cnt.abs() != 1",
+      "to": "false",
+      "code": "_ => if edge_c.wind_cnt.abs() != 1 { return }"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 108,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "} else if pt == edge_o.local_min.vertex.pt &&"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 155,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "e1.wind_cnt2 = if e1.wind_cnt2 == 0 { 1 } else { 0 }"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 195,
+      "op": "if",
+      "from": "old_e1_windcnt == 1 && old_e2_windcnt == 1",
+      "to": "true",
+      "code": "} else if old_e1_windcnt == 1 && old_e2_windcnt == 1 {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 198,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if e1_wc2 <= 0 && e2_wc2 <= 0 {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 311,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if ip.y > self.bot_y || ip.y < top_y {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 311,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if ip.y > self.bot_y || ip.y < top_y {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 311,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if ip.y > self.bot_y || ip.y < top_y {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 322,
+      "op": "if",
+      "from": "abs_dx2 > 100.0",
+      "to": "false",
+      "code": "} else if abs_dx2 > 100.0 {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 401,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let mut k = i + 1"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 403,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "k += 1"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 477,
+      "op": "if",
+      "from": "!is_horizontal(e)",
+      "to": "true",
+      "code": "if !is_horizontal(e) {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 495,
+      "op": "if",
+      "from": "is_joined(max_pair)",
+      "to": "false",
+      "code": "if is_joined(max_pair) {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 546,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "check_curr_x~ : Bool = false,"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 552,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "is_horizontal(prev) ||"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 557,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "if (pt.y < e.top.y + 2L || pt.y < prev.top.y + 2L) &&"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 557,
+      "op": "int",
+      "from": "2L",
+      "to": "3L",
+      "code": "if (pt.y < e.top.y + 2L || pt.y < prev.top.y + 2L) &&"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 557,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "if (pt.y < e.top.y + 2L || pt.y < prev.top.y + 2L) &&"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 558,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "(e.bot.y > pt.y || prev.bot.y > pt.y) {"
+    },
+    {
+      "file": "sweep.mbt",
+      "line": 596,
+      "op": "bool",
+      "from": "||",
+      "to": "&&",
+      "code": "is_open(e) ||"
+    }
+  ]
+}

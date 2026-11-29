@@ -47,11 +47,12 @@ pub fn Geodesic::densify(
       coords[i * 2],
     )
     let parts = (line.s13 / step).ceil()
+    let parts = if parts < 1.0 { 1.0 } else { parts }
     guard !parts.is_nan() &&
       (out.length() / 2).to_double() + parts <= max_points.to_double() else {
       return None
     }
-    let parts = if parts < 1.0 { 1 } else { parts.to_int() }
+    let parts = parts.to_int()
     let da = line.a13 / parts.to_double()
     for k in 1..<=parts {
       let p = line.position(true, da * k.to_double(), unroll=true)

@@ -1,0 +1,375 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/lepcc",
+  "target": "wasm-gc",
+  "tests": 36,
+  "generated": 520,
+  "sampled": 520,
+  "seed": null,
+  "killed": 479,
+  "timeout": 7,
+  "crash": 0,
+  "survived": 26,
+  "invalid": 8,
+  "score": 0.94921875,
+  "seconds": 1045,
+  "perTest": {
+    "decode_wbtest.mbt: fletcher32 gives the C++ encoder's checksums, also for odd lengths and past 359 words": {
+      "kills": 41,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: Cursor::has counts the bytes up to its end and refuses a negative count": {
+      "kills": 5,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: Cursor::uint reads 1, 2 or 4 little-endian bytes and no other size": {
+      "kills": 31,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: bit_count is the width of a value, 32 at most": {
+      "kills": 9,
+      "unique": 3
+    },
+    "decode_wbtest.mbt: tail_bytes_not_needed is the last word's bytes without a bit of the values": {
+      "kills": 11,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: the bit stuffer unpacks values that end on a word boundary": {
+      "kills": 60,
+      "unique": 3
+    },
+    "decode_wbtest.mbt: the bit stuffer reads its count from 1, 2 or 4 bytes": {
+      "kills": 71,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: unstuff takes values of 1 to 31 bits and at least one of them": {
+      "kills": 46,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: the bit stuffer unpacks MAX_POINTS values and refuses one more": {
+      "kills": 61,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: the bit stuffer takes at most `max` values, none for a negative `max`": {
+      "kills": 26,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: segments adds each section's minimum to its values": {
+      "kills": 68,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: segments refuses sections of more than MAX_POINTS values in all": {
+      "kills": 41,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: the bit stuffer unpacks values across word boundaries": {
+      "kills": 73,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: the bit stuffer's table mode maps indexes through the table and its 0": {
+      "kills": 80,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: the bit stuffer refuses counts past MAX_POINTS and a count size of 0": {
+      "kills": 37,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_intensity decodes a table-mode array and refuses bad headers": {
+      "kills": 157,
+      "unique": 6
+    },
+    "decode_wbtest.mbt: decode_xyz refuses resealed blobs with inconsistent counts or sizes": {
+      "kills": 162,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_rgb refuses resealed blobs with indexes past the colormap": {
+      "kills": 71,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: a short blob claiming millions of values is refused before they are made": {
+      "kills": 24,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: corrupted and resealed copies never trap": {
+      "kills": 110,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: has_key matches each kind's 10 bytes at the start offset": {
+      "kills": 11,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: check_blob returns the blob's size, or -1 for a bad range, key, version, size or checksum": {
+      "kills": 82,
+      "unique": 8
+    },
+    "decode_wbtest.mbt: decode_xyz scales the steps by twice the max errors and stops at the upper corner": {
+      "kills": 193,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: decode_xyz refuses no points and arrays shorter than its rows": {
+      "kills": 73,
+      "unique": 3
+    },
+    "decode_wbtest.mbt: decode_rgb reads one raw color, the first color of a constant map and indexes": {
+      "kills": 125,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: decode_rgb refuses no points, short or long payloads and Huffman-coded indexes": {
+      "kills": 44,
+      "unique": 5
+    },
+    "decode_wbtest.mbt: decode_rgb reads MAX_POINTS colors and refuses one more": {
+      "kills": 73,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: decode_intensity reads one value or MAX_POINTS, and refuses none or a count past 2^31": {
+      "kills": 93,
+      "unique": 4
+    },
+    "decode_wbtest.mbt: decode_intensity leaves 16-bit values unscaled": {
+      "kills": 68,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: store_u32 writes 4 little-endian bytes": {
+      "kills": 14,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode writes every double and 16-bit value in little-endian order, at any start": {
+      "kills": 296,
+      "unique": 1
+    },
+    "kinds_wbtest.mbt: decode_xyz gives the C API's doubles in the blob's order": {
+      "kills": 186,
+      "unique": 2
+    },
+    "kinds_wbtest.mbt: decode_xyz reads a blob at an offset in a longer buffer": {
+      "kills": 157,
+      "unique": 0
+    },
+    "kinds_wbtest.mbt: decode_rgb reads raw colors, a constant colormap and indexes": {
+      "kills": 128,
+      "unique": 0
+    },
+    "kinds_wbtest.mbt: decode_intensity reads bit-stuffed, 8-bit, 16-bit and upscaled values": {
+      "kills": 174,
+      "unique": 0
+    },
+    "kinds_wbtest.mbt: decode lays the values out as mbt-map's FORMATS.md LEPCC output": {
+      "kills": 282,
+      "unique": 2
+    }
+  },
+  "survivors": [
+    {
+      "file": "bit_stuffer.mbt",
+      "line": 68,
+      "op": "int",
+      "from": "0U",
+      "to": "1U",
+      "code": "let words = FixedArray::make(num_uints, 0U)"
+    },
+    {
+      "file": "bit_stuffer.mbt",
+      "line": 80,
+      "op": "int",
+      "from": "0U",
+      "to": "1U",
+      "code": "let out = FixedArray::make(count, 0U)"
+    },
+    {
+      "file": "bit_stuffer.mbt",
+      "line": 107,
+      "op": "int",
+      "from": "1L",
+      "to": "2L",
+      "code": "guard self.has(1L) else { return None }"
+    },
+    {
+      "file": "bit_stuffer.mbt",
+      "line": 127,
+      "op": "int",
+      "from": "1L",
+      "to": "2L",
+      "code": "guard self.has(1L) else { return None }"
+    },
+    {
+      "file": "bit_stuffer.mbt",
+      "line": 130,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "guard num_lut >= 1 && self.unstuff(num_lut, bits) is Some(values) else {"
+    },
+    {
+      "file": "common.mbt",
+      "line": 92,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "let tlen = if words >= 359 { 359 } else { words }"
+    },
+    {
+      "file": "common.mbt",
+      "line": 92,
+      "op": "int",
+      "from": "359",
+      "to": "360",
+      "code": "let tlen = if words >= 359 { 359 } else { words }"
+    },
+    {
+      "file": "common.mbt",
+      "line": 92,
+      "op": "int",
+      "from": "359",
+      "to": "360",
+      "code": "let tlen = if words >= 359 { 359 } else { words }"
+    },
+    {
+      "file": "common.mbt",
+      "line": 131,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "guard blob_size <= len.to_int64() && blob_size >= header_size.to_int64() else {"
+    },
+    {
+      "file": "intensity.mbt",
+      "line": 19,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "intensity.mbt",
+      "line": 19,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "intensity.mbt",
+      "line": 32,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let out = FixedArray::make(n, 0)"
+    },
+    {
+      "file": "intensity.mbt",
+      "line": 39,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let out = FixedArray::make(n, 0)"
+    },
+    {
+      "file": "intensity.mbt",
+      "line": 52,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let out = FixedArray::make(n, 0)"
+    },
+    {
+      "file": "rgb.mbt",
+      "line": 19,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "rgb.mbt",
+      "line": 19,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 15,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "guard self.decode((self.end - self.pos) / 2) is Some(mins) else {"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 15,
+      "op": "arith",
+      "from": "/",
+      "to": "*",
+      "code": "guard self.decode((self.end - self.pos) / 2) is Some(mins) else {"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 40,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 40,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard size >= 0 else { return None }"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 42,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard num_points > 0 && num_points <= MAX_POINTS.reinterpret_as_uint() else {"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 65,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if x_deltas.length() < limit {"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 68,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if zs.length() < limit {"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 85,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "out[cnt * 3] = if x1 < x { x1 } else { x }"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 86,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "out[cnt * 3 + 1] = if y1 < y { y1 } else { y }"
+    },
+    {
+      "file": "xyz.mbt",
+      "line": 87,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "out[cnt * 3 + 2] = if z1 < z { z1 } else { z }"
+    }
+  ]
+}
