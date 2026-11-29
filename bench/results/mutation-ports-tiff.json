@@ -5,17 +5,17 @@
   },
   "package": "ports/tiff",
   "target": "wasm-gc",
-  "tests": 106,
-  "generated": 1059,
-  "sampled": 1059,
+  "tests": 107,
+  "generated": 1082,
+  "sampled": 1082,
   "seed": null,
-  "killed": 1006,
-  "timeout": 6,
+  "killed": 1031,
+  "timeout": 5,
   "crash": 1,
-  "survived": 40,
+  "survived": 39,
   "invalid": 6,
-  "score": 0.9620132953466287,
-  "seconds": 673,
+  "score": 0.9637546468401487,
+  "seconds": 614,
   "perTest": {
     "block_test.mbt: lzw decodes a code naming the entry it is about to add": {
       "kills": 64,
@@ -294,8 +294,12 @@
       "unique": 2
     },
     "value_wbtest.mbt: value reads the signed field types as two's complement from half their range": {
-      "kills": 30,
+      "kills": 50,
       "unique": 11
+    },
+    "value_wbtest.mbt: value reads small negative SLONG8 values exactly, as geotiff's getInt64 does": {
+      "kills": 34,
+      "unique": 4
     },
     "value_wbtest.mbt: value reads rationals as quotients and floats by their bits": {
       "kills": 45,
@@ -597,15 +601,7 @@
     },
     {
       "file": "ifd.mbt",
-      "line": 249,
-      "op": "int",
-      "from": "9223372036854775808",
-      "to": "9223372036854775809",
-      "code": "17 => signed(self.uint(at, 8), 9223372036854775808)"
-    },
-    {
-      "file": "ifd.mbt",
-      "line": 325,
+      "line": 345,
       "op": "boollit",
       "from": "false",
       "to": "true",
@@ -613,7 +609,7 @@
     },
     {
       "file": "ifd.mbt",
-      "line": 325,
+      "line": 345,
       "op": "int",
       "from": "0",
       "to": "1",
@@ -621,7 +617,7 @@
     },
     {
       "file": "ifd.mbt",
-      "line": 580,
+      "line": 600,
       "op": "rel",
       "from": "<",
       "to": "<=",
@@ -629,7 +625,7 @@
     },
     {
       "file": "ifd.mbt",
-      "line": 580,
+      "line": 600,
       "op": "int",
       "from": "4",
       "to": "5",
@@ -637,7 +633,7 @@
     },
     {
       "file": "ifd.mbt",
-      "line": 602,
+      "line": 622,
       "op": "int",
       "from": "1",
       "to": "0",

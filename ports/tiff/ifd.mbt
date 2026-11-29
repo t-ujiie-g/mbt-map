@@ -223,6 +223,26 @@ fn Tiff::uint(self : Tiff, at : Int32, n : Int32) -> Double {
 }
 
 ///|
+/// SLONG8 as geotiff's `DataView64.getInt64`: a negative value is the negated sum of its
+/// magnitude's bytes (the complement plus one) from the lowest, exact up to 2^53.
+fn Tiff::int64(self : Tiff, at : Int32) -> Double {
+  let byte = (i : Int32) => {
+    self.b[if self.little { at + i } else { at + 7 - i }].to_int()
+  }
+  if byte(7) < 0x80 {
+    return self.uint(at, 8)
+  }
+  let mut magnitude = 0.0
+  let mut scale = 1.0
+  for i in 0..<8 {
+    let b = if i == 0 { 256 - byte(i) } else { 255 - byte(i) }
+    magnitude += b.to_double() * scale
+    scale *= 256.0
+  }
+  -magnitude
+}
+
+///|
 fn Tiff::u16(self : Tiff, at : Int32) -> Int32 {
   self.uint(at, 2).to_int()
 }
@@ -246,7 +266,7 @@ fn Tiff::value(self : Tiff, t : Int32, at : Int32) -> Double {
     4 | 13 => self.uint(at, 4)
     9 => signed(self.uint(at, 4), 2147483648)
     16 | 18 => self.uint(at, 8)
-    17 => signed(self.uint(at, 8), 9223372036854775808)
+    17 => self.int64(at)
     5 => self.uint(at, 4) / self.uint(at + 4, 4)
     10 =>
       signed(self.uint(at, 4), 2147483648) /

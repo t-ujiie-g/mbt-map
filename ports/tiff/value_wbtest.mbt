@@ -60,6 +60,22 @@ test "value reads the signed field types as two's complement from half their ran
 }
 
 ///|
+test "value reads small negative SLONG8 values exactly, as geotiff's getInt64 does" {
+  assert_eq(value_of(true, 17, b"\xff\xff\xff\xff\xff\xff\xff\xff"), -1)
+  assert_eq(value_of(false, 17, b"\xff\xff\xff\xff\xff\xff\xff\xfe"), -2)
+  assert_eq(value_of(true, 17, b"\x18\xfc\xff\xff\xff\xff\xff\xff"), -1000)
+  assert_eq(value_of(true, 17, b"\x00\xff\xff\xff\xff\xff\xff\xff"), -256)
+  assert_eq(
+    value_of(false, 17, b"\xff\xe0\x00\x00\x00\x00\x00\x00"),
+    -9007199254740992,
+  )
+  assert_eq(
+    value_of(true, 17, b"\xff\xff\xff\xff\xff\xff\xff\x7f"),
+    9223372036854775807,
+  )
+}
+
+///|
 test "value reads rationals as quotients and floats by their bits" {
   assert_eq(value_of(true, 5, b"\x03\x00\x00\x00\x04\x00\x00\x00"), 0.75)
   assert_eq(value_of(false, 5, b"\x00\x00\x00\x03\x00\x00\x00\x04"), 0.75)
