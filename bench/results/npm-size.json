@@ -6,7 +6,7 @@
   "rows": [
     {
       "name": "mbt-map",
-      "bytes": 169897,
+      "bytes": 169896,
       "budget": 172000
     },
     {
@@ -86,7 +86,7 @@
     },
     {
       "name": "services worker (ArcGIS f=json and f=pbf; loaded by mbt-map/services on the first such read)",
-      "bytes": 20464,
+      "bytes": 20467,
       "budget": 21000
     },
     {
@@ -96,7 +96,7 @@
     },
     {
       "name": "display worker",
-      "bytes": 85972,
+      "bytes": 85976,
       "budget": 100000
     },
     {
@@ -116,12 +116,12 @@
     },
     {
       "name": "GeoJSON worker",
-      "bytes": 38526,
+      "bytes": 38528,
       "budget": 39000
     },
     {
       "name": "GeoJSON worker with expressions (loaded instead for sources with clusterProperties)",
-      "bytes": 58248,
+      "bytes": 58253,
       "budget": 59000
     },
     {
@@ -146,42 +146,42 @@
     },
     {
       "name": "analysis worker",
-      "bytes": 29628,
+      "bytes": 29631,
       "budget": 31000
     },
     {
       "name": "geometry (loaded by the analysis worker on first use)",
-      "bytes": 45132,
+      "bytes": 45122,
       "budget": 50000
     },
     {
       "name": "spatial relations (DE-9IM; loaded by the analysis worker on first use)",
-      "bytes": 27654,
+      "bytes": 27653,
       "budget": 30000
     },
     {
       "name": "shapes (simplify, hulls, Delaunay, Voronoi, line slices; loaded by the analysis worker on first use)",
-      "bytes": 28037,
+      "bytes": 28038,
       "budget": 30000
     },
     {
       "name": "surfaces (grids, IDW, clusters, contours, density; loaded by the analysis worker on first use)",
-      "bytes": 29265,
+      "bytes": 29270,
       "budget": 30000
     },
     {
       "name": "viewshed (GDAL's; loaded by the analysis worker on first use)",
-      "bytes": 10732,
+      "bytes": 10737,
       "budget": 12000
     },
     {
       "name": "routing (geojson-path-finder; loaded by the analysis worker on first use)",
-      "bytes": 16063,
+      "bytes": 16066,
       "budget": 17000
     },
     {
       "name": "table operations (select, filter, derive, orderby, rollup, joins; loaded by the analysis worker on first use)",
-      "bytes": 47260,
+      "bytes": 47264,
       "budget": 50000
     },
     {
@@ -196,7 +196,7 @@
     },
     {
       "name": "geodesic worker",
-      "bytes": 12041,
+      "bytes": 12025,
       "budget": 15000
     },
     {
@@ -221,7 +221,7 @@
     },
     {
       "name": "3d worker",
-      "bytes": 44146,
+      "bytes": 44148,
       "budget": 50000
     },
     {
@@ -231,7 +231,7 @@
     },
     {
       "name": "data worker",
-      "bytes": 41301,
+      "bytes": 41303,
       "budget": 42000
     },
     {
@@ -261,7 +261,7 @@
     },
     {
       "name": "KML and GPX (loaded by the data worker on the first such read)",
-      "bytes": 26795,
+      "bytes": 26797,
       "budget": 27000
     },
     {
@@ -271,22 +271,22 @@
     },
     {
       "name": "Arrow IPC (loaded by the data worker on the first Arrow read or write)",
-      "bytes": 30389,
+      "bytes": 30386,
       "budget": 31000
     },
     {
       "name": "Parquet (loaded by the data worker on the first Parquet read)",
-      "bytes": 26964,
+      "bytes": 26967,
       "budget": 28000
     },
     {
       "name": "Zstandard (loaded by the data worker with the first ZSTD-compressed Parquet page or Arrow buffer)",
-      "bytes": 6941,
+      "bytes": 6944,
       "budget": 7000
     },
     {
       "name": "GeoTIFF (loaded by the data worker on the first raster read)",
-      "bytes": 19774,
+      "bytes": 19777,
       "budget": 20000
     },
     {

@@ -4,13 +4,15 @@ Things learned about MoonBit, its backends and the benchmark setup. `AGENTS.md` 
 
 ## MoonBit toolchain
 
-- moon 0.1.20261119 uses the **new DSL config files `moon.mod` / `moon.pkg`**, not `moon.mod.json` / `moon.pkg.json`. MoonBit syntax and tooling change quickly: verify APIs with `moon ide doc`, generated `.mbti`, or docs.moonbitlang.com instead of guessing from memory.
+- MoonBit 1.0 RC (moonc v1.0.0-rc1, moon 0.1.20261126) uses the **new DSL config files `moon.mod` / `moon.pkg`**, not `moon.mod.json` / `moon.pkg.json`. MoonBit syntax and tooling change quickly: verify APIs with `moon ide doc`, generated `.mbti`, or docs.moonbitlang.com instead of guessing from memory.
 - The workspace (`moon.work`), its modules and where build outputs sit: [ARCHITECTURE.md](ARCHITECTURE.md) "MoonBit workspace and API modules".
 - `bench/entry` shows the working patterns for exports (`pkgtype(kind: "foreign_library")` + `#export_name`), `export-memory-name`, and per-file conditional compilation (`options(targets: {...})`).
 - `moon info` writes `.mbti` from each module's canonical backend: `preferred_target` in `moon.mod`, else wasm. The js-only MoonBit API modules (`moonbit/mbtmap`, `moonbit/mbtmap_rabbita`) set `preferred_target = "js"`, so their public API is tracked like the rest; the engine module stays on wasm, so its js-only packages (`map`, `render_webgl2`, internal) get none (`moon info --target js` only prints the diff against wasm).
 - Inline wasm via `extern "wasm" fn f(...) = #|(func ...)` works on both wasm and wasm-gc and is how linear memory is accessed.
 - Current idioms the compiler insists on: `#derive(Eq, Debug)` (before the type) on a public type needs a `pub extend T with ...` entry in the package's `extends.mbt` (copy a neighbouring one); `extend` is a keyword; `Ref(x)`, `Map([], capacity=n)`, `Array(capacity=n)`, `@cmp.minimum`; `try?` is gone (`try Some(e) catch { _ => None }`). In a function with a bare `raise`, `catch` can match constructors of several suberror types.
-- Script mode (`moon run x.mbtx`) currently fails with a core `gzip` alias conflict, so automation stays in Node scripts under `bench/`.
+- Script mode (`moon run x.mbtx`, imports declared in the file's front matter) runs since 1.0 RC; automation stays in the Node scripts under `bench/`, which drive browsers and npm.
+- `moon fix` applies the fixes the compiler attaches to diagnostics (`--diff` previews them); use it for deprecations after a toolchain bump. `moon explain --diagnostic <name>` / `--attribute <name>` print the toolchain's own reference, and `moon explain --diagnostic` lists the warnings that are off by default.
+- `moon prove` (experimental in 1.0 RC; Why3 ships with the toolchain, a solver such as z3 must be on `PATH`) proves the packages whose `moon.pkg` has `proof_enabled = true`, and in them only the functions that carry a `where { proof_require: …, proof_ensure: … }` contract. Measured on rc1: a contracted body may not use `Double`, bit operators (`|`, `<<`) or an early `return`; integers are unbounded in proofs, so overflow is not modelled; an index into a `FixedArray` becomes a bounds obligation.
 - Bumping `moon`: update `MOONBIT_VERSION` and both hashes in `scripts/toolchain.env` (CI and `scripts/setup.sh` read it), and record the version in PROGRESS.md.
 
 ## Backend facts measured so far

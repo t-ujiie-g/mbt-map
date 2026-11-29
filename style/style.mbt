@@ -130,7 +130,7 @@ pub fn Style::parse(
   text : StringView,
   strict~ : Bool = true,
 ) -> Style raise StyleError {
-  let json = @json.parse(text, max_nesting_depth=64) catch {
+  let json = @json.parse(text) catch {
     e => raise Invalid(path="", "not JSON: \{e}")
   }
   Style::from_json(json, strict~)

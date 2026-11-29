@@ -30,7 +30,7 @@ pub fn Map::add_image(
       b.height == height &&
       b.pixel_ratio == pixel_ratio &&
       b.sdf == sdf => ()
-    _ => self.changed_images.add(name)
+    _ => self.changed_images.insert(name)
   }
   self.images.set(name, image)
   self.renderer.update_icon(name, image)
@@ -43,7 +43,7 @@ pub fn Map::add_image(
 pub fn Map::remove_image(self : Map, name : String) -> Bool {
   guard self.images.get(name) is Some(_) else { return false }
   self.images.remove(name)
-  self.changed_images.add(name)
+  self.changed_images.insert(name)
   self.images_changed(name)
   true
 }
@@ -85,7 +85,7 @@ fn Map::pattern(self : Map, name : String) -> @render_webgl2.PatternPosition? {
 /// Fires `on_missing_image` for `name`, once until it is added.
 fn Map::report_missing(self : Map, name : String) -> Unit {
   if !self.missing_images.contains(name) && self.images.get(name) is None {
-    self.missing_images.add(name)
+    self.missing_images.insert(name)
     (self.on_missing_image)(name)
   }
 }
@@ -96,7 +96,7 @@ fn Map::report_missing(self : Map, name : String) -> Unit {
 pub fn Map::hold_images(self : Map, loading : Bool) -> Unit {
   if self.images_loading != loading {
     self.images_loading = loading
-    self.changed_images.add("")
+    self.changed_images.insert("")
     self.request_render()
   }
 }
