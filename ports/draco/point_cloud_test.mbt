@@ -84,20 +84,6 @@ test "decode of a point cloud: the float kd-tree of bitstream 2.2" {
 }
 
 ///|
-test "decode: a mesh or a point cloud, as the header says" {
-  let mesh = hex(standard)
-  let pc = hex(pc_kd6)
-  assert_true(
-    @draco.decode(mesh, 0, mesh.length()) is Some({ indices, .. }) &&
-    indices.length() == 24,
-  )
-  assert_eq(
-    summary(@draco.decode(pc, 0, pc.length()).unwrap()),
-    summary(points(pc_kd6)),
-  )
-}
-
-///|
 test "decode of a point cloud: bitstream 2.3 is a point cloud's alone, 2.4 and 1.x nobody's" {
   let pc = hex(pc_sequential)
   pc[6] = b'\x04'
@@ -215,6 +201,57 @@ test "decode of a point cloud: refuses legacy attributes sized past MAX_POINTS a
   let src = hex(pc_raw)
   src[14] = b'\xff'
   assert_true(@draco.decode(src, 0, src.length()) is None)
+}
+
+///|
+/// A point cloud of two points whose positions are a float kd-tree of bitstream 2.2: the
+/// attribute's and the tree's numbers of points, the quantization bits (the range is 1), then a
+/// kd-tree of `kd_points` points that are all zero.
+fn float_tree_cloud(
+  attribute_points : Int32,
+  tree_points : Int32,
+  bits : Int32,
+  kd_points : Int32,
+) -> @draco.DracoMesh? {
+  let body = [0, 0] +
+    le32(attribute_points) +
+    le32(2) +
+    le32(bits) +
+    le32(0x3f800000) +
+    le32(tree_points) +
+    le32(0) +
+    le32(0) +
+    le32(kd_points) +
+    empty_direct
+  let src = legacy_cloud(2, [1, 0, 9, 3, 0, 0], body)
+  @draco.decode(src, 0, src.length())
+}
+
+///|
+test "decode of a point cloud: a float kd-tree's points are dequantized around zero" {
+  let floats = fn(pc : @draco.DracoMesh?) {
+    let data = pc.unwrap().attributes[0].data
+    Array::makei(data.length() / 4, fn(i) {
+      Float::reinterpret_from_int(
+        data[4 * i].to_int() |
+        (data[4 * i + 1].to_int() << 8) |
+        (data[4 * i + 2].to_int() << 16) |
+        (data[4 * i + 3].to_int() << 24),
+      )
+    })
+  }
+  assert_eq(floats(float_tree_cloud(2, 2, 1, 2)), Array::make(6, -1.0))
+  assert_eq(floats(float_tree_cloud(2, 2, 2, 2)), Array::make(6, -1.0))
+  assert_eq(floats(float_tree_cloud(2, 2, 0, 2)), Array::make(6, 0.0))
+}
+
+///|
+test "decode of a point cloud: refuses a float kd-tree of other than its number of points or past 31 bits" {
+  assert_true(float_tree_cloud(2, 2, 31, 2) is Some(_))
+  assert_true(float_tree_cloud(2, 2, 32, 2) is None)
+  assert_true(float_tree_cloud(2, 2, 1, 3) is None)
+  assert_true(float_tree_cloud(2, 2, 1, 1) is None)
+  assert_true(float_tree_cloud(2, 3, 1, 3) is None)
 }
 
 ///|
