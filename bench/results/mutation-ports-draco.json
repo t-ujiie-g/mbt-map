@@ -1,0 +1,1111 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/draco",
+  "target": "wasm-gc",
+  "tests": 94,
+  "generated": 3950,
+  "sampled": 300,
+  "seed": 1,
+  "killed": 205,
+  "timeout": 2,
+  "crash": 0,
+  "survived": 89,
+  "invalid": 4,
+  "score": 0.6993243243243243,
+  "seconds": 287,
+  "perTest": {
+    "decode_test.mbt: decode of a mesh: standard edgebreaker, quantized positions, normals and tex coords": {
+      "kills": 65,
+      "unique": 0
+    },
+    "decode_test.mbt: decode of a mesh: standard edgebreaker with parallelogram, geometric normal and portable tex coords predictions": {
+      "kills": 102,
+      "unique": 18
+    },
+    "decode_test.mbt: decode of a mesh: sequential mesh with integer attributes": {
+      "kills": 20,
+      "unique": 0
+    },
+    "decode_test.mbt: decode of a mesh: sequential mesh with raw indices and unquantized floats": {
+      "kills": 7,
+      "unique": 0
+    },
+    "decode_test.mbt: decode of a mesh: skips the geometry metadata": {
+      "kills": 40,
+      "unique": 1
+    },
+    "decode_test.mbt: decode of a mesh: reads the bytes at offset": {
+      "kills": 52,
+      "unique": 2
+    },
+    "decode_test.mbt: decode of a mesh: refuses every truncated copy": {
+      "kills": 21,
+      "unique": 0
+    },
+    "decode_test.mbt: decode of a mesh: refuses other magic, versions, geometry types and methods": {
+      "kills": 2,
+      "unique": 0
+    },
+    "decode_test.mbt: decode of a mesh: corrupted copies never trap": {
+      "kills": 23,
+      "unique": 1
+    },
+    "decode_test.mbt: DracoMesh::to_bytes: header, attribute rows, indices, then padded data": {
+      "kills": 18,
+      "unique": 1
+    },
+    "decode_test.mbt: DracoMesh::to_bytes refuses output past max_bytes": {
+      "kills": 16,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Buffer::varint: at most five bytes, mod 2^32": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Buffer: reads fail without moving, bits past the end read as 0": {
+      "kills": 3,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_symbols: unknown schemes, empty tables, bad streams and bit lengths outside 1 to 18 fail": {
+      "kills": 8,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: SymbolDecoder: a one-symbol table decodes that symbol": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: BitDecoder::start: sizes past the buffer and bad state bytes fail": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: int_sqrt: floor of the square root": {
+      "kills": 2,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: Toolbox::set_bits: 2 to 30 bits": {
+      "kills": 2,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Transform::set_max_quantized: odd values only": {
+      "kills": 1,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: to_int_or_min: NaN and out of range give INT_MIN": {
+      "kills": 2,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: Names::add: one name per parent": {
+      "kills": 2,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: bitstream: the major version above the minor's eight bits": {
+      "kills": 1,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: Buffer::has: no bytes fit at an empty buffer's end, nothing a negative count or size": {
+      "kills": 2,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: DracoMesh::attribute: the first attribute of a unique id": {
+      "kills": 0,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_metadata: skips entries and sub-metadata to the end": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_metadata: refuses empty values, and names, values and sub-metadata counts past the end": {
+      "kills": 2,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_metadata: refuses a sub-metadata name twice under one parent": {
+      "kills": 5,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: decode_metadata: sub-metadata nest 1001 deep at most": {
+      "kills": 5,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Decoder::decode_sequential: compressed indices are differences with their sign in the low bit": {
+      "kills": 8,
+      "unique": 3
+    },
+    "decode_wbtest.mbt: Decoder::decode_sequential: raw indices take one, two or four bytes, or a varint, by the number of points": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Decoder::decode_sequential: refuses more faces than the bytes left hold and points past MAX_POINTS": {
+      "kills": 3,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Attribute::reset: zero to MAX_POINTS entries, with the identity mapping": {
+      "kills": 3,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: Decoder::decode_integer_values: raw values of up to four bytes, their sign in the low bit": {
+      "kills": 6,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: Decoder::decode_integer_values: prediction methods -2 to 6, transforms -1 to 3": {
+      "kills": 6,
+      "unique": 1
+    },
+    "decode_wbtest.mbt: Decoder::decode_integer_values: differences from the entry before, wrapped into the transform's range": {
+      "kills": 7,
+      "unique": 0
+    },
+    "decode_wbtest.mbt: Parent::position: a point's three values through the mapping, false outside either": {
+      "kills": 5,
+      "unique": 2
+    },
+    "decode_wbtest.mbt: sat_abs_sum: the sum of the absolute values, INT64_MAX past it": {
+      "kills": 1,
+      "unique": 1
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: E starts a triangle, R and L add one on its right and left, C closes a fan": {
+      "kills": 17,
+      "unique": 1
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: leaves the buffer after the traversal's streams": {
+      "kills": 13,
+      "unique": 0
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: refuses C, S, R and L with no active corner": {
+      "kills": 2,
+      "unique": 1
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: refuses more vertices than declared and a start face with no face left": {
+      "kills": 4,
+      "unique": 1
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: refuses more vertices than the faces have corners and more symbols than faces": {
+      "kills": 0,
+      "unique": 0
+    },
+    "edgebreaker_wbtest.mbt: decode_edgebreaker: refuses more split symbols than symbols, more topology splits than faces and streams past the end": {
+      "kills": 15,
+      "unique": 2
+    },
+    "edgebreaker_wbtest.mbt: Traversal::decode_symbol: a valence context's symbols from its last, invalid past the five symbols and when none is left": {
+      "kills": 3,
+      "unique": 3
+    },
+    "edgebreaker_wbtest.mbt: Traversal::new_active_corner: each symbol's valences, the next vertex's (2 to 7) as the context": {
+      "kills": 5,
+      "unique": 3
+    },
+    "entropy_wbtest.mbt: BitDecoder::start: the state is the last one to three bytes, as the last byte's top bits say": {
+      "kills": 5,
+      "unique": 1
+    },
+    "entropy_wbtest.mbt: BitDecoder::start: refuses a state of ANS_L_BASE * 256 or more": {
+      "kills": 6,
+      "unique": 1
+    },
+    "entropy_wbtest.mbt: BitDecoder::start: the size is a u32 before bitstream 2.2": {
+      "kills": 4,
+      "unique": 1
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::create: refuses a buffer of no version, probabilities cut short and sums other than the precision": {
+      "kills": 6,
+      "unique": 2
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::create: a run token skips symbols of no probability": {
+      "kills": 3,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::create: MAX_SYMBOLS symbols at most": {
+      "kills": 3,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::start: the state is the last one to four bytes, below 256 times its base": {
+      "kills": 5,
+      "unique": 1
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::start: refuses an empty stream and one shorter than its last byte says": {
+      "kills": 2,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: SymbolDecoder::start: a four-byte state reads the bytes before a shorter stream, never before the input": {
+      "kills": 3,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: decode_symbols: raw symbols of a one-symbol table": {
+      "kills": 4,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: decode_symbols: tagged values of the bit length their tag gives, per component": {
+      "kills": 5,
+      "unique": 0
+    },
+    "entropy_wbtest.mbt: decode_symbols: tagged values of 32 bits at most": {
+      "kills": 5,
+      "unique": 0
+    },
+    "kd_tree_wbtest.mbt: DirectBits: bits from the top of each word, across words, false past the end": {
+      "kills": 4,
+      "unique": 1
+    },
+    "kd_tree_wbtest.mbt: DirectBits::start: sizes of zero, not a multiple of 4 or past the buffer fail": {
+      "kills": 0,
+      "unique": 0
+    },
+    "kd_tree_wbtest.mbt: KdOut::put: writes the points that fit, counts them all, stops collecting past the limit": {
+      "kills": 2,
+      "unique": 0
+    },
+    "kd_tree_wbtest.mbt: decode_kd_points: a chain of single halves ends at the last level": {
+      "kills": 4,
+      "unique": 0
+    },
+    "kd_tree_wbtest.mbt: decode_kd_points: bit lengths to 32, points to max_points, 1 to MAX_KD_DIMENSIONS dimensions": {
+      "kills": 3,
+      "unique": 0
+    },
+    "kd_tree_wbtest.mbt: decode_kd_points: no points need no decoders, any points all four": {
+      "kills": 4,
+      "unique": 1
+    },
+    "kd_tree_wbtest.mbt: KdTree::get_axis: the axes in turn, or the least split one under 64 points and four bits from there": {
+      "kills": 2,
+      "unique": 1
+    },
+    "kd_tree_wbtest.mbt: signed_of_symbol: even symbols are positive, odd negative": {
+      "kills": 0,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: sequential, quantized positions, normalized colors and int16 values": {
+      "kills": 20,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: sequential, floats as they are": {
+      "kills": 6,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: kd-tree at level 6 (axes chosen, folded rANS numbers), signed values": {
+      "kills": 28,
+      "unique": 4
+    },
+    "point_cloud_test.mbt: decode of a point cloud: kd-tree at level 0 (direct bits), dequantized positions": {
+      "kills": 20,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: kd-trees at levels 3 and 0 give the same uint32 points": {
+      "kills": 23,
+      "unique": 1
+    },
+    "point_cloud_test.mbt: decode of a point cloud: the float kd-tree of bitstream 2.2": {
+      "kills": 23,
+      "unique": 1
+    },
+    "point_cloud_test.mbt: decode of a point cloud: bitstream 2.3 is a point cloud's alone, 2.4 and 1.x nobody's": {
+      "kills": 1,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: refuses every truncated copy": {
+      "kills": 8,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: corrupted copies never trap": {
+      "kills": 14,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: a legacy kd-tree of 2^32 - 1 points at its last level stays quick": {
+      "kills": 9,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: refuses kd-trees past 32 bits, past MAX_KD_DIMENSIONS and of other types": {
+      "kills": 1,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: refuses legacy attributes sized past MAX_POINTS and negative counts": {
+      "kills": 2,
+      "unique": 0
+    },
+    "point_cloud_test.mbt: decode of a point cloud: a float kd-tree's points are dequantized around zero": {
+      "kills": 17,
+      "unique": 1
+    },
+    "point_cloud_test.mbt: decode of a point cloud: refuses a float kd-tree of other than its number of points or past 31 bits": {
+      "kills": 15,
+      "unique": 1
+    },
+    "point_cloud_test.mbt: DracoMesh::to_bytes: a point cloud has no indices": {
+      "kills": 8,
+      "unique": 0
+    },
+    "prediction_wbtest.mbt: Scheme::decode_orientations: a stuck decoder's bits are filled in, each zero bit turning the orientation": {
+      "kills": 1,
+      "unique": 0
+    },
+    "prediction_wbtest.mbt: Scheme::decode_orientations: only the last `keep` are kept, popped from the last": {
+      "kills": 2,
+      "unique": 0
+    },
+    "prediction_wbtest.mbt: Scheme::decode_orientations: agrees with turning at every zero bit of a stream": {
+      "kills": 5,
+      "unique": 0
+    },
+    "prediction_wbtest.mbt: Scheme::decode_data: no more crease flags than the table has corners": {
+      "kills": 6,
+      "unique": 1
+    },
+    "prediction_wbtest.mbt: Scheme::decode_data: the tex coords schemes refuse no, negative and more orientations than corners": {
+      "kills": 4,
+      "unique": 0
+    },
+    "prediction_wbtest.mbt: Scheme::decode_data: the geometric normal scheme's prediction mode of 0 or 1 before bitstream 2.2": {
+      "kills": 7,
+      "unique": 1
+    },
+    "transform_wbtest.mbt: Toolbox::canonicalize_coords: the corners become the far corner, each edge's second half its first": {
+      "kills": 5,
+      "unique": 2
+    },
+    "transform_wbtest.mbt: Toolbox::vector_to_coords: the right hemisphere around the center, the left towards the corners": {
+      "kills": 4,
+      "unique": 1
+    },
+    "transform_wbtest.mbt: Toolbox::invert_diamond: mirrors a point in its quadrant's edge of the diamond": {
+      "kills": 5,
+      "unique": 5
+    },
+    "transform_wbtest.mbt: Transform::compute: an octahedron correction is added around the center, mod the quantized range": {
+      "kills": 3,
+      "unique": 0
+    },
+    "transform_wbtest.mbt: Transform::compute: a prediction outside the diamond is corrected mirrored": {
+      "kills": 3,
+      "unique": 0
+    },
+    "transform_wbtest.mbt: Transform::compute: a canonicalized correction is in the frame that turns the prediction to the bottom left": {
+      "kills": 11,
+      "unique": 4
+    },
+    "transform_wbtest.mbt: Transform::decode_data: a wrap transform's range of less than 2^31 - 1 values, its ends in order": {
+      "kills": 3,
+      "unique": 1
+    },
+    "transform_wbtest.mbt: Transform::decode_data: an octahedron transform's quantized maximum, with a center before bitstream 2.2": {
+      "kills": 1,
+      "unique": 0
+    }
+  },
+  "survivors": [
+    {
+      "file": "attributes.mbt",
+      "line": 188,
+      "op": "if",
+      "from": "a.att_type == ATTRIBUTE_POSITION",
+      "to": "true",
+      "code": "if a.att_type == ATTRIBUTE_POSITION {"
+    },
+    {
+      "file": "attributes.mbt",
+      "line": 375,
+      "op": "if",
+      "from": "a.portable is Some(_)",
+      "to": "true",
+      "code": "let nc = if a.portable is Some(_) {"
+    },
+    {
+      "file": "attributes.mbt",
+      "line": 380,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "guard b.has(4 * nc) else { return false }"
+    },
+    {
+      "file": "attributes.mbt",
+      "line": 424,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "return false"
+    },
+    {
+      "file": "attributes.mbt",
+      "line": 434,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "guard 2 * a.size <= src.length() else { return false }"
+    },
+    {
+      "file": "corner_table.mbt",
+      "line": 38,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "opp: FixedArray::make(num_faces * 3, -1),"
+    },
+    {
+      "file": "corner_table.mbt",
+      "line": 82,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "self.vcorners.push(-1)"
+    },
+    {
+      "file": "corner_table.mbt",
+      "line": 177,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let limit = ct.c2v.length() + 1"
+    },
+    {
+      "file": "corner_table.mbt",
+      "line": 197,
+      "op": "arith",
+      "from": "+=",
+      "to": "-=",
+      "code": "steps += 1"
+    },
+    {
+      "file": "corner_table.mbt",
+      "line": 215,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard steps <= limit else { return false }"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 19,
+      "op": "int",
+      "from": "0x10000000",
+      "to": "0x10000001",
+      "code": "const MAX_ATTRIBUTE_BYTES : Int32 = 0x10000000"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 171,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if 2 * (self.parent.length() + 1) > self.slots.length() {"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 274,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard faces64 <= 0x55555555UL else { return false }"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 356,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard predictor == 0 && data_id >= 0 else { return None }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 77,
+      "op": "if",
+      "from": "ult(encoder_symbol_id, source)",
+      "to": "true",
+      "code": "if ult(encoder_symbol_id, source) {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 77,
+      "op": "if",
+      "from": "ult(encoder_symbol_id, source)",
+      "to": "false",
+      "code": "if ult(encoder_symbol_id, source) {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 84,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "out[1] = self.split_target[n - 1]"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 105,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "guard !b.failed else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 108,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "self.split_target.push(source - delta2)"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 111,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "let _ = b.start_bits(false)"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 148,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "let mut check_split = false"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 161,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "guard self.set_opposites(corner_b, corner + 2) else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 193,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "check_split = true"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 207,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "guard self.set_opposites(corner_a, corner + 2) else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 221,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "while corner_n >= 0 {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 240,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "ct.set_left_most(first_vert + 2, corner + 2)"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 255,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let top = stack[stack.length() - 1]"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 274,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard ct.opposite(corner) < 0 &&"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 282,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "guard self.set_opposites(new_corner, corner) else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 283,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "guard self.set_opposites(new_corner + 1, corner_b) else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 298,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let mut src_vert = num_vertices - 1"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 303,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard src_vert >= 0 else { return -1 }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 314,
+      "op": "if",
+      "from": "left",
+      "to": "false",
+      "code": "if left {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 329,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "ct.vcorners[src_vert] = -1"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 353,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if self.version >= bitstream(2, 1) && opp / 3 < src_face {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 372,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if self.attribute_data.length() == 0 {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 382,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let limit = num_corners + 1"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 390,
+      "op": "if",
+      "from": "!self.hole[v]",
+      "to": "false",
+      "code": "if !self.hole[v] {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 407,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "steps += 1"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 421,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "while c >= 0 && c != first {"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 437,
+      "op": "arith",
+      "from": "+=",
+      "to": "-=",
+      "code": "steps += 1"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 438,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard steps <= limit else { return None }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 479,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard num_faces <= MAX_FACES else { return None }"
+    },
+    {
+      "file": "edgebreaker.mbt",
+      "line": 511,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "events.init(b.head() + size, b.remaining() - size, version)"
+    },
+    {
+      "file": "edgebreaker_traversal.mbt",
+      "line": 48,
+      "op": "int",
+      "from": "6",
+      "to": "7",
+      "code": "context_symbols: FixedArray::make(6, []),"
+    },
+    {
+      "file": "edgebreaker_traversal.mbt",
+      "line": 118,
+      "op": "if",
+      "from": "n > 0",
+      "to": "true",
+      "code": "if n > 0 {"
+    },
+    {
+      "file": "kd_tree.mbt",
+      "line": 174,
+      "op": "if",
+      "from": "self.count < size",
+      "to": "true",
+      "code": "let first = if self.count < size { self.count } else { size }"
+    },
+    {
+      "file": "kd_tree.mbt",
+      "line": 358,
+      "op": "if",
+      "from": "second != 0",
+      "to": "true",
+      "code": "if second != 0 {"
+    },
+    {
+      "file": "point_cloud.mbt",
+      "line": 41,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "bytes <= MAX_ATTRIBUTE_BYTES.to_int64() else {"
+    },
+    {
+      "file": "point_cloud.mbt",
+      "line": 276,
+      "op": "if",
+      "from": "out.count < att.size.to_int64()",
+      "to": "false",
+      "code": "let count = if out.count < att.size.to_int64() {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 87,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "crease: FixedArray::make(4, []),"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 238,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if opp < id && nxt < id && prv < id {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 313,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if count == 0 {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 325,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "let mut first_pass = true"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 327,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "while corner >= 0 {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 329,
+      "op": "arith",
+      "from": "+=",
+      "to": "-=",
+      "code": "count += 1"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 330,
+      "op": "if",
+      "from": "count == 4",
+      "to": "false",
+      "code": "if count == 4 {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 334,
+      "op": "if",
+      "from": "first_pass",
+      "to": "false",
+      "code": "corner = if first_pass {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 339,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "if corner == start {"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 355,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let context = count - 1"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 358,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "guard pos < self.crease[context].length() else { return false }"
+    },
+    {
+      "file": "prediction.mbt",
+      "line": 371,
+      "op": "arith",
+      "from": "/",
+      "to": "*",
+      "code": "multi[c] = multi[c] / used"
+    },
+    {
+      "file": "prediction_normal.mbt",
+      "line": 46,
+      "op": "int",
+      "from": "3",
+      "to": "4",
+      "code": "let cent = FixedArray::make(3, 0L)"
+    },
+    {
+      "file": "prediction_normal.mbt",
+      "line": 49,
+      "op": "int",
+      "from": "3",
+      "to": "4",
+      "code": "let normal3 = FixedArray::make(3, 0)"
+    },
+    {
+      "file": "prediction_normal.mbt",
+      "line": 58,
+      "op": "int",
+      "from": "0L",
+      "to": "1L",
+      "code": "let mut n1 = 0L"
+    },
+    {
+      "file": "prediction_normal.mbt",
+      "line": 97,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "let abs_sum = if self.normal_mode == 0 {"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 170,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if prev_id < id && next_id < id {"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 172,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "let nv = Float::from_int(data[next_id * 2 + 1])"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 174,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "let pv = Float::from_int(data[prev_id * 2 + 1])"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 181,
+      "op": "int",
+      "from": "3",
+      "to": "4",
+      "code": "let tip = FixedArray::make(3, 0L)"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 184,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "guard id < points.length() &&"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 185,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "parent.position(points[id], tip) &&"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 200,
+      "op": "if",
+      "from": "pn_norm2 > 0.0",
+      "to": "true",
+      "code": "if pn_norm2 > 0.0 {"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 215,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "(pnus - pnvt, pnvs + pnut)"
+    },
+    {
+      "file": "prediction_tex_coords.mbt",
+      "line": 217,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "(pnus + pnvt, pnvs - pnut)"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 139,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "out[2] = 0.0"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 164,
+      "op": "if",
+      "from": "s <= 0 && t <= 0",
+      "to": "false",
+      "code": "} else if s <= 0 && t <= 0 {"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 164,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "} else if s <= 0 && t <= 0 {"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 173,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "if sign_s * sign_t >= 0 {"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 310,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "} else if v < self.min_value {"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 347,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "} else if y > 0 {"
+    },
+    {
+      "file": "transform.mbt",
+      "line": 358,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "} else if y <= 0 {"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 97,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "guard visit.visit(next_vert, next(start)) else { return false }"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 155,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "degrees[tip] += 1"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 173,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "guard visit.visit(prev_vert, previous(start)) else { return false }"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 176,
+      "op": "if",
+      "from": "!visit.vertex_visited(tip)",
+      "to": "false",
+      "code": "if !visit.vertex_visited(tip) {"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 177,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "guard visit.visit(tip, start) else { return false }"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 198,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "guard visit.visit(vert, corner) else { return false }"
+    },
+    {
+      "file": "traverse.mbt",
+      "line": 206,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if right_visited && p <= best {"
+    }
+  ]
+}

@@ -286,7 +286,7 @@
     },
     {
       "name": "GeoTIFF (loaded by the data worker on the first raster read)",
-      "bytes": 19777,
+      "bytes": 19873,
       "budget": 20000
     },
     {

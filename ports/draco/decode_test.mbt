@@ -48,7 +48,7 @@ fn summary(
 let standard : String = "445241434f0202010100000009080208010003efd31aff0111ff028840ff02884003ff0000000000010000010009030000020101090300010301030902000202010101000c03390e23c931031e5d9effffffffffefffff03a0ff00004000fe0f0000e0ff000080ff010000f41f00000000ff070000000000000000000000000000000000400b000301000803e538131d07033d1e85422f0000ff0000007f00000008010101000b03ad2a1f5515032a624cffffffbfff00f42f0000000000ff03000000000000000000000000803f0a"
 
 ///|
-let valence : String = "445241434f0202010100000014180218020008effab4aa4fb5aa06ff0111ff02fb41ff02fb4103ff0001000000010000010009030000020101090300010301030902000202010101000f0301102b99196916061039bf775ea3ffffff0f00faffffffff0100001000100000000010000080ff0f010000f8ff030000f8ff002000fc7f40000000fe7f000000f8ff010000f8ff000000f0ff038000f0ff010000f8ff000000e0ff0300000000ff3f0000000000000000000000000000000080400e060301000b17350303350301109929066ce17649688127c4ce3588bd41a4b5afdffee253844020de846322fb792cfe35ce444713fbe82e97463be913836f95ff84c141a53101ff030000ff010000b304273bc6620a050101000d036906136906039909cd0c351399090979998c5db595225f80ffbfaafe97aa5b620d007767752af703804facfa7f6f400155ad222b0039030080f3d2acd700540dc0dd01986a0700120000000e03fad78200000000ff0f000000000000000000000000803f0c"
+let predicted : String = "445241434f0202010100000014180218020008effab4aa4fb5aa06ff0111ff02fb41ff02fb4103ff0001000000010000010009030000020101090300010301030902000202010101000f0301102b99196916061039bf775ea3ffffff0f00faffffffff0100001000100000000010000080ff0f010000f8ff030000f8ff002000fc7f40000000fe7f000000f8ff010000f8ff000000f0ff038000f0ff010000f8ff000000e0ff0300000000ff3f0000000000000000000000000000000080400e060301000b17350303350301109929066ce17649688127c4ce3588bd41a4b5afdffee253844020de846322fb792cfe35ce444713fbe82e97463be913836f95ff84c141a53101ff030000ff010000b304273bc6620a050101000d036906136906039909cd0c351399090979998c5db595225f80ffbfaafe97aa5b620d007767752af703804facfa7f6f400155ad222b0039030080f3d2acd700540dc0dd01986a0700120000000e03fad78200000000ff0f000000000000000000000000803f0c"
 
 ///|
 let sequential : String = "445241434f0202010000000406010001030104030102040205040103000903000002020401010403020002020101000101010280028d23039103ffffffebad0a390e0649d549ca528800000000ff0000000001010102df01ad02ff23ad02ff23ad022f0118d3511d17ad020862bc8d672902908200000000e4000000000101000e2f5535ad0a03f82f836ff7f3813ee8833ee8833ee8833ee8833ee80348f4ffff401f00000000000000000000000000000000004008"
@@ -80,8 +80,8 @@ test "decode of a mesh: standard edgebreaker, quantized positions, normals and t
 }
 
 ///|
-test "decode of a mesh: valence edgebreaker with constrained, geometric normal and tex coords predictions" {
-  let mesh = decoded(valence)
+test "decode of a mesh: standard edgebreaker with parallelogram, geometric normal and portable tex coords predictions" {
+  let mesh = decoded(predicted)
   assert_eq(mesh.num_points, 20)
   assert_eq(mesh.indices.length(), 72)
   assert_eq(Array::makei(12, i => mesh.indices[i]), [
@@ -154,7 +154,7 @@ test "decode of a mesh: reads the bytes at offset" {
 
 ///|
 test "decode of a mesh: refuses every truncated copy" {
-  for s in [standard, valence, sequential, raw_floats, metadata] {
+  for s in [standard, predicted, sequential, raw_floats, metadata] {
     let src = hex(s)
     for n in 0..<src.length() {
       assert_true(@draco.decode(src, 0, n) is None)
@@ -169,7 +169,7 @@ test "decode of a mesh: refuses other magic, versions, geometry types and method
     (5, b'\x01'),
     (5, b'\x03'),
     (6, b'\x03'),
-    (7, b'\x00'),
+    (7, b'\x02'),
     (8, b'\x02'),
     (11, b'\x03'),
   ]
@@ -182,7 +182,7 @@ test "decode of a mesh: refuses other magic, versions, geometry types and method
 
 ///|
 test "decode of a mesh: corrupted copies never trap" {
-  for s in [standard, valence, sequential, metadata] {
+  for s in [standard, predicted, sequential, metadata] {
     let src = hex(s)
     for i in 0..<src.length() {
       for bit in [0, 3, 7] {
@@ -195,14 +195,6 @@ test "decode of a mesh: corrupted copies never trap" {
       }
     }
   }
-}
-
-///|
-test "DracoMesh::attribute: the first attribute of a unique id" {
-  let mesh = decoded(sequential)
-  assert_eq(mesh.attribute(2).map(a => a.attribute_type), Some(4))
-  assert_eq(mesh.attribute(0).map(a => a.num_components), Some(3))
-  assert_true(mesh.attribute(3) is None)
 }
 
 ///|
