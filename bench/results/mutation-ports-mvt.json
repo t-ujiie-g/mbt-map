@@ -1,0 +1,231 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/mvt",
+  "target": "wasm-gc",
+  "tests": 22,
+  "generated": 267,
+  "sampled": 267,
+  "seed": null,
+  "killed": 245,
+  "timeout": 1,
+  "crash": 0,
+  "survived": 15,
+  "invalid": 6,
+  "score": 0.9425287356321839,
+  "seconds": 94,
+  "perTest": {
+    "mvt_test.mbt: a tile written out byte by byte decodes field by field": {
+      "kills": 133,
+      "unique": 0
+    },
+    "mvt_test.mbt: layer metadata, defaults and duplicate names": {
+      "kills": 34,
+      "unique": 13
+    },
+    "mvt_test.mbt: unknown fields are skipped at every level": {
+      "kills": 79,
+      "unique": 1
+    },
+    "mvt_test.mbt: features of one layer keep their own id, type, tags and geometry": {
+      "kills": 138,
+      "unique": 5
+    },
+    "mvt_test.mbt: a feature with no fields has no id, an unknown type and no geometry": {
+      "kills": 30,
+      "unique": 3
+    },
+    "mvt_test.mbt: an id of 0 is an id": {
+      "kills": 20,
+      "unique": 0
+    },
+    "mvt_test.mbt: feature id, type and every value type": {
+      "kills": 74,
+      "unique": 3
+    },
+    "mvt_test.mbt: repeated keys keep the last value": {
+      "kills": 38,
+      "unique": 0
+    },
+    "mvt_test.mbt: bad tag indices and odd tag counts fail Tile::parse at the offending index": {
+      "kills": 37,
+      "unique": 12
+    },
+    "mvt_test.mbt: the first odd tag count of a layer is the one reported": {
+      "kills": 17,
+      "unique": 2
+    },
+    "mvt_test.mbt: points, lines and closed polygons decode like loadGeometry": {
+      "kills": 104,
+      "unique": 10
+    },
+    "mvt_test.mbt: parameters at the ends of the Int32 range decode exactly": {
+      "kills": 66,
+      "unique": 0
+    },
+    "mvt_test.mbt: decode_geometry replaces the buffer contents on reuse": {
+      "kills": 60,
+      "unique": 2
+    },
+    "mvt_test.mbt: invalid command streams fail at the command without runaway loops": {
+      "kills": 47,
+      "unique": 8
+    },
+    "mvt_test.mbt: a varint cut off inside the geometry is Malformed, and the next decode clears it": {
+      "kills": 51,
+      "unique": 1
+    },
+    "mvt_test.mbt: ClosePath before any MoveTo adds nothing": {
+      "kills": 67,
+      "unique": 2
+    },
+    "mvt_test.mbt: malformed tile bytes are reported with the pbf error, not panicked on": {
+      "kills": 4,
+      "unique": 0
+    },
+    "mvt_test.mbt: a layer that fails to read is Malformed even if its tags were bad too": {
+      "kills": 6,
+      "unique": 1
+    },
+    "mvt_test.mbt: key_index and property read single values without building a map": {
+      "kills": 52,
+      "unique": 4
+    },
+    "mvt_test.mbt: MvtError::message names the problem and its position": {
+      "kills": 0,
+      "unique": 0
+    },
+    "mvt_test.mbt: tag_count and tag list a feature's tags in order, repeats included": {
+      "kills": 43,
+      "unique": 0
+    },
+    "mvt_test.mbt: a layer extent below 1 reads as the default": {
+      "kills": 16,
+      "unique": 2
+    }
+  },
+  "survivors": [
+    {
+      "file": "geometry.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let mut ring_start = -1"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "{ max_key: -1, max_key_pos: 0, max_value: -1, max_value_pos: 0, odd_pos: -1, }"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "{ max_key: -1, max_key_pos: 0, max_value: -1, max_value_pos: 0, odd_pos: -1, }"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "{ max_key: -1, max_key_pos: 0, max_value: -1, max_value_pos: 0, odd_pos: -1, }"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "{ max_key: -1, max_key_pos: 0, max_value: -1, max_value_pos: 0, odd_pos: -1, }"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 53,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "{ max_key: -1, max_key_pos: 0, max_value: -1, max_value_pos: 0, odd_pos: -1, }"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 76,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if self.odd_pos >= 0 {"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 76,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if self.odd_pos >= 0 {"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 173,
+      "op": "int",
+      "from": "0UL",
+      "to": "1UL",
+      "code": "let mut id = 0UL"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 215,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if !r.failed() && check.odd_pos < 0 {"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 215,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if !r.failed() && check.odd_pos < 0 {"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 282,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let mut found = -1"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 314,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let props = Map([], capacity=(end - start) / 2)"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 314,
+      "op": "arith",
+      "from": "/",
+      "to": "*",
+      "code": "let props = Map([], capacity=(end - start) / 2)"
+    },
+    {
+      "file": "tile.mbt",
+      "line": 314,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "let props = Map([], capacity=(end - start) / 2)"
+    }
+  ]
+}
