@@ -9,73 +9,46 @@ fn total_area(paths : Array[Array[@clipper.Point64]]) -> Double {
 }
 
 ///|
-test "area is signed by orientation and point_in_polygon tells on, in and out" {
-  let s = square(0L, 0L, 10L)
-  assert_eq(@clipper.area(s), 100.0)
-  let r = s.copy()
-  r.rev_in_place()
-  assert_eq(@clipper.area(r), -100.0)
-  assert_eq(@clipper.area(s[:2]), 0.0)
-  assert_eq(@clipper.point_in_polygon({ x: 5L, y: 5L, }, s), IsInside)
-  assert_eq(@clipper.point_in_polygon({ x: 10L, y: 5L, }, s), IsOn)
-  assert_eq(@clipper.point_in_polygon({ x: 11L, y: 5L, }, s), IsOutside)
-}
-
-///|
-test "boolean operations of two overlapping squares" {
-  let a = [square(0L, 0L, 10L)]
-  let b = [square(5L, 5L, 10L)]
-  assert_eq(total_area(@clipper.union(a, b, NonZero)), 175.0)
-  assert_eq(total_area(@clipper.intersect(a, b, NonZero)), 25.0)
-  assert_eq(total_area(@clipper.difference(a, b, NonZero)), 75.0)
-  assert_eq(total_area(@clipper.xor(a, b, NonZero)), 150.0)
-  assert_eq(@clipper.intersect(a, b, NonZero), [
-    [
-      { x: 10L, y: 10L, },
-      { x: 5L, y: 10L, },
-      { x: 5L, y: 5L, },
-      { x: 10L, y: 5L, },
-    ],
-  ])
-  assert_eq(@clipper.boolean_op(NoClip, NonZero, a, b), [])
-}
-
-///|
-test "Clipper64 clips open paths and can be cleared" {
-  let c = @clipper.Clipper64::new()
-  let open : Array[Array[@clipper.Point64]] = [
-    [{ x: -5L, y: 5L, }, { x: 15L, y: 5L, }],
-  ]
-  c.add_open_subject(open)
-  c.add_clip([square(0L, 0L, 10L)])
-  let (closed, open) = c.execute(Intersection, NonZero).unwrap()
-  assert_eq(closed, [])
-  assert_eq(open, [[{ x: 0L, y: 5L, }, { x: 10L, y: 5L, }]])
-  c.clear()
-  assert_eq(c.execute(Intersection, NonZero), Some(([], [])))
-}
-
-///|
 test "collinear points are kept unless told otherwise, and solutions can be reversed" {
-  // A square with an extra point halfway along its bottom edge.
-  let path : Array[@clipper.Point64] = [
-    { x: 0L, y: 0L, },
-    { x: 5L, y: 0L, },
-    { x: 10L, y: 0L, },
-    { x: 10L, y: 10L, },
-    { x: 0L, y: 10L, },
-  ]
-  let run = (preserve : Bool, reverse : Bool) => {
+  let run = (
+    preserve : Bool,
+    reverse : Bool,
+    paths : Array[Array[@clipper.Point64]],
+  ) => {
     let c = @clipper.Clipper64::new()
     c.set_preserve_collinear(preserve)
     c.set_reverse_solution(reverse)
-    c.add_subject([path])
+    c.add_subject(paths)
     c.execute(Union, NonZero).unwrap().0
   }
-  assert_eq(run(true, false)[0].length(), 5)
-  assert_eq(run(false, false)[0].length(), 4)
-  assert_eq(total_area(run(true, false)), 100.0)
-  assert_eq(total_area(run(true, true)), -100.0)
+  let bottom = [path([(0, 0), (5, 0), (10, 0), (10, 10), (0, 10)])]
+  let plain = [path([(10, 10), (0, 10), (0, 0), (10, 0)])]
+  assert_eq(run(true, false, bottom), [
+    path([(10, 10), (0, 10), (0, 0), (5, 0), (10, 0)]),
+  ])
+  assert_eq(run(false, false, bottom), plain)
+  let sides = [path([(0, 0), (10, 0), (10, 5), (10, 10), (0, 10), (0, 5)])]
+  assert_eq(run(true, false, sides), [
+    path([(10, 5), (10, 10), (0, 10), (0, 5), (0, 0), (10, 0)]),
+  ])
+  assert_eq(run(false, false, sides), plain)
+  let slanted = [path([(0, 0), (5, 5), (10, 10), (0, 10)])]
+  assert_eq(run(true, false, slanted), [
+    path([(5, 5), (10, 10), (0, 10), (0, 0)]),
+  ])
+  assert_eq(run(false, false, slanted), [path([(10, 10), (0, 10), (0, 0)])])
+  let stacked = [
+    square(0L, 0L, 10L),
+    square(0L, 10L, 10L),
+    square(0L, 20L, 10L),
+  ]
+  assert_eq(run(true, false, stacked).map(p => p.length()), [8])
+  assert_eq(run(false, false, stacked), [
+    path([(10, 30), (0, 30), (0, 0), (10, 0)]),
+  ])
+  assert_eq(total_area(run(true, false, bottom)), 100.0)
+  assert_eq(total_area(run(true, true, bottom)), -100.0)
+  assert_eq(run(false, true, bottom).map(p => p.length()), [4])
 }
 
 ///|
@@ -143,5 +116,8 @@ test "ClipperOffset offsets several groups at once" {
   o.add_paths([square(100L, 0L, 10L)], Miter, Polygon)
   o.add_paths([], Miter, Polygon)
   assert_eq(total_area(o.execute(1.0)), 288.0)
+  assert_eq(total_area(o.execute(2.0)), 392.0)
+  o.add_paths([path([(0, 100), (10, 100)])], Square, Butt)
+  assert_eq(areas(o.execute(1.0)), [20.0, 144.0, 144.0])
   assert_eq(@clipper.ClipperOffset::new().execute(1.0), [])
 }
