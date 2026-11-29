@@ -23,7 +23,7 @@ fn feature_bytes(
       t.write_varint32(v)
     }
     w.write_tag(2, @pbf.WIRE_LEN)
-    w.write_bytes(t.to_bytes()[:])
+    w.write_bytes(t.to_bytes())
   }
   w.write_tag(3, @pbf.WIRE_VARINT)
   w.write_varint32(geom_type)
@@ -48,7 +48,7 @@ fn feature_bytes(
     }
   }
   w.write_tag(4, @pbf.WIRE_LEN)
-  w.write_bytes(g.to_bytes()[:])
+  w.write_bytes(g.to_bytes())
   w.to_bytes()
 }
 
@@ -70,7 +70,7 @@ fn layer_bytes(
   w.write_string(name)
   for f in features {
     w.write_tag(2, @pbf.WIRE_LEN)
-    w.write_bytes(f[:])
+    w.write_bytes(f)
   }
   for k in keys {
     w.write_tag(3, @pbf.WIRE_LEN)
@@ -110,7 +110,7 @@ fn layer_bytes(
       Null => ()
     }
     w.write_tag(4, @pbf.WIRE_LEN)
-    w.write_bytes(vw.to_bytes()[:])
+    w.write_bytes(vw.to_bytes())
   }
   if extent is Some(e) {
     w.write_tag(5, @pbf.WIRE_VARINT)
@@ -124,7 +124,7 @@ fn tile_bytes(layers : Array[Bytes]) -> Bytes {
   let w = @pbf.Writer::new()
   for l in layers {
     w.write_tag(3, @pbf.WIRE_LEN)
-    w.write_bytes(l[:])
+    w.write_bytes(l)
   }
   w.to_bytes()
 }
@@ -137,7 +137,7 @@ fn single_feature(
   values~ : Array[@mvt.Value] = [],
 ) -> @mvt.Layer raise @mvt.MvtError {
   let tile = @mvt.Tile::parse(
-    tile_bytes([layer_bytes("l", keys~, values~, features=[f])])[:],
+    tile_bytes([layer_bytes("l", keys~, values~, features=[f])]),
   )
   tile.layers[0]
 }
@@ -149,7 +149,7 @@ test "layer metadata, defaults and duplicate names" {
       layer_bytes("road", features=[feature_bytes(), feature_bytes()]),
       layer_bytes("water", version=2, extent=8192),
       layer_bytes("road", extent=512),
-    ])[:],
+    ]),
   )
   assert_eq(tile.layers.length(), 3)
   let road = tile.layers[0]
@@ -349,7 +349,7 @@ test "malformed tile bytes are reported, not panicked on" {
     bytes in [
       b"\x1a\x7f\x00", b"\x1a\x02\x0f\x00", b"\x1a", b"\x1a\x02\x12\x05",
     ] {
-    try @mvt.Tile::parse(bytes[:]) catch {
+    try @mvt.Tile::parse(bytes) catch {
       Malformed(_) => ()
       e => fail("unexpected \{Repr(e)}")
     } noraise {
@@ -379,11 +379,11 @@ test "key_index and property read single values without building a map" {
 ///|
 test "MvtError::message names the problem and its position" {
   assert_eq(
-    @mvt.Malformed(@pbf.UnexpectedEof(pos=7)).message(),
+    @mvt.Malformed(UnexpectedEof(pos=7)).message(),
     "malformed protobuf at 7: unexpected end",
   )
   assert_eq(
-    @mvt.Malformed(@pbf.LengthOutOfRange(pos=2, 99)).message(),
+    @mvt.Malformed(LengthOutOfRange(pos=2, 99)).message(),
     "malformed protobuf at 2: length out of range",
   )
   assert_eq(
@@ -412,6 +412,6 @@ test "tag_count and tag list a feature's tags in order, repeats included" {
 
 ///|
 test "a layer extent of 0 reads as the default" {
-  let tile = @mvt.Tile::parse(tile_bytes([layer_bytes("l", extent=0)])[:])
+  let tile = @mvt.Tile::parse(tile_bytes([layer_bytes("l", extent=0)]))
   assert_eq(tile.layers[0].extent, 4096)
 }

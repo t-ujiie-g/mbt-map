@@ -13,3 +13,5 @@ license = "Apache-2.0"
 keywords = [ "lepcc", "i3s", "point-cloud", "decoder" ]
 
 description = "Esri's LEPCC decoders (I3S point clouds: lepcc-xyz, lepcc-rgb, lepcc-intensity) in MoonBit"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

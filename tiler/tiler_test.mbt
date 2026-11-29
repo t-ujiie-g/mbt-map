@@ -149,7 +149,7 @@ test "encode_tile writes the columnar layout with only the tile's keys, then ids
   })
   let d = @tiler.Tiler::new(t).tile(1, 0, 0).unwrap()
   let bytes = @tiler.encode_tile(d, t)
-  let r = @core.ByteReader::new(bytes[:])
+  let r = @core.ByteReader::new(bytes)
   assert_eq((r.u32(), r.u32(), r.u32(), r.u32()), (1, 1, 1, 2))
   assert_eq(r.u8(), 1)
   r.pad4()
@@ -218,7 +218,7 @@ test "line metrics split multi-lines into features and reach encode_tile" {
   assert_eq(d.rows, [0, 0, 1])
   assert_eq(d.clips[:4].to_owned(), [0.0, 1.0, 0.0, 1.0])
   assert_true(d.clips[4].is_nan() && d.clips[5].is_nan())
-  let r = @core.ByteReader::new(@tiler.encode_tile(d, t)[:])
+  let r = @core.ByteReader::new(@tiler.encode_tile(d, t))
   assert_eq((r.u32(), r.u32(), r.u32(), r.u32()), (3, 3, 8, 2))
   for _ in 0..<3 {
     r.u8() |> ignore

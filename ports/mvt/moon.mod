@@ -17,3 +17,5 @@ license = "Apache-2.0"
 keywords = [ "mvt", "vector-tile", "mapbox", "gis", "decoder" ]
 
 description = "Mapbox Vector Tile decoder in MoonBit, reading tiles as @mapbox/vector-tile does"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

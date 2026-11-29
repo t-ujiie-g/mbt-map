@@ -1073,7 +1073,7 @@ fn page_values(
               suffix[k - prefix.to_int()]
             }
           })
-          out.push(joined[:])
+          out.push(joined)
         }
       }
       Ok(Blobs(out))
@@ -1087,7 +1087,7 @@ fn page_values(
       let joined = Bytes::makei(count * width, k => {
         b[k % width * count + k / width]
       })
-      match plain_values(leaf, joined[:], count) {
+      match plain_values(leaf, joined, count) {
         Some(v) => Ok(v)
         None => short
       }
@@ -1224,7 +1224,7 @@ fn ParquetReader::inflate(
     UNCOMPRESSED => Ok(body)
     SNAPPY =>
       match snappy(body, size) {
-        Some(bytes) => Ok(bytes[:])
+        Some(bytes) => Ok(bytes)
         None => Err("a malformed Snappy block")
       }
     GZIP | ZSTD => {

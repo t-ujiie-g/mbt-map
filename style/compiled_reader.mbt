@@ -223,7 +223,7 @@ fn StyleReader::expr(self : StyleReader, depth : Int32) -> Expr {
           match self.r.u8() {
             0 => {
               let x = self.r.f64()
-              Shape::Point(x, self.r.f64())
+              Point(x, self.r.f64())
             }
             1 => Line(self.coords())
             2 => Polygon(self.rings())

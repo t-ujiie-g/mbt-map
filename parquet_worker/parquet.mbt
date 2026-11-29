@@ -23,7 +23,7 @@ let file : Ref[@formats.ParquetFile?] = Ref(None)
 #export_name("open")
 pub fn open() -> Int32 {
   file.val = None
-  let opened = @formats.parquet_open(@wasmio.input_bytes()[:]) catch {
+  let opened = @formats.parquet_open(@wasmio.input_bytes()) catch {
     e => return @wasmio.fail_with(e.message())
   }
   @wasmio.clear_input()
@@ -43,7 +43,7 @@ pub fn info_out() -> Int32 {
     w.utf8(info.extension)
     w.utf8(info.geo)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -53,7 +53,7 @@ pub fn info_out() -> Int32 {
 #export_name("plan")
 pub fn plan() -> Int32 {
   guard file.val is Some(f) else { return @wasmio.fail_with("no file is open") }
-  let r = @core.ByteReader::new(@wasmio.input_bytes()[:])
+  let r = @core.ByteReader::new(@wasmio.input_bytes())
   let boxed = r.u8() == 1
   let box = (r.f64(), r.f64(), r.f64(), r.f64())
   let bbox = if boxed { Some(box) } else { None }
@@ -69,7 +69,7 @@ pub fn plan() -> Int32 {
   let covering = names(r)
   guard r.ok() else { return @wasmio.fail_with("malformed arguments") }
   @wasmio.clear_input()
-  let ranges = f.plan(bbox?, columns?=columns.map(c => c[:]), covering~) catch {
+  let ranges = f.plan(bbox?, columns?=columns.map(c => c), covering~) catch {
     e => return @wasmio.fail_with(e.message())
   }
   @wasmio.write_f64s(
@@ -119,7 +119,7 @@ pub fn pages() -> Int32 {
   let pages = f.packed_pages(parts) catch {
     e => return @wasmio.fail_with(e.message())
   }
-  @wasmio.write_i32s(pages[:])
+  @wasmio.write_i32s(pages)
 }
 
 ///|

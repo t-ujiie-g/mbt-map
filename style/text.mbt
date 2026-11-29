@@ -215,11 +215,7 @@ fn parse_text(
       is ("get" | "global-state" | "var")) &&
       items.iter().all(j => j is String(_)) =>
       Some(
-        Lit(
-          List(
-            items.map(j => if j is String(s) { Value::Str(s) } else { Null }),
-          ),
-        ),
+        Lit(List(items.map(j => if j is String(s) { Str(s) } else { Null }))),
       )
     Some(j) =>
       Some(

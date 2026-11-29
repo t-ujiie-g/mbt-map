@@ -13,3 +13,5 @@ license = "Apache-2.0"
 keywords = [ "protobuf", "pbf", "decoder", "encoder", "binary" ]
 
 description = "Protocol Buffers wire format in MoonBit: a zero-copy, allocation-free reader and a writer"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

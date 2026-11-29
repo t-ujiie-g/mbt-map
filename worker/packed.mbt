@@ -250,7 +250,7 @@ fn PackedTile::add_fill(
   self : PackedTile,
   style_layer : Int32,
   fills : @tess.FillBuffers,
-  extent~ : Int32 = @core.TILE_EXTENT,
+  extent~ : Int32,
 ) -> Bool {
   let n = fills.num_vertices()
   guard self.entry(
@@ -298,7 +298,7 @@ fn PackedTile::add_extrusion(
   self : PackedTile,
   style_layer : Int32,
   b : @tess.ExtrusionBuffers,
-  extent~ : Int32 = @core.TILE_EXTENT,
+  extent~ : Int32,
 ) -> Bool {
   let n = b.num_vertices()
   guard self.entry(
@@ -338,7 +338,7 @@ fn PackedTile::add_line(
   self : PackedTile,
   style_layer : Int32,
   lines : @tess.LineBuffers,
-  extent~ : Int32 = @core.TILE_EXTENT,
+  extent~ : Int32,
 ) -> Bool {
   self.add_extruded(style_layer, @core.KIND_LINE, lines, extent)
 }
@@ -350,7 +350,7 @@ fn PackedTile::add_circles(
   self : PackedTile,
   style_layer : Int32,
   points : @tess.LineBuffers,
-  extent~ : Int32 = @core.TILE_EXTENT,
+  extent~ : Int32,
 ) -> Bool {
   self.add_extruded(style_layer, @core.KIND_CIRCLE, points, extent)
 }

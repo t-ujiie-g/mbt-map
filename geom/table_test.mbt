@@ -87,7 +87,7 @@ test "to_bytes and from_bytes round-trip a table; malformed bytes are None" {
   b.end_feature(Point)
   let t = b.finish()
   let bytes = t.to_bytes()
-  let u = @geom.Table::from_bytes(bytes[:]).unwrap()
+  let u = @geom.Table::from_bytes(bytes).unwrap()
   assert_eq(u.kinds, [LineString, NoGeometry])
   assert_eq(u.coords, t.coords)
   assert_eq((u.parts(0), u.rings(0), u.points(0)), ((0, 1), (0, 1), (0, 3)))
@@ -101,14 +101,14 @@ test "to_bytes and from_bytes round-trip a table; malformed bytes are None" {
   let bad_kind = bytes.to_array()
   bad_kind[20] = b'\x09'
   assert_eq(
-    @geom.Table::from_bytes(Bytes::from_array(bad_kind)[:]).map(t => t.length()),
+    @geom.Table::from_bytes(Bytes::from_array(bad_kind)).map(t => t.length()),
     None,
   )
   let backwards = bytes.to_array()
   // The first feature's part end (after 20 bytes of counts and 4 of kinds).
   backwards[24] = b'\x07'
   assert_eq(
-    @geom.Table::from_bytes(Bytes::from_array(backwards)[:]).map(t => t.length()),
+    @geom.Table::from_bytes(Bytes::from_array(backwards)).map(t => t.length()),
     None,
   )
   // An empty part (its ring end at 32) or ring (its point end at 36).
@@ -116,7 +116,7 @@ test "to_bytes and from_bytes round-trip a table; malformed bytes are None" {
     let empty = bytes.to_array()
     empty[at] = b'\x00'
     assert_eq(
-      @geom.Table::from_bytes(Bytes::from_array(empty)[:]).map(t => t.length()),
+      @geom.Table::from_bytes(Bytes::from_array(empty)).map(t => t.length()),
       None,
     )
   }
@@ -140,12 +140,12 @@ test "write_prop and read_prop round-trip every value; unknown tags fail" {
   assert_eq(bytes[0:4].to_owned().to_array(), [
     b'\x05', b'\x00', b'\x01', b'\x02',
   ])
-  let r = @core.ByteReader::new(bytes[:])
+  let r = @core.ByteReader::new(bytes)
   for v in values {
     assert_eq(@geom.read_prop(r), v)
   }
   assert_true(r.done())
-  let bad = @core.ByteReader::new(b"\x09"[:])
+  let bad = @core.ByteReader::new(b"\x09")
   assert_eq(@geom.read_prop(bad), None)
   assert_false(bad.ok())
 }

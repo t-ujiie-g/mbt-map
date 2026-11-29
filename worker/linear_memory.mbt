@@ -194,7 +194,7 @@ fn write_output(bytes : ArrayView[Byte]) -> Int32 {
 ///|
 /// Writes `message` as UTF-8 to the output area; returns minus its length.
 fn fail_with(message : Bytes) -> Int32 {
-  -write_output(message[:].to_fixedarray()[:])
+  -write_output(message[:].to_fixedarray())
 }
 
 ///|
@@ -205,7 +205,7 @@ fn fail_with(message : Bytes) -> Int32 {
 pub fn init_style() -> Int32 {
   try
     TileProcessor::from_compiled(
-      input_bytes()[:],
+      input_bytes(),
       text_number=host_text_number_of,
       number_text=host_number_text_of,
       intl=host_intl_of(),
@@ -230,8 +230,8 @@ pub fn process_dem(source : Int32, z : Int32, size : Int32) -> Int32 {
   guard processor.val is Some(p) else {
     return fail_with(@utf8.encode("style not initialized"))
   }
-  match p.dem_tile(source, input_bytes()[:], size, z) {
-    Some(slopes) => write_output(slopes[:].to_fixedarray()[:])
+  match p.dem_tile(source, input_bytes(), size, z) {
+    Some(slopes) => write_output(slopes[:].to_fixedarray())
     None => fail_with(p.error_utf8())
   }
 }
@@ -257,7 +257,7 @@ pub fn process_tile(
   p.out.place_at(output_start())
   if p.process(
       p.style.sources[source].id,
-      input_bytes()[:],
+      input_bytes(),
       z,
       x~,
       y~,
@@ -300,7 +300,7 @@ pub fn query_tile(
       x~,
       y~,
     ) {
-    Some(out) => write_output(out[:].to_fixedarray()[:])
+    Some(out) => write_output(out[:].to_fixedarray())
     None => fail_with(p.error_utf8())
   }
 }
@@ -341,7 +341,7 @@ pub fn source_features(
       x~,
       y~,
     ) {
-    Some(out) => write_output(out[:].to_fixedarray()[:])
+    Some(out) => write_output(out[:].to_fixedarray())
     None => fail_with(p.error_utf8())
   }
 }
@@ -354,5 +354,5 @@ pub fn feature_ranges() -> Int32 {
   guard processor.val is Some(p) else {
     return fail_with(@utf8.encode("style not initialized"))
   }
-  write_output(p.feature_ranges()[:].to_fixedarray()[:])
+  write_output(p.feature_ranges()[:].to_fixedarray())
 }

@@ -138,7 +138,7 @@ fn Map::on_ranges(self : Map, msg : JsValue) -> Unit {
     self.request_render()
     return
   }
-  let states = self.feature_states.get(p.source).unwrap_or(@hashmap.HashMap([]))
+  let states = self.feature_states.get(p.source).unwrap_or(HashMap([]))
   for m in meshes {
     m.states = []
   }

@@ -53,7 +53,7 @@ pub fn srids_out() -> Int32 {
   if last_srids.iter().all(s => s == 0) {
     return 0
   }
-  @wasmio.write_i32s(last_srids[:])
+  @wasmio.write_i32s(last_srids)
 }
 
 ///|
@@ -65,7 +65,7 @@ pub fn layers_out() -> Int32 {
   for name in last_layers {
     w.utf8(name)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -80,7 +80,7 @@ pub fn ids_out() -> Int32 {
   for id in last_ids {
     @geom.write_prop(w, id)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -164,7 +164,7 @@ pub fn read_csv(
 #export_name("read_wkt")
 pub fn read_wkt() -> Int32 {
   let table = @formats.read_wkt(
-    @wasmio.input_bytes()[:],
+    @wasmio.input_bytes(),
     slow_number=@wasmio.input_number,
     srids=begin(),
   ) catch {
@@ -180,7 +180,7 @@ pub fn read_wkt() -> Int32 {
 pub fn read_wkb() -> Int32 {
   let input = @wasmio.input_bytes()
   let srids = begin()
-  let table = @formats.read_wkb_any(input[:], srids~) catch {
+  let table = @formats.read_wkb_any(input, srids~) catch {
     e => return @wasmio.fail_with(e.message())
   }
   table_out(table)
@@ -268,7 +268,7 @@ pub fn read_flatgeobuf(ids : Int32) -> Int32 {
 pub fn read_geojson() -> Int32 {
   begin() |> ignore
   let table = @formats.read_geojson(
-    @wasmio.input_bytes()[:],
+    @wasmio.input_bytes(),
     slow_number=@wasmio.input_number,
   ) catch {
     e => return @wasmio.fail_with(e.message())
@@ -331,5 +331,5 @@ pub fn write_csv(
     Invalid(m, ..) => return @wasmio.fail_with(m)
   }
   @wasmio.clear_input()
-  @wasmio.write_bytes(@utf8.encode(text)[:])
+  @wasmio.write_bytes(@utf8.encode(text))
 }

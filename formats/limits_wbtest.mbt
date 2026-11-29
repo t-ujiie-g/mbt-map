@@ -111,10 +111,10 @@ fn fgb_aliased(depth : Int32, k : Int32) -> Bytes {
 ///|
 test "aliased FlatGeobuf parts cost no more visits than the file has bytes" {
   assert_eq(
-    fgb_error(() => read_flatgeobuf(fgb_aliased(24, 2)[:])),
+    fgb_error(() => read_flatgeobuf(fgb_aliased(24, 2))),
     Some("offsets reach the same data again and again"),
   )
-  assert_eq(read_flatgeobuf(fgb_aliased(2, 2)[:]).length(), 1)
+  assert_eq(read_flatgeobuf(fgb_aliased(2, 2)).length(), 1)
 }
 
 ///|
@@ -250,7 +250,7 @@ test "read_flatgeobuf refuses malformed headers" {
     put32(a, 4)
   })
   assert_eq(
-    fgb_error(() => read_flatgeobuf(nameless[:])),
+    fgb_error(() => read_flatgeobuf(nameless)),
     Some("a column without a name"),
   )
   let wide = columns(MAX_FGB_COLUMNS + 1, a => {
@@ -259,21 +259,21 @@ test "read_flatgeobuf refuses malformed headers" {
     }
   })
   assert_eq(
-    fgb_error(() => read_flatgeobuf(wide[:])),
+    fgb_error(() => read_flatgeobuf(wide)),
     Some("more than 4096 columns"),
   )
   let no_index = fgb_with_header(5, 16, a => put32(a, 0))
   assert_eq(
-    fgb_error(() => read_flatgeobuf(no_index[:])),
+    fgb_error(() => read_flatgeobuf(no_index)),
     Some("index past the end of the data"),
   )
 }
 
 ///|
 test "read_flatgeobuf stops at its cell limit" {
-  assert_eq(fgb_table(two_features[:], None, 100, 6).length(), 2)
+  assert_eq(fgb_table(two_features, None, 100, 6).length(), 2)
   assert_eq(
-    fgb_error(() => fgb_table(two_features[:], None, 100, 5)),
+    fgb_error(() => fgb_table(two_features, None, 100, 5)),
     Some("too many property cells"),
   )
 }
@@ -287,7 +287,7 @@ test "Shapes::emit stops at the member past the cell limit" {
     s.end_part()
     s.end_member(Point)
   }
-  let props = [("a", @geom.Num(1)), ("b", @geom.Num(2))]
+  let props = [("a", @geom.Num(1)), ("b", Num(2))]
   let out = @geom.TableBuilder::new()
   s.emit(out, props, None, max_cells=3)
   assert_eq(out.table.length(), 2)
@@ -299,7 +299,7 @@ test "a CSV geometry of many members stops at the cell limit" {
   let csv = b"geom,a\n\"GEOMETRYCOLLECTION(POINT(0 0),POINT(1 1),POINT(2 2))\",1\n"
   let options = CsvOptions::new(geometry="geom")
   let read = (cells : Int32) => {
-    csv_table(csv[:], options, slow_of(csv), 100, cells, None)
+    csv_table(csv, options, slow_of(csv), 100, cells, None)
   }
   assert_eq(read(3).length(), 3)
   assert_true(limit_error(() => read(2)).has_suffix("too many property cells"))
@@ -320,12 +320,12 @@ test "TopoJSON stops at its key and cell limits" {
   sb.write_string("]}}}")
   let many = @utf8.encode(sb.to_string())
   let error = limit_error(() => {
-    topojson_table(many[:], None, no_number, 100, @geom.MAX_TABLE_CELLS).0
+    topojson_table(many, None, no_number, 100, @geom.MAX_TABLE_CELLS).0
   })
   assert_true(error.has_suffix("more than 4096 property keys"))
   let two = b"{\"type\":\"Topology\",\"arcs\":[],\"objects\":{\"a\":{\"type\":\"GeometryCollection\",\"geometries\":[{\"properties\":{\"a\":0}},{\"properties\":{\"b\":0}}]}}}"
   let read = (cells : Int32) => {
-    topojson_table(two[:], None, slow_of(two), 100, cells).0
+    topojson_table(two, None, slow_of(two), 100, cells).0
   }
   assert_eq(read(4).length(), 2)
   assert_true(limit_error(() => read(3)).has_suffix("property cells"))
@@ -334,11 +334,11 @@ test "TopoJSON stops at its key and cell limits" {
 ///|
 test "TopoJSON lines without arcs and with arcs that are no numbers are safe" {
   let none = b"{\"type\":\"Topology\",\"objects\":{\"a\":{\"type\":\"LineString\"}},\"arcs\":[]}"
-  let (t, _) = read_topojson(none[:], None, slow_number=no_number)
+  let (t, _) = read_topojson(none, None, slow_number=no_number)
   assert_eq(t.kinds, [NoGeometry])
   let text = b"{\"type\":\"Topology\",\"objects\":{\"a\":{\"type\":\"LineString\",\"arcs\":[\"x\"]}},\"arcs\":[]}"
   let error = limit_error(() => {
-    read_topojson(text[:], None, slow_number=no_number).0
+    read_topojson(text, None, slow_number=no_number).0
   })
   assert_true(error.has_suffix("invalid number"))
 }
@@ -352,7 +352,7 @@ test "a long chain of SRID prefixes takes no stack and the last one counts" {
   sb.write_string("POINT(0 0)")
   let b = @utf8.encode(sb.to_string())
   let srids = []
-  assert_eq(wkt_table(b[:], no_number, 10, Some(srids)).length(), 1)
+  assert_eq(wkt_table(b, no_number, 10, Some(srids)).length(), 1)
   assert_eq(srids, [199999])
 }
 
@@ -399,7 +399,7 @@ test "polygons take their holes in ring order, each once" {
     square(23, 1, false),
   ])
   let out = @geom.TableBuilder::new()
-  assert_true(shape(c[:], 0, out, Rings::new(1000), 100) is MultiPolygon)
+  assert_true(shape(c, 0, out, Rings::new(1000), 100) is MultiPolygon)
   let t = out.table
   assert_eq(t.ring_ends, [2, 5])
   assert_eq(t.point_ends.map(e => t.coords[(e - 5) * 2]), [0, 1, 20, 21, 23])
@@ -411,7 +411,7 @@ test "a shapefile of many one-point rings takes no comparisons" {
   let c = polygon_record(Array::makei(n, i => [i.to_double(), 0]))
   let rings = Rings::new(MAX_RING_STEPS)
   let out = @geom.TableBuilder::new()
-  assert_true(shape(c[:], 0, out, rings, n) is MultiPolygon)
+  assert_true(shape(c, 0, out, rings, n) is MultiPolygon)
   assert_eq(rings.steps, 0)
   assert_eq(out.table.ring_ends.length(), n)
 }
@@ -420,10 +420,10 @@ test "a shapefile of many one-point rings takes no comparisons" {
 test "telling holes from outer rings stops at its budget" {
   let c = polygon_record([square(0, 10, true), square(1, 1, false)])
   let rings = Rings::new(16)
-  assert_true(shape(c[:], 0, @geom.TableBuilder::new(), rings, 100) is Polygon)
+  assert_true(shape(c, 0, @geom.TableBuilder::new(), rings, 100) is Polygon)
   assert_eq(rings.steps, 16)
   let e = try
-    shape(c[:], 7, @geom.TableBuilder::new(), Rings::new(15), 100)
+    shape(c, 7, @geom.TableBuilder::new(), Rings::new(15), 100)
   catch {
     e => e.message()
   } noraise {
@@ -436,19 +436,13 @@ test "telling holes from outer rings stops at its budget" {
 test "TopoJSON stops at its point limit" {
   let line = b"{\"type\":\"Topology\",\"arcs\":[[[0,0],[1,1]]],\"objects\":{\"a\":{\"type\":\"LineString\",\"arcs\":[0]}}}"
   let read = (points : Int32) => {
-    topojson_table(line[:], None, slow_of(line), points, @geom.MAX_TABLE_CELLS).0
+    topojson_table(line, None, slow_of(line), points, @geom.MAX_TABLE_CELLS).0
   }
   assert_eq(read(2).length(), 1)
   assert_true(limit_error(() => read(1)).has_suffix("too many points"))
   let lines = b"{\"type\":\"Topology\",\"arcs\":[[[0,0],[1,1]]],\"objects\":{\"a\":{\"type\":\"GeometryCollection\",\"geometries\":[{\"type\":\"LineString\",\"arcs\":[0]},{\"type\":\"LineString\",\"arcs\":[0]}]}}}"
   let read = (points : Int32) => {
-    topojson_table(
-      lines[:],
-      None,
-      slow_of(lines),
-      points,
-      @geom.MAX_TABLE_CELLS,
-    ).0
+    topojson_table(lines, None, slow_of(lines), points, @geom.MAX_TABLE_CELLS).0
   }
   assert_eq(read(4).length(), 2)
   assert_true(limit_error(() => read(3)).has_suffix("too many points"))
@@ -458,7 +452,7 @@ test "TopoJSON stops at its point limit" {
 test "a hole in an outer ring's box but out of the ring becomes an outer ring" {
   let c = polygon_record([[5, 0, 0, 5, 5, 10, 10, 5, 5, 0], square(0, 1, false)])
   let out = @geom.TableBuilder::new()
-  assert_true(shape(c[:], 0, out, Rings::new(1000), 100) is MultiPolygon)
+  assert_true(shape(c, 0, out, Rings::new(1000), 100) is MultiPolygon)
   assert_eq(out.table.ring_ends, [1, 2])
 }
 
@@ -466,7 +460,7 @@ test "a hole in an outer ring's box but out of the ring becomes an outer ring" {
 test "Esri JSON stops at its point, key and cell limits" {
   let two = b"{\"features\":[{\"geometry\":{\"x\":1,\"y\":2}},{\"attributes\":{\"a\":1},\"geometry\":{\"points\":[[1,2],[3,4]]}}]}"
   let read = (points : Int32, cells : Int32) => {
-    esri_json_table(two[:], slow_of(two), points, cells).0
+    esri_json_table(two, slow_of(two), points, cells).0
   }
   assert_eq(read(3, 2).length(), 2)
   assert_true(limit_error(() => read(2, 2)).has_suffix("too many points"))
@@ -479,7 +473,7 @@ test "Esri JSON stops at its point, key and cell limits" {
   sb.write_string("}}]}")
   let many = @utf8.encode(sb.to_string())
   let error = limit_error(() => {
-    esri_json_table(many[:], slow_of(many), 100, @geom.MAX_TABLE_CELLS).0
+    esri_json_table(many, slow_of(many), 100, @geom.MAX_TABLE_CELLS).0
   })
   assert_true(error.has_suffix("more than 4096 property keys"))
 }
@@ -490,7 +484,7 @@ test "Esri JSON stops at its point, key and cell limits" {
 fn esri_points(fields : Int32, features : Int32, attributes : Int32) -> Bytes {
   let len = (w : @pbf.Writer, field : Int32, inner : @pbf.Writer) => {
     w.write_tag(field, @pbf.WIRE_LEN)
-    w.write_bytes(inner.to_bytes()[:])
+    w.write_bytes(inner.to_bytes())
   }
   let result = @pbf.Writer::new()
   result.write_tag(7, @pbf.WIRE_VARINT)
@@ -528,7 +522,7 @@ fn esri_points(fields : Int32, features : Int32, attributes : Int32) -> Bytes {
 test "Esri PBF stops at its point, key and cell limits" {
   let two = esri_points(1, 2, 1)
   let read = (points : Int32, cells : Int32) => {
-    esri_pbf_table(two[:], points, cells).0
+    esri_pbf_table(two, points, cells).0
   }
   let t = read(2, 2)
   assert_eq((t.length(), t.coords), (2, [1.0, 2.0, 1.0, 2.0]))
@@ -536,7 +530,7 @@ test "Esri PBF stops at its point, key and cell limits" {
   assert_true(limit_error(() => read(2, 1)).has_suffix("property cells"))
   let many = esri_points(MAX_GEOJSON_KEYS + 1, 1, MAX_GEOJSON_KEYS + 1)
   let error = limit_error(() => {
-    esri_pbf_table(many[:], 100, @geom.MAX_TABLE_CELLS).0
+    esri_pbf_table(many, 100, @geom.MAX_TABLE_CELLS).0
   })
   assert_true(error.has_suffix("more than 4096 property keys"))
 }

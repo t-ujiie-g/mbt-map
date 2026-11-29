@@ -90,8 +90,8 @@ test "copies names the shifts that bring a ring within ±180°" {
   // Never more than `MAX_COPIES` either side.
   assert_eq(copies(-5000L * d, 5000L * d), (-2, 2))
   assert_eq(shifted([{ x: 5, y: 7, }], -1), [{ x: 5L - TURN, y: 7, }])
-  assert_true(@clipper.area(world(true)[:]) > 0.0)
-  assert_true(@clipper.area(world(false)[:]) < 0.0)
+  assert_true(@clipper.area(world(true)) > 0.0)
+  assert_true(@clipper.area(world(false)) < 0.0)
   assert_eq(short_way(HALF_TURN + 1L), 1L - HALF_TURN)
   assert_eq(short_way(-HALF_TURN - 1L), HALF_TURN - 1L)
   assert_eq(short_way(HALF_TURN), HALF_TURN)

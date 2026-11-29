@@ -6,16 +6,16 @@ test "elevations decode GSI, Mapbox, Terrarium and custom RGB" {
   let rgba = Bytes::from_array(
     [..px(0, 0, 100), ..px(0x80, 0, 0), ..px(0xff, 0xff, 0xff), ..px(1, 2, 3)],
   )
-  let gsi = @raster.elevations(rgba[:], @raster.Unpack::gsi())
+  let gsi = @raster.elevations(rgba, @raster.Unpack::gsi())
   assert_eq(
     (gsi[0], gsi[2], gsi[3]),
     (1.0, -0.01, 65536.0 * 0.01 + 2.0 * 2.56 + 0.03),
   )
   assert_true(gsi[1].is_nan())
-  let mapbox = @raster.elevations(rgba[:], @raster.Unpack::mapbox())
+  let mapbox = @raster.elevations(rgba, @raster.Unpack::mapbox())
   assert_eq(mapbox[0], 10.0 - 10000.0)
   let zero = Bytes::from_array(px(128, 0, 0))
-  assert_eq(@raster.elevations(zero[:], @raster.Unpack::terrarium())[0], 0.0)
+  assert_eq(@raster.elevations(zero, @raster.Unpack::terrarium())[0], 0.0)
   let custom : @raster.Unpack = {
     r: 1.0,
     g: 2.0,
@@ -23,7 +23,7 @@ test "elevations decode GSI, Mapbox, Terrarium and custom RGB" {
     base: 4.0,
     gsi: false,
   }
-  assert_eq(@raster.elevations(rgba[:], custom)[3], 1.0 + 4.0 + 9.0 - 4.0)
+  assert_eq(@raster.elevations(rgba, custom)[3], 1.0 + 4.0 + 9.0 - 4.0)
 }
 
 ///|

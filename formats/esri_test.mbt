@@ -1,9 +1,7 @@
 ///|
 fn esri(text : String) -> (@geom.Table, Bool) raise {
   let b = @utf8.encode(text)
-  @formats.read_esri_json(b[:], slow_number=(s, e) => {
-    @core.strconv_number(b[s:e])
-  })
+  @formats.read_esri_json(b, slow_number=(s, e) => @core.strconv_number(b[s:e]))
 }
 
 ///|
@@ -155,7 +153,7 @@ fn pbf_message(f : (@pbf.Writer) -> Unit) -> Bytes {
 ///|
 fn pbf_field(w : @pbf.Writer, field : Int32, inner : Bytes) -> Unit {
   w.write_tag(field, @pbf.WIRE_LEN)
-  w.write_bytes(inner[:])
+  w.write_bytes(inner)
 }
 
 ///|
@@ -260,8 +258,8 @@ fn pbf_feature(
 
 ///|
 fn esri_pbf_error(bytes : Bytes) -> String {
-  try @formats.read_esri_pbf(bytes[:]) catch {
-    @formats.ReadError::Invalid(_) as e => e.message()
+  try @formats.read_esri_pbf(bytes) catch {
+    Invalid(_) as e => e.message()
   } noraise {
     _ => "read"
   }
@@ -310,7 +308,7 @@ test "an Esri PBF query result read as its JSON: quantized, delta-coded, y down"
     w.write_tag(9, @pbf.WIRE_VARINT)
     w.write_varint32(1)
   })
-  let (t, exceeded) = @formats.read_esri_pbf(bytes[:])
+  let (t, exceeded) = @formats.read_esri_pbf(bytes)
   assert_true(exceeded)
   assert_eq(t.kinds, [Polygon, NoGeometry])
   assert_eq(t.ids, [Some(Num(5.0)), Some(Num(6.0))])
@@ -334,26 +332,26 @@ test "Esri PBF points, lines and multipoints, with Z and M and a lower-left orig
       pbf_message(t => {
         t.write_tag(1, @pbf.WIRE_VARINT)
         t.write_varint32(1)
-      })[:],
+      }),
     )
   }
   let point = pbf_feature([], [1], [2L, 3L, 9L, 8L])
   let (t, exceeded) = @formats.read_esri_pbf(
-    pbf_result(0, [point], head=lower_left)[:],
+    pbf_result(0, [point], head=lower_left),
   )
   assert_false(exceeded)
   assert_eq((t.kinds, t.coords), ([Point], [101.0, 10.75]))
   let line = pbf_feature([], [2, 2], [
     0L, 0L, 1L, 1L, 2L, 4L, 0L, 0L, 6L, 4L, 0L, 0L, -2L, -4L, 0L, 0L,
   ])
-  let (t, _) = @formats.read_esri_pbf(pbf_result(2, [line], head=lower_left)[:])
+  let (t, _) = @formats.read_esri_pbf(pbf_result(2, [line], head=lower_left))
   assert_eq(t.kinds, [MultiLineString])
   assert_eq(t.coords, [100.0, 10.0, 101.0, 11.0, 103.0, 11.0, 102.0, 10.0])
   let one = pbf_feature([], [2], [0L, 0L, 2L, 4L])
-  let (t, _) = @formats.read_esri_pbf(pbf_result(2, [one, one])[:])
+  let (t, _) = @formats.read_esri_pbf(pbf_result(2, [one, one]))
   assert_eq(t.kinds, [LineString, LineString])
   assert_eq(t.coords, [100.0, 10.0, 101.0, 9.0, 100.0, 10.0, 101.0, 9.0])
-  let (t, _) = @formats.read_esri_pbf(pbf_result(1, [one])[:])
+  let (t, _) = @formats.read_esri_pbf(pbf_result(1, [one]))
   assert_eq((t.kinds, t.coords), ([MultiPoint], [100.0, 10.0, 101.0, 9.0]))
 }
 
@@ -376,7 +374,7 @@ test "malformed Esri PBF is refused" {
 ///|
 test "Esri PBF multipatches give no geometry, and a field of another wire type is skipped" {
   let ring = pbf_feature([], [4], [0L, 0L, 0L, -4L, 4L, 0L, 0L, 4L])
-  let (t, _) = @formats.read_esri_pbf(pbf_result(4, [ring])[:])
+  let (t, _) = @formats.read_esri_pbf(pbf_result(4, [ring]))
   assert_eq(t.kinds, [NoGeometry])
   // The geometry type sent as a string is not read as one: the points stay points.
   let point = pbf_feature([], [1], [2L, 3L])
@@ -384,7 +382,7 @@ test "Esri PBF multipatches give no geometry, and a field of another wire type i
     pbf_result(0, [point], head=w => {
       w.write_tag(7, @pbf.WIRE_LEN)
       w.write_string("\u{3}")
-    })[:],
+    }),
   )
   assert_eq(p.kinds, [Point])
 }

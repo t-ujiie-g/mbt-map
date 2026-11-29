@@ -210,7 +210,7 @@ pub fn Map::query_rendered_features(
   layers? : Array[String],
   done : (Array[Feature]) -> Unit,
 ) -> Unit {
-  let options : @builtin.Map[String, Json] = @builtin.Map([])
+  let options : @builtin.Map[String, Json] = Map([])
   if layers is Some(ids) {
     options["layers"] = Json::array(ids.map(Json::string))
   }

@@ -8,9 +8,9 @@ test "input is read back four bytes at a time, output follows it aligned" {
   }
   assert_eq(input_bytes(), b"\x01\x02\x03\x04\x05\x06")
   assert_eq(output_addr(), PAGE + 8)
-  assert_eq(write_bytes(b"ab"[:]), 2)
+  assert_eq(write_bytes(b"ab"), 2)
   assert_eq((load_u8(PAGE + 8), load_u8(PAGE + 9)), (97, 98))
-  assert_eq(write_i32s([-2, 7][:]), 2)
+  assert_eq(write_i32s([-2, 7]), 2)
   assert_eq((load_i32(PAGE + 8), load_i32(PAGE + 12)), (-2, 7))
   assert_eq(write_f64s([1.5]), 1)
   assert_eq(load_i32(PAGE + 12), 0x3FF80000)
@@ -54,7 +54,7 @@ test "lengths_fit refuses negative lengths and sums past the total, overflowing 
 ///|
 test "write_bytes, write_f64s_after and write_f64_rows place every value" {
   clear_input()
-  assert_eq(write_bytes(b"abcdef"[:]), 6)
+  assert_eq(write_bytes(b"abcdef"), 6)
   assert_eq(load_i32(PAGE), 0x64636261)
   assert_eq((load_u8(PAGE + 4), load_u8(PAGE + 5)), (101, 102))
   assert_eq(write_f64s_after([1.0, 2.0], [3.0]), 3)

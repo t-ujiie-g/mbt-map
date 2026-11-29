@@ -100,12 +100,12 @@ fn tessellate_tile(bytes : BytesView, mode : Int32) -> Int32 {
       decoded += g.num_points()
       match draw {
         Fill if (mode & MODE_FILL) != 0 =>
-          fill_tess.add_polygons(g.coords[:], g.ring_ends[:], fills)
+          fill_tess.add_polygons(g.coords, g.ring_ends, fills)
         Line(join~, cap~, passes~) if (mode & MODE_LINE) != 0 =>
           for _ in 0..<passes {
             for r in 0..<g.num_rings() {
               line_tess.add_line(
-                g.coords[:],
+                g.coords,
                 g.ring_start(r),
                 g.ring_ends[r],
                 lines,
@@ -145,7 +145,7 @@ fn fill_hash(bytes : BytesView, feature_hashes : Array[Int32]) -> Int32 {
         }
         fills.clear()
         let g = feature_geometry
-        fill_tess.add_polygons(g.coords[:], g.ring_ends[:], fills)
+        fill_tess.add_polygons(g.coords, g.ring_ends, fills)
         let mut h = 0x811c9dc5
         for v in fills.vertices {
           h = fnv(h, v)

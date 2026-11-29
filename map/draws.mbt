@@ -128,7 +128,7 @@ fn Map::draws(
   load~ : Bool,
 ) -> (@hashmap.HashMap[String, Array[Draw]], Bool) {
   let mut settled = true
-  let draws_of : @hashmap.HashMap[String, Array[Draw]] = @hashmap.HashMap([])
+  let draws_of : @hashmap.HashMap[String, Array[Draw]] = HashMap([])
   for src in self.sources {
     let s = src.source
     let cover = self.cover(src)

@@ -13,7 +13,7 @@ fn clip(
   axis : Int32,
   min_all : Double,
   max_all : Double,
-  metrics~ : Bool = false,
+  metrics~ : Bool,
 ) -> Array[FRef]? {
   let k1 = start / scale
   let k2 = end / scale
@@ -302,11 +302,7 @@ fn shifted(set : Array[FRef], offset : Double) -> Array[FRef] {
 ///|
 /// Copies features near the antimeridian across it, so the tiles at either
 /// edge show what lies past it (geojson-vt's `wrap`).
-fn wrap(
-  set : Array[FRef],
-  buffer : Double,
-  metrics~ : Bool = false,
-) -> Array[FRef] {
+fn wrap(set : Array[FRef], buffer : Double, metrics~ : Bool) -> Array[FRef] {
   let left = clip(set, 1.0, -1.0 - buffer, buffer, 0, -1.0, 2.0, metrics~)
   let right = clip(set, 1.0, 1.0 - buffer, 2.0 + buffer, 0, -1.0, 2.0, metrics~)
   if left is None && right is None {

@@ -28,20 +28,20 @@ test "half_float reads zeros, subnormals, numbers, infinities and NaN" {
 ///|
 test "number_at reads integers of every width and decimals by their scale" {
   let bytes : Bytes = b"\xff\xfe\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff"
-  assert_eq(number_at(Int(8, true), bytes[:], 0), -1.0)
-  assert_eq(number_at(Int(8, false), bytes[:], 0), 255.0)
-  assert_eq(number_at(Int(16, true), bytes[:], 0), -257.0)
-  assert_eq(number_at(Int(16, false), bytes[:], 0), 65279.0)
-  assert_eq(number_at(Int(32, true), bytes[:], 0), -257.0)
-  assert_eq(number_at(Int(32, false), bytes[:], 0), 4294967039.0)
-  assert_eq(number_at(Int(64, true), bytes[:], 0), -257.0)
-  assert_eq(number_at(Int(64, false), bytes[:], 0), 18446744073709551359.0)
+  assert_eq(number_at(Int(8, true), bytes, 0), -1.0)
+  assert_eq(number_at(Int(8, false), bytes, 0), 255.0)
+  assert_eq(number_at(Int(16, true), bytes, 0), -257.0)
+  assert_eq(number_at(Int(16, false), bytes, 0), 65279.0)
+  assert_eq(number_at(Int(32, true), bytes, 0), -257.0)
+  assert_eq(number_at(Int(32, false), bytes, 0), 4294967039.0)
+  assert_eq(number_at(Int(64, true), bytes, 0), -257.0)
+  assert_eq(number_at(Int(64, false), bytes, 0), 18446744073709551359.0)
   // -257 as a 128-bit decimal of scale 2, and 12345 of scale -1.
-  assert_eq(number_at(Decimal(128, 2), bytes[:], 0), -2.57)
+  assert_eq(number_at(Decimal(128, 2), bytes, 0), -2.57)
   let small : Bytes = b"\x39\x30\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
-  assert_eq(number_at(Decimal(128, -1), small[:], 0), 123450.0)
-  assert_eq(number_at(Decimal(128, 3), small[:], 0), 12.345)
-  assert_true(number_at(Boolean, small[:], 0).is_nan())
+  assert_eq(number_at(Decimal(128, -1), small, 0), 123450.0)
+  assert_eq(number_at(Decimal(128, 3), small, 0), 12.345)
+  assert_true(number_at(Boolean, small, 0).is_nan())
 }
 
 ///|
@@ -72,7 +72,7 @@ test "encoding_of and native_type name GeoArrow's types" {
 ///|
 /// Whether `bytes` read as a table of at most `max_points` points.
 fn arrow_reads(bytes : Bytes, max_points : Int32) -> Bool {
-  try arrow_table(bytes[:], max_points, 100) catch {
+  try arrow_table(bytes, max_points, 100) catch {
     _ => false
   } noraise {
     _ => true
@@ -118,7 +118,7 @@ test "rows are counted where a table has no property to count cells by" {
   }
   let bytes = write_arrow(points.finish()).unwrap()
   let reads = (max_cells : Int32) => {
-    try arrow_table(bytes[:], 100, max_cells) catch {
+    try arrow_table(bytes, 100, max_cells) catch {
       _ => false
     } noraise {
       _ => true
@@ -141,7 +141,7 @@ test "Validity::has reads a row past its bitmap as null" {
 test "Flat::string counts what it decodes, however often one string is pointed to" {
   // A table with one string field: its vtable, the table, then "hi".
   let b : Bytes = b"\x06\x00\x08\x00\x04\x00\x06\x00\x00\x00\x04\x00\x00\x00\x02\x00\x00\x00hi"
-  let flat : Flat = { b: b[:], bad: false, text: 0, }
+  let flat : Flat = { b, bad: false, text: 0, }
   assert_eq(flat.string(6, 0), "hi")
   assert_eq(flat.text, 2)
   flat.text = MAX_ARROW_TEXT - 1

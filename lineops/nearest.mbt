@@ -46,7 +46,7 @@ fn nearest_in(
   f : Int32,
   x : Double,
   y : Double,
-  trig : Trig,
+  trig : @core.Trig,
 ) -> Nearest {
   let best = {
     lng: @double.infinity,
@@ -100,7 +100,7 @@ pub fn nearest_point_on_line(
   t : @geom.Table,
   x : Double,
   y : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> FixedArray[Double] {
   let n = t.length()
   let out = FixedArray::make(n * NEAREST_WORDS, @double.not_a_number)
@@ -140,7 +140,7 @@ pub fn line_slice(
   start_y : Double,
   stop_x : Double,
   stop_y : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table {
   let b = @geom.TableBuilder::new()
   let ends_ok = !(start_x.is_nan() ||

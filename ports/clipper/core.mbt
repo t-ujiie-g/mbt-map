@@ -467,7 +467,7 @@ fn[T] stable_sort(a : Array[T], less : (T, T) -> Bool) -> Unit {
 fn path2_contains_path1(path1 : Array[Point64], path2 : Array[Point64]) -> Bool {
   let mut pip = IsOn
   for pt in path1 {
-    match point_in_polygon(pt, path2[:]) {
+    match point_in_polygon(pt, path2) {
       IsOutside => {
         if pip == IsOutside {
           return false
@@ -491,5 +491,5 @@ fn path2_contains_path1(path1 : Array[Point64], path2 : Array[Point64]) -> Bool 
     x: (b.left + b.right) / 2L,
     y: (b.top + b.bottom) / 2L,
   }
-  point_in_polygon(mid, path2[:]) == IsInside
+  point_in_polygon(mid, path2) == IsInside
 }

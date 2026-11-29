@@ -104,15 +104,14 @@ fn utf8_text(b : Bytes) -> (Int32, Int32) -> String {
 fn read_shp(shp : Bytes, dbf? : Bytes) -> @geom.Table raise {
   match dbf {
     Some(d) =>
-      @formats.read_shapefile(shp[:], Some(d[:]), text=utf8_text(d), slow_number=(
+      @formats.read_shapefile(shp, Some(d), text=utf8_text(d), slow_number=(
         s,
         e,
       ) => @core.strconv_number(d[s:e]))
     None =>
-      @formats.read_shapefile(shp[:], None, text=(_, _) => "", slow_number=(
-        _,
-        _,
-      ) => 0.0)
+      @formats.read_shapefile(shp, None, text=(_, _) => "", slow_number=(_, _) => {
+        0.0
+      })
   }
 }
 

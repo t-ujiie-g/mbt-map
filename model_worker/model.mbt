@@ -70,5 +70,5 @@ pub fn meshopt_decode(
   ) else {
     return -1
   }
-  @wasmio.write_bytes(target.unsafe_reinterpret_as_bytes()[:])
+  @wasmio.write_bytes(target.unsafe_reinterpret_as_bytes())
 }

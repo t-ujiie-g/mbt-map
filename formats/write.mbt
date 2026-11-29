@@ -78,7 +78,7 @@ pub fn write_csv(
         Some(
           if kind is Point {
             let p = table.points(table.rings(table.parts(row).0).0).0
-            @geom.Num(table.coords[p * 2 + slots[i] - 1])
+            Num(table.coords[p * 2 + slots[i] - 1])
           } else {
             Null
           },

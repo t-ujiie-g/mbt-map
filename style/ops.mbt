@@ -646,7 +646,7 @@ pub fn js_number(s : String) -> Double {
   if i != b {
     return @double.not_a_number
   }
-  @core.strconv_number(@utf8.encode(text.to_string())[:])
+  @core.strconv_number(@utf8.encode(text.to_string()))
 }
 
 ///|

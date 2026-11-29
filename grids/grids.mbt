@@ -75,7 +75,7 @@ pub fn point_grid(
   x1 : Double,
   y1 : Double,
   cell_side : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table? {
   guard cell_side > 0.0 else { return None }
   let x_fraction = cell_side / distance(trig, x0, y0, x1, y0)
@@ -161,7 +161,7 @@ pub fn square_grid(
   x1 : Double,
   y1 : Double,
   cell_side : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table? {
   ignore(trig)
   rectangle_grid(x0, y0, x1, y1, cell_side, cell_side)
@@ -178,7 +178,7 @@ pub fn hex_grid(
   y1 : Double,
   cell_side : Double,
   triangles~ : Bool = false,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table? {
   guard cell_side > 0.0 else { return None }
   let center_y = (y0 + y1) / 2.0
@@ -266,7 +266,7 @@ pub fn triangle_grid(
   x1 : Double,
   y1 : Double,
   cell_side : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table? {
   guard cell_side > 0.0 else { return None }
   let x_fraction = cell_side / distance(trig, x0, y0, x1, y0)

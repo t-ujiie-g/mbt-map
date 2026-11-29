@@ -14,5 +14,5 @@ pub fn lepcc_decode(kind : Int32) -> Int32 {
     is Some(out) else {
     return -1
   }
-  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes()[:])
+  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes())
 }

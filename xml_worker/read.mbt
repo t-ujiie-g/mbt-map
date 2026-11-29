@@ -40,7 +40,7 @@ pub fn ids_out() -> Int32 {
   for id in last_ids {
     @geom.write_prop(w, id)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -98,5 +98,5 @@ pub fn write_kml(ids : Int32) -> Int32 {
   }
   let text = @kml.write_kml(table, number_text=@wasmio.host_number_to_text)
   @wasmio.clear_input()
-  @wasmio.write_bytes(@utf8.encode(text)[:])
+  @wasmio.write_bytes(@utf8.encode(text))
 }

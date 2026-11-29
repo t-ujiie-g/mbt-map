@@ -204,7 +204,7 @@ fn TileProcessor::feature_order(
     feature.index = i
     keys.push(number_at(e, zoom, feature))
   }
-  Some(@core.stable_order(keys[:]))
+  Some(@core.stable_order(keys))
 }
 
 ///|
@@ -221,7 +221,7 @@ fn TileProcessor::read_tile(
       self.error = "malformed GeoJSON tile"
       return None
     }
-    return Some(_ => Some(Features::Columns(c)))
+    return Some(_ => Some(Columns(c)))
   }
   let tile = @mvt.Tile::parse(bytes) catch {
     e => {
@@ -229,7 +229,7 @@ fn TileProcessor::read_tile(
       return None
     }
   }
-  Some(name => tile.layer(name).map(l => Features::Mvt(l)))
+  Some(name => tile.layer(name).map(l => Mvt(l)))
 }
 
 ///|

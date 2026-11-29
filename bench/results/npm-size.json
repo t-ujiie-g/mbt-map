@@ -116,12 +116,12 @@
     },
     {
       "name": "GeoJSON worker",
-      "bytes": 38528,
+      "bytes": 38472,
       "budget": 39000
     },
     {
       "name": "GeoJSON worker with expressions (loaded instead for sources with clusterProperties)",
-      "bytes": 58253,
+      "bytes": 58254,
       "budget": 59000
     },
     {
@@ -166,12 +166,12 @@
     },
     {
       "name": "surfaces (grids, IDW, clusters, contours, density; loaded by the analysis worker on first use)",
-      "bytes": 29270,
+      "bytes": 29227,
       "budget": 30000
     },
     {
       "name": "viewshed (GDAL's; loaded by the analysis worker on first use)",
-      "bytes": 10737,
+      "bytes": 10732,
       "budget": 12000
     },
     {

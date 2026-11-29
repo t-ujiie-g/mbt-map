@@ -28,7 +28,7 @@ fn extrude(
 ) -> @tess.LineBuffers {
   let out = @tess.LineBuffers::new()
   @tess.LineTessellator::new().add_line(
-    points[:],
+    points,
     0,
     points.length() / 2,
     out,
@@ -95,7 +95,7 @@ test "bevel and over-limit miter joins fill the outer corner with one triangle" 
   assert_true(near(line_area(mitered, 10.0), (1000.0 + 500.0) * 20.0))
   let bevel = @tess.LineBuffers::new()
   @tess.LineTessellator::new().add_line(
-    points[:],
+    points,
     0,
     3,
     bevel,
@@ -163,7 +163,7 @@ test "repeated and single points produce nothing" {
 test "miter limits beyond the Int8 range are clamped" {
   let out = @tess.LineBuffers::new()
   @tess.LineTessellator::new().add_line(
-    [0, 0, 1000, 0, 0, 300][:],
+    [0, 0, 1000, 0, 0, 300],
     0,
     3,
     out,
@@ -180,7 +180,7 @@ fn dashed(
 ) -> @tess.LineBuffers {
   let out = @tess.LineBuffers::new()
   @tess.LineTessellator::new().add_line(
-    points[:],
+    points,
     0,
     points.length() / 2,
     out,
@@ -272,7 +272,7 @@ test "progress records each vertex's share of its line's length" {
   let progress = (points : Array[Int32]) => {
     let out = @tess.LineBuffers::new()
     @tess.LineTessellator::new().add_line(
-      points[:],
+      points,
       0,
       points.length() / 2,
       out,
@@ -302,7 +302,7 @@ fn offsets_of(
 ) -> Array[(Int32, Int32)] raise {
   let out = @tess.LineBuffers::new()
   @tess.LineTessellator::new().add_line(
-    points[:],
+    points,
     0,
     points.length() / 2,
     out,
@@ -349,11 +349,11 @@ test "a limited buffer stops a line soon after passing its limit, and clear lift
   let out = @tess.LineBuffers::new()
   out.limit(50)
   let t = @tess.LineTessellator::new()
-  t.add_line(zigzag[:], 0, 200, out, join=Round)
+  t.add_line(zigzag, 0, 200, out, join=Round)
   assert_true(out.full())
   assert_true(out.num_vertices() > 50 && out.num_vertices() < whole / 2)
   out.clear()
   assert_false(out.full())
-  t.add_line(zigzag[:], 0, 200, out, join=Round)
+  t.add_line(zigzag, 0, 200, out, join=Round)
   assert_eq(out.num_vertices(), whole)
 }

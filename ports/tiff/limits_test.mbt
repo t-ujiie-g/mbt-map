@@ -61,13 +61,13 @@ fn tiled(
 
 ///|
 fn read_error(b : Bytes) -> String {
-  error_of(() => @tiff.read_tiff(b[:]) |> ignore)
+  error_of(() => @tiff.read_tiff(b) |> ignore)
 }
 
 ///|
 test "read_tiff refuses what is no TIFF or holds no image" {
   let need = try {
-    @tiff.read_tiff(b"II"[:]) |> ignore
+    @tiff.read_tiff(b"II") |> ignore
     0.0
   } catch {
     Truncated(n) => n
@@ -134,7 +134,7 @@ test "read_tiff refuses bits per sample out of range, not missing ones" {
     "malformed TIFF at 14: invalid bits per sample",
   )
   let none = tiled(1, 1, 1, 1, 1, (317, 3, 1, 3))
-  let (images, little) = @tiff.read_tiff(ifd_tiff(none, [])[:])
+  let (images, little) = @tiff.read_tiff(ifd_tiff(none, []))
   assert_eq(
     error_of(() => {
       @tiff.Window::new(images[0], little, 0, 0, 1, 1, [0], 0) |> ignore
@@ -164,7 +164,7 @@ test "blocks whose bytes pass the limit are refused, without wrapping" {
     "malformed TIFF at 8: a block too large",
   )
   let fits = tiled(8192, 8192, 8192, 8192, 1, (258, 3, 1, 32))
-  assert_true(@tiff.read_tiff(ifd_tiff(fits, [])[:]).0.length() == 1)
+  assert_true(@tiff.read_tiff(ifd_tiff(fits, [])).0.length() == 1)
   let over = tiled(8192, 8192, 8192, 8192, 1, (258, 3, 1, 33))
   assert_eq(
     read_error(ifd_tiff(over, [])),
@@ -182,7 +182,7 @@ test "images near 2^31 pixels count their blocks without wrapping" {
     let e = tiled(width, height, tile, rows, 1, (258, 3, 1, 8))
     e[6] = (324, 4, 64, tail_at(8))
     e[7] = (325, 4, 64, tail_at(8) + 256)
-    @tiff.read_tiff(ifd_tiff(e, tail)[:]).0[0]
+    @tiff.read_tiff(ifd_tiff(e, tail)).0[0]
   }
   assert_eq(image(0x7fffffff, 1, 1 << 25, 1).across(), 64)
   assert_eq(image(1, 0x7fffffff, 1, 1 << 25).down(), 64)
@@ -194,7 +194,7 @@ test "images near 2^31 pixels count their blocks without wrapping" {
     (278, 4, 1, 1 << 25),
     (279, 4, 64, tail_at(6) + 256),
   ]
-  let img = @tiff.read_tiff(ifd_tiff(strips, tail)[:]).0[0]
+  let img = @tiff.read_tiff(ifd_tiff(strips, tail)).0[0]
   assert_eq(img.rows(62), 1 << 25)
   assert_eq(img.rows(63), (1 << 25) - 1)
   let tall = tiled(0x7fffffff, 1, 2, 1, 1, (258, 3, 1, 8))
@@ -212,11 +212,11 @@ test "a GeoKey directory's count is capped by its values" {
   }
   let e = tiled(1, 1, 1, 1, 1, (258, 3, 1, 8))
   e.push((34735, 4, 8, tail_at(9)))
-  let image = @tiff.read_tiff(ifd_tiff(e, tail)[:]).0[0]
+  let image = @tiff.read_tiff(ifd_tiff(e, tail)).0[0]
   assert_eq(image.epsg, 4326)
   let short = tiled(1, 1, 1, 1, 1, (258, 3, 1, 8))
   short.push((34735, 4, 4, tail_at(9)))
-  assert_eq(@tiff.read_tiff(ifd_tiff(short, tail)[:]).0[0].epsg, 0)
+  assert_eq(@tiff.read_tiff(ifd_tiff(short, tail)).0[0].epsg, 0)
 }
 
 ///|
@@ -242,12 +242,10 @@ fn nine_bit_codes(codes : Array[Int32]) -> Bytes {
 
 ///|
 test "lzw takes empty data and repeated clears and refuses an unknown first code" {
-  assert_eq(arr(@tiff.lzw(b""[:], 10)), [])
-  assert_eq(arr(@tiff.lzw(nine_bit_codes([256, 256, 256, 97, 257])[:], 10)), [
-    b'a',
-  ])
+  assert_eq(arr(@tiff.lzw(b"", 10)), [])
+  assert_eq(arr(@tiff.lzw(nine_bit_codes([256, 256, 256, 97, 257]), 10)), [b'a'])
   assert_eq(
-    error_of(() => @tiff.lzw(nine_bit_codes([300, 257])[:], 10) |> ignore),
+    error_of(() => @tiff.lzw(nine_bit_codes([300, 257]), 10) |> ignore),
     "malformed TIFF at 1: invalid LZW code 300",
   )
 }
@@ -282,7 +280,7 @@ test "unpredict refuses rows past a block, however wide" {
 
 ///|
 test "Window refuses windows, formats and compressions it cannot read" {
-  let (images, little) = @tiff.read_tiff(strip_tiff([])[:])
+  let (images, little) = @tiff.read_tiff(strip_tiff([]))
   let image = images[0]
   assert_eq(
     error_of(() => {
@@ -312,7 +310,7 @@ test "Window refuses windows, formats and compressions it cannot read" {
     }),
     "malformed TIFF at 0: a window too large",
   )
-  let (floats, _) = @tiff.read_tiff(strip_tiff([(339, 3, 1, 3)])[:])
+  let (floats, _) = @tiff.read_tiff(strip_tiff([(339, 3, 1, 3)]))
   assert_eq(
     error_of(() => {
       @tiff.Window::new(floats[0], little, 0, 0, 1, 1, [0], 0) |> ignore
@@ -321,9 +319,9 @@ test "Window refuses windows, formats and compressions it cannot read" {
   )
   let block = (extra : Array[(Int32, Int32, Int32, Int32)]) => {
     error_of(() => {
-      let (images, little) = @tiff.read_tiff(strip_tiff(extra)[:])
+      let (images, little) = @tiff.read_tiff(strip_tiff(extra))
       let w = @tiff.Window::new(images[0], little, 0, 0, 1, 1, [0], 0)
-      w.block(0, b"\x00\x00\x00\x00"[:], false)
+      w.block(0, b"\x00\x00\x00\x00", false)
     })
   }
   assert_eq(

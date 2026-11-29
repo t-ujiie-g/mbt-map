@@ -117,7 +117,7 @@ pub fn Grid::hillshade(
     let v = if cang <= 0.0 { 1.0 } else { 1.0 + cang }
     out[k] = @cmp.minimum(255.0, v).round().to_int().to_byte()
   }
-  Bytes::from_array(out[:])
+  Bytes::from_array(out)
 }
 
 ///|

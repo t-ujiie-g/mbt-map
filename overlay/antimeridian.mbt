@@ -152,7 +152,7 @@ fn cut_to_world(
     for node in nodes {
       stack.push(node.children)
       let ring = node.polygon
-      let side = @clipper.area(ring[:])
+      let side = @clipper.area(ring)
       guard side != 0.0 else { continue }
       let sign = if side > 0.0 { 1 } else { -1 }
       let { path, turns, wraps, } = lift(ring, to_xy)
@@ -172,8 +172,8 @@ fn cut_to_world(
         for k in k0..<=k1 {
           subject.push(shifted(path, k))
         }
-        if (@clipper.area(path[:]) > 0.0) != (side > 0.0) &&
-          @clipper.point_in_polygon(north, ring[:]) is IsInside {
+        if (@clipper.area(path) > 0.0) != (side > 0.0) &&
+          @clipper.point_in_polygon(north, ring) is IsInside {
           cover += sign
         }
         continue

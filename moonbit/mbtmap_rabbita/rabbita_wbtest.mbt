@@ -41,7 +41,7 @@ test "handle answers only the event types with a handler" {
     Some(@cmd.none),
     None,
     None,
-    Some(@cmd.Emit(_ => @cmd.none)),
+    Some(Emit(_ => @cmd.none)),
     None,
     None,
   )
@@ -60,20 +60,20 @@ test "handlers read the camera, the click and the error from the detail" {
     None,
     None,
     Some(
-      @cmd.Emit(c => {
+      Emit(c => {
         got.push("move \{c.zoom}")
         @cmd.none
       }),
     ),
     None,
     Some(
-      @cmd.Emit(c => {
+      Emit(c => {
         got.push("click \{c.point.x}")
         @cmd.none
       }),
     ),
     Some(
-      @cmd.Emit(m => {
+      Emit(m => {
         got.push(m)
         @cmd.none
       }),

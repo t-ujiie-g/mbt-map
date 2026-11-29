@@ -1,6 +1,6 @@
 ///|
 fn wkt(text : String) -> @geom.Table raise {
-  @formats.read_wkt(@utf8.encode(text)[:])
+  @formats.read_wkt(@utf8.encode(text))
 }
 
 ///|

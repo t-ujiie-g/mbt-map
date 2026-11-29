@@ -17,7 +17,7 @@ test "features past MAX_FEATURE_DASHES patterns, or with longer ones, draw solid
     ),
   )
   // A tile with one empty layer "l".
-  guard p.read_tile("a", b"\x1a\x05\x0a\x01l\x78\x02"[:]) is Some(of) &&
+  guard p.read_tile("a", b"\x1a\x05\x0a\x01l\x78\x02") is Some(of) &&
     of("l") is Some(layer) else {
     fail("expected the layer")
   }

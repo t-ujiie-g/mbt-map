@@ -10,7 +10,7 @@ let parquet_snappy : Bytes = b"\x50\x41\x52\x31\x15\x06\x15\x22\x15\x26\x5c\x15\
 ///|
 test "read_parquet reads rows, nulls and the WKB column the geo metadata names" {
   for bytes in [parquet_plain, parquet_snappy] {
-    let (t, info) = @formats.read_parquet(bytes[:])
+    let (t, info) = @formats.read_parquet(bytes)
     assert_eq(info.geometry, "geometry")
     assert_true(info.geo.contains("\"primary_column\":\"geometry\""))
     assert_eq(t.columns.map(c => c.name), ["name", "n"])
@@ -26,14 +26,14 @@ test "read_parquet reads rows, nulls and the WKB column the geo metadata names" 
     ])
     assert_true(t.kinds is [Point, Point, NoGeometry])
     assert_eq(t.coords, [1.0, 2.0, 3.0, 4.0])
-    assert_eq(@formats.parquet_packed_pages(bytes[:]), [])
+    assert_eq(@formats.parquet_packed_pages(bytes), [])
   }
 }
 
 ///|
 test "read_parquet refuses what is no Parquet file, by where and why" {
   let message = (bytes : Bytes) => {
-    try @formats.read_parquet(bytes[:]) catch {
+    try @formats.read_parquet(bytes) catch {
       e => e.message()
     } noraise {
       _ => ""

@@ -236,7 +236,7 @@ fn in_region(
 ) -> Bool {
   let mut inside = false
   for ring in region {
-    match @clipper.point_in_polygon(pt, ring[:]) {
+    match @clipper.point_in_polygon(pt, ring) {
       IsOn => return true
       IsInside => inside = !inside
       IsOutside => ()

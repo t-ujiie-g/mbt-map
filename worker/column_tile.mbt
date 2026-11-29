@@ -140,7 +140,7 @@ fn Features::id(self : Features, i : Int32, promoted : String?) -> @style.Value 
   let v = match (self, promoted) {
     (Mvt(l), Some(p)) =>
       l.key_index(p).bind(k => l.property(i, k)).map(style_value)
-    (Mvt(l), None) => l.id(i).map(id => @style.Value::Num(id.to_double()))
+    (Mvt(l), None) => l.id(i).map(id => Num(id.to_double()))
     (Columns(c), Some(p)) =>
       match c.keys.search(p) {
         Some(k) => c.values[k][i]

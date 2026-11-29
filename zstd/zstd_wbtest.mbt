@@ -1,11 +1,11 @@
 ///|
 test "bits_at reads bits low first, zeros outside the bytes" {
   let b : Bytes = b"\xa5\x0f"
-  assert_eq(bits_at(b[:], 0, 4), 5)
-  assert_eq(bits_at(b[:], 4, 8), 0xfa)
-  assert_eq(bits_at(b[:], 12, 8), 0)
-  assert_eq(bits_at(b[:], -4, 8), 0x50)
-  assert_eq(bits_at(b[:], 0, 0), 0)
+  assert_eq(bits_at(b, 0, 4), 5)
+  assert_eq(bits_at(b, 4, 8), 0xfa)
+  assert_eq(bits_at(b, 12, 8), 0)
+  assert_eq(bits_at(b, -4, 8), 0x50)
+  assert_eq(bits_at(b, 0, 0), 0)
   assert_eq(msb(1), 0)
   assert_eq(msb(0x7fffffff), 30)
 }

@@ -75,7 +75,7 @@ pub fn interpolate(
   grid : Int32,
   property : String,
   weight : Double,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> @geom.Table? {
   let column = t.column(property)
   let xs = []

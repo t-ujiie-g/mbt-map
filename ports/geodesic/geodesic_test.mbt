@@ -172,14 +172,14 @@ test "polylines have a length and no area; short polygons are empty" {
 test "measure_path gives length, area and the distance to each vertex" {
   let g = @geodesic.Geodesic::wgs84()
   let square : FixedArray[Double] = [-1, 0, 0, -1, 1, 0, 0, 1]
-  let open = g.measure_path(square[:], false)
+  let open = g.measure_path(square, false)
   let edge = g.inverse(0, -1, -1, 0).s12
   assert_eq(open.length(), 6)
   assert_true(open[1].is_nan())
   assert_eq(open[2], 0)
   assert_true(near(open[3], edge, 1.0e-6))
   assert_true(near(open[0], 3.0 * edge, 1.0e-6))
-  let closed = g.measure_path(square[:], true)
+  let closed = g.measure_path(square, true)
   assert_true(near(closed[0], 627598.2731, 1.0e-4))
   assert_true(near(closed[1], 24619419146, 1))
   assert_eq(g.measure_path(view([0, 0, 1, 1]), true)[1], 0)
@@ -212,7 +212,7 @@ test "densify splits edges into steps and unrolls longitudes" {
 
 ///|
 fn view(a : FixedArray[Double]) -> ArrayView[Double] {
-  a[:]
+  a
 }
 
 ///|

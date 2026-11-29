@@ -171,7 +171,7 @@ fn points(rows : Array[(Double, Double, @geom.Prop?)]) -> @geom.Table {
 
 ///|
 fn random_table() -> @geom.Table {
-  points(random_points.map(p => (p.0, p.1, Some(@geom.Prop::Num(p.2)))))
+  points(random_points.map(p => (p.0, p.1, Some(Num(p.2)))))
 }
 
 ///|

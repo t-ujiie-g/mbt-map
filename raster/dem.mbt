@@ -137,7 +137,7 @@ pub fn hillshade_slopes(
       out[((y + 1) * side + x + 1) * 2 + 1] = slope_byte(sy * scale)
     }
   }
-  Bytes::from_array(out[:])
+  Bytes::from_array(out)
 }
 
 ///|
@@ -211,5 +211,5 @@ pub fn edge_slopes(
     out[i * 2] = slope_byte(sx * scale)
     out[i * 2 + 1] = slope_byte(sy * scale)
   }
-  Bytes::from_array(out[:])
+  Bytes::from_array(out)
 }

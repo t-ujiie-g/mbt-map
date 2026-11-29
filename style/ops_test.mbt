@@ -300,7 +300,7 @@ test "let binds names for var" {
     ] {
     let json = @json.parse(text)
     try @style.compile(json) catch {
-      @style.Invalid(_) => ()
+      Invalid(_) => ()
       e => fail("unexpected \{e.message()}")
     } noraise {
       _ => fail("expected Invalid for \{text}")
@@ -344,7 +344,7 @@ test "types MapLibre rejects when parsing are Invalid" {
     let (text, expected) = case_
     let json = @json.parse(text)
     try @style.compile(json, expected~) catch {
-      @style.Invalid(_) => ()
+      Invalid(_) => ()
       e => fail("unexpected \{e.message()}")
     } noraise {
       _ => fail("expected Invalid for \{text}")

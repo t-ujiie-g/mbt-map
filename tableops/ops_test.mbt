@@ -39,7 +39,7 @@ fn names(t : @geom.Table) -> Array[@geom.Prop?] {
 
 ///|
 fn strs(names : Array[String]) -> Array[@geom.Prop?] {
-  names.map(s => Some(@geom.Prop::Str(s)))
+  names.map(s => Some(Str(s)))
 }
 
 ///|
@@ -205,7 +205,7 @@ fn cells(t : @geom.Table, name : String) -> Array[@geom.Prop?] {
 
 ///|
 fn nums(values : Array[Double]) -> Array[@geom.Prop?] {
-  values.map(x => Some(@geom.Prop::Num(x)))
+  values.map(x => Some(Num(x)))
 }
 
 ///|
@@ -372,7 +372,7 @@ test "join pairs rows with equal keys, keeping the left geometry and renaming sh
   assert_eq(cells(t, "n_2"), nums([20.0, 10.0, 40.0, 20.0, 20.0, 10.0, 40.0]))
   assert_eq(cells(t, "v"), nums([21.0, 11.0, 41.0, 21.0, 21.0, 11.0, 41.0]))
   assert_true(t.kinds is [Point, Point, Point, NoGeometry, Point, Point, Point])
-  assert_eq(t.coords[0:4], [0.0, 10.0, 1.0, 10.0][:])
+  assert_eq(t.coords[0:4], [0.0, 10.0, 1.0, 10.0])
 }
 
 ///|

@@ -2,9 +2,6 @@
 // Copyright (c) 2017 TurfJS). See NOTICE.
 
 ///|
-using @core {type Trig}
-
-///|
 /// Turf's factor for kilometers (`earthRadius / 1e3`).
 let km_factor : Double = @core.EARTH_RADIUS / 1000.0
 
@@ -15,7 +12,7 @@ let degree_factor : Double = 360.0 / (2.0 * @core.PI)
 ///|
 /// `@turf/distance` in kilometers (haversine), from (`lng1`, `lat1`).
 fn distance(
-  trig : Trig,
+  trig : @core.Trig,
   lng1 : Double,
   lat1 : Double,
   lng2 : Double,

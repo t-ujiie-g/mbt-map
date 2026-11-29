@@ -59,7 +59,7 @@ fn TileProcessor::line_layer(
           (g.coords, g.ring_start(r), g.ring_ends[r])
         }
         self.line.add_line(
-          coords[:],
+          coords,
           start,
           end,
           out,

@@ -84,7 +84,7 @@ fn camera_json(
   pitch : Double?,
   padding : Padding?,
 ) -> @builtin.Map[String, Json] {
-  let o : @builtin.Map[String, Json] = @builtin.Map([])
+  let o : @builtin.Map[String, Json] = Map([])
   if center is Some(c) {
     o["center"] = lnglat_json(c)
   }
@@ -265,7 +265,7 @@ pub fn Map::fit_bounds(
   max_zoom? : Double,
   duration? : Double,
 ) -> Unit {
-  let o : @builtin.Map[String, Json] = @builtin.Map([])
+  let o : @builtin.Map[String, Json] = Map([])
   put_number(o, "padding", padding)
   put_number(o, "maxZoom", max_zoom)
   put_number(o, "duration", duration)

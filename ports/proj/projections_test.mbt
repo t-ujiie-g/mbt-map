@@ -461,7 +461,7 @@ test "every projection matches proj4js on a point, and comes back" {
   let wgs = epsg(4326)
   for c in projection_cases {
     let (name, slots, lonlat, expected) = c
-    guard @proj.Definition::decode(slots[:]) is Some(d) &&
+    guard @proj.Definition::decode(slots) is Some(d) &&
       @proj.Crs::new(d) is Some(crs) else {
       fail(name)
     }

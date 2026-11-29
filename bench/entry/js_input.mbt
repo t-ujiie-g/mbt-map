@@ -2,14 +2,14 @@
 /// `bytes` is the tile's Uint8Array; the js backend reads it without copying.
 #export_name("decode_bytes")
 pub fn decode_bytes(bytes : Bytes) -> Int32 {
-  decode_all(bytes[:])
+  decode_all(bytes)
 }
 
 ///|
 /// `tessellate_tile` on the tile's Uint8Array.
 #export_name("tess_bytes")
 pub fn tess_bytes(bytes : Bytes, mode : Int32) -> Int32 {
-  tessellate_tile(bytes[:], mode)
+  tessellate_tile(bytes, mode)
 }
 
 ///|
@@ -17,7 +17,7 @@ pub fn tess_bytes(bytes : Bytes, mode : Int32) -> Int32 {
 #export_name("fill_digest")
 pub fn fill_digest(bytes : Bytes) -> String {
   let hashes = []
-  ignore(fill_hash(bytes[:], hashes))
+  ignore(fill_hash(bytes, hashes))
   hashes.map(h => h.to_string()).join(",")
 }
 
@@ -36,7 +36,7 @@ pub fn geojson_tiler(
   line_metrics : Bool,
 ) -> Int32 {
   build_tiler(
-    bytes[:],
+    bytes,
     max_zoom,
     index_max_zoom,
     index_max_points,
@@ -79,7 +79,7 @@ pub fn geojson_tiler_diffs(
     wrap,
     line_metrics,
   }
-  diff_tiler(bytes[:], options, @tiler.Trig::moonbit(), js_slow(bytes))
+  diff_tiler(bytes, options, @tiler.Trig::moonbit(), js_slow(bytes))
 }
 
 ///|
@@ -98,7 +98,7 @@ pub fn geojson_clusters_diffs(
   let properties = if properties.length() == 0 {
     None
   } else {
-    let json = @core.parse_json(properties[:]) catch { _ => return -1 }
+    let json = @core.parse_json(properties) catch { _ => return -1 }
     let compiled = @style.compile_cluster_properties(json) catch {
       _ => return -1
     }
@@ -112,7 +112,7 @@ pub fn geojson_clusters_diffs(
     extent,
   }
   diff_clusters(
-    bytes[:],
+    bytes,
     options,
     wrap_buffer,
     @tiler.Trig::moonbit(),
@@ -130,7 +130,7 @@ pub fn geojson_clusters_diffs(
 /// `apply_diff` on the GeoJSON worker's `update` input.
 #export_name("geojson_update")
 pub fn geojson_update(bytes : Bytes) -> Int32 {
-  apply_diff(bytes[:], js_slow(bytes))
+  apply_diff(bytes, js_slow(bytes))
 }
 
 ///|
@@ -149,14 +149,14 @@ pub fn geojson_clusters(
   let properties = if properties.length() == 0 {
     None
   } else {
-    let json = @core.parse_json(properties[:]) catch { _ => return -1 }
+    let json = @core.parse_json(properties) catch { _ => return -1 }
     let compiled = @style.compile_cluster_properties(json) catch {
       _ => return -1
     }
     Some(compiled)
   }
   build_clusters(
-    bytes[:],
+    bytes,
     max_zoom,
     min_points,
     radius,
@@ -188,7 +188,7 @@ pub fn clip_bytes(
   fill : Int32,
   tree : Int32,
 ) -> String {
-  clip_words(words_of(bytes[:]), op, fill, tree=tree != 0)
+  clip_words(words_of(bytes), op, fill, tree=tree != 0)
   .map(v => v.to_string())
   .join(",")
 }
@@ -204,7 +204,7 @@ pub fn offset_bytes(
   miter_limit : Double,
   arc_tolerance : Double,
 ) -> String {
-  offset_words(words_of(bytes[:]), delta, join, end, miter_limit, arc_tolerance)
+  offset_words(words_of(bytes), delta, join, end, miter_limit, arc_tolerance)
   .map(v => v.to_string())
   .join(",")
 }
@@ -213,5 +213,5 @@ pub fn offset_bytes(
 /// `proj_coords` on a Uint8Array, as comma-separated numbers.
 #export_name("proj_bytes")
 pub fn proj_bytes(bytes : Bytes, from : Int32, to : Int32) -> String {
-  proj_coords(bytes[:], from, to).map(v => v.to_string()).join(",")
+  proj_coords(bytes, from, to).map(v => v.to_string()).join(",")
 }

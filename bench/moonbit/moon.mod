@@ -7,3 +7,5 @@ version = "0.0.1"
 import {
   "t-ujiie-g/mbtmap@0.2.1",
 }
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

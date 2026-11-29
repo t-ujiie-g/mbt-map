@@ -27,12 +27,12 @@ fn tile_with(
   f.write_tag(3, @pbf.WIRE_VARINT)
   f.write_varint32(geom_type)
   f.write_tag(4, @pbf.WIRE_LEN)
-  f.write_bytes(g.to_bytes()[:])
+  f.write_bytes(g.to_bytes())
   let l = @pbf.Writer::new()
   l.write_tag(1, @pbf.WIRE_LEN)
   l.write_string(layer_name)
   l.write_tag(2, @pbf.WIRE_LEN)
-  l.write_bytes(f.to_bytes()[:])
+  l.write_bytes(f.to_bytes())
   l
 }
 
@@ -41,7 +41,7 @@ fn tile_of(layers : Array[@pbf.Writer]) -> Bytes {
   let t = @pbf.Writer::new()
   for l in layers {
     t.write_tag(3, @pbf.WIRE_LEN)
-    t.write_bytes(l.to_bytes()[:])
+    t.write_bytes(l.to_bytes())
   }
   t.to_bytes()
 }
@@ -87,8 +87,8 @@ fn sample_tile() -> Bytes {
 
 ///|
 test "process packs fill and line layers of the source in style order" {
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   assert_eq(u32_at(b, 0), 2)
   assert_eq(p.out.layer_count(), 2)
@@ -143,16 +143,16 @@ test "process packs fill and line layers of the source in style order" {
 
 ///|
 test "zoom ranges are checked against the tile zoom" {
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json)[:])
-  assert_true(p.process("a", sample_tile()[:], 15))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json))
+  assert_true(p.process("a", sample_tile(), 15))
   assert_eq(p.out.layer_count(), 3)
-  assert_true(p.process("b", sample_tile()[:], 15))
+  assert_true(p.process("b", sample_tile(), 15))
   assert_eq(p.out.layer_count(), 1)
 }
 
 ///|
 test "coordinates beyond Int16 are clamped" {
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json))
   let far = tile_of([
     tile_with("poly", 3, [
       cmd(1, 1),
@@ -166,21 +166,21 @@ test "coordinates beyond Int16 are clamped" {
       cmd(7, 1),
     ]),
   ])
-  assert_true(p.process("a", far[:], 14))
+  assert_true(p.process("a", far, 14))
   let b = p.out.to_bytes()[:]
   assert_eq(i16_at(b, u32_at(b, 4 + 2 * 4)), 32767)
 }
 
 ///|
 test "malformed tiles and styles fail with a message" {
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json)[:])
-  assert_false(p.process("a", b"\x1a\x7f"[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json))
+  assert_false(p.process("a", b"\x1a\x7f", 14))
   assert_true(p.error().has_prefix("malformed tile"))
   assert_true(p.error_utf8().length() > 0)
   let bad = tile_of([tile_with("line", 2, [cmd(2, 1), 1, 1])])
-  assert_false(p.process("a", bad[:], 14))
+  assert_false(p.process("a", bad, 14))
   assert_true(p.error().has_prefix("malformed geometry in line[0]"))
-  try @worker.TileProcessor::from_utf8(b"{\"layers\": 3}"[:]) catch {
+  try @worker.TileProcessor::from_utf8(b"{\"layers\": 3}") catch {
     Invalid(path~, _) => assert_eq(path, "layers")
     e => fail("unexpected \{Repr(e)}")
   } noraise {
@@ -199,8 +199,8 @@ test "layers with the same geometry share one buffer" {
     #|   "layout": {"line-cap": "round"}, "paint": {"line-width": 3, "line-color": "#fff"}},
     #|  {"id": "butt", "type": "line", "source": "a", "source-layer": "line"}
     #|]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -239,8 +239,8 @@ test "layers are rescaled to TILE_EXTENT" {
   ])
   l.write_tag(5, @pbf.WIRE_VARINT)
   l.write_varint32(2048)
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json)[:])
-  assert_true(p.process("a", tile_of([l])[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style_json))
+  assert_true(p.process("a", tile_of([l]), 14))
   let b = p.out.to_bytes()[:]
   let v = u32_at(b, 4 + 2 * 4)
   assert_eq((i16_at(b, v + 4), i16_at(b, v + 6)), (400, 0))
@@ -268,14 +268,14 @@ fn road_layer(ks : Array[Int32?], values~ : Int32 = 2) -> @pbf.Writer {
       t.write_varint32(0)
       t.write_varint32(k)
       f.write_tag(2, @pbf.WIRE_LEN)
-      f.write_bytes(t.to_bytes()[:])
+      f.write_bytes(t.to_bytes())
     }
     f.write_tag(3, @pbf.WIRE_VARINT)
     f.write_varint32(2)
     f.write_tag(4, @pbf.WIRE_LEN)
-    f.write_bytes(g.to_bytes()[:])
+    f.write_bytes(g.to_bytes())
     l.write_tag(2, @pbf.WIRE_LEN)
-    l.write_bytes(f.to_bytes()[:])
+    l.write_bytes(f.to_bytes())
   }
   l.write_tag(3, @pbf.WIRE_LEN)
   l.write_string("k")
@@ -284,7 +284,7 @@ fn road_layer(ks : Array[Int32?], values~ : Int32 = 2) -> @pbf.Writer {
     vw.write_tag(4, @pbf.WIRE_VARINT)
     vw.write_varint32(v)
     l.write_tag(4, @pbf.WIRE_LEN)
-    l.write_bytes(vw.to_bytes()[:])
+    l.write_bytes(vw.to_bytes())
   }
   l
 }
@@ -338,14 +338,10 @@ test "data-driven paint goes per vertex, and a layer sharing its geometry gets i
     #|  {"id": "tinted", "type": "line", "source": "a", "source-layer": "road",
     #|   "paint": {"line-opacity": ["match", ["get", "k"], 1, 0.5, 1]}}
     #|]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   // Four lines of 4 vertices: k = 0, 1, 0 and one without k.
   assert_true(
-    p.process(
-      "a",
-      tile_of([road_layer([Some(0), Some(1), Some(0), None])])[:],
-      14,
-    ),
+    p.process("a", tile_of([road_layer([Some(0), Some(1), Some(0), None])]), 14),
   )
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
@@ -396,9 +392,9 @@ test "property filters select features" {
     #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
     #| "layers": [{"id": "one", "type": "line", "source": "a", "source-layer": "road",
     #|   "filter": ["==", ["get", "k"], 1]}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   assert_true(
-    p.process("a", tile_of([road_layer([Some(0), Some(1), None])])[:], 14),
+    p.process("a", tile_of([road_layer([Some(0), Some(1), None])]), 14),
   )
   let b = p.out.to_bytes()[:]
   assert_eq(u32_at(b, 4 + 3 * 4), 4 * @worker.LINE_VERTEX_BYTES)
@@ -414,18 +410,18 @@ test "within and distance read the feature's geometry in the tile it is processe
     #|   "filter": ["within", {"type": "Polygon", "coordinates": [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]]}]},
     #|  {"id": "near", "type": "line", "source": "a", "source-layer": "line",
     #|   "filter": ["<", ["distance", {"type": "Point", "coordinates": [-170, 1]}], 1000000]}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   let tile = tile_of([
     tile_with("line", 2, [cmd(1, 1), 100, 4000, cmd(2, 1), 50, 0]),
   ])
   // Tile 1/1/0 holds 0-180°E, 0-85°N: the line is within, far from 170°W.
-  assert_true(p.process("a", tile[:], 1, x=1, y=0))
+  assert_true(p.process("a", tile, 1, x=1, y=0))
   assert_eq(p.out.layer_count(), 1)
-  assert_eq(u32_at(p.out.to_bytes()[:], 4), 0)
+  assert_eq(u32_at(p.out.to_bytes(), 4), 0)
   // Tile 1/0/0 holds 180°W-0: the same line lies outside, near 170°W.
-  assert_true(p.process("a", tile[:], 1, x=0, y=0))
+  assert_true(p.process("a", tile, 1, x=0, y=0))
   assert_eq(p.out.layer_count(), 1)
-  assert_eq(u32_at(p.out.to_bytes()[:], 4), 1)
+  assert_eq(u32_at(p.out.to_bytes(), 4), 1)
 }
 
 ///|
@@ -470,8 +466,8 @@ test "GeoJSON sources draw from columnar tiles, with filters and properties" {
     #|  {"id": "dots", "type": "circle", "source": "g", "filter": ["has", "k"],
     #|   "paint": {"circle-radius": ["get", "k"]}}
     #|]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -520,7 +516,7 @@ test "malformed columnar tiles fail with a message" {
   let style =
     #|{"sources": {"g": {"type": "geojson", "data": "x"}},
     #| "layers": [{"id": "area", "type": "fill", "source": "g"}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   let good = geojson_tile()
   for n in 0..<good.length() {
     assert_false(p.process("g", good[0:n], 0))
@@ -530,7 +526,7 @@ test "malformed columnar tiles fail with a message" {
   let bad = good.to_array()
   bad[4] = b'\xff'
   bad[5] = b'\xff'
-  assert_false(p.process("g", Bytes::from_array(bad)[:], 0))
+  assert_false(p.process("g", Bytes::from_array(bad), 0))
 }
 
 ///|
@@ -539,7 +535,7 @@ test "dem_tile reads a raster-dem source's tiles and refuses others" {
     #|{"sources": {"v": {"type": "vector", "tiles": ["t"]},
     #|             "d": {"type": "raster-dem", "tiles": ["t"], "encoding": "gsi", "tileSize": 256}},
     #| "layers": [{"id": "h", "type": "hillshade", "source": "d"}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   let d = p.style.sources.search_by(s => s.id == "d").unwrap()
   let v = p.style.sources.search_by(s => s.id == "v").unwrap()
   // A flat 2 x 2 tile, 10 m everywhere in GSI's encoding.
@@ -551,7 +547,7 @@ test "dem_tile reads a raster-dem source's tiles and refuses others" {
       _ => b'\x00'
     }
   })
-  let out = p.dem_tile(d, rgba[:], 2, 14).unwrap()
+  let out = p.dem_tile(d, rgba, 2, 14).unwrap()
   // 32 slope bytes (4 x 4 with the border), 8 runs of 2 border elevations,
   // then 4 f32 elevations.
   assert_eq(out.length(), 32 + 16 * 8 + 4 * 4)
@@ -562,7 +558,7 @@ test "dem_tile reads a raster-dem source's tiles and refuses others" {
   assert_eq(out[:32].to_owned().to_array(), Array::make(32, b'\x80'))
   let r = @core.ByteReader::new(out[32:])
   assert_eq((r.f64(), r.f64()), (10.0, 10.0))
-  assert_eq(p.dem_tile(v, rgba[:], 2, 14), None)
+  assert_eq(p.dem_tile(v, rgba, 2, 14), None)
   assert_eq(p.error(), "no DEM source \{v}")
   assert_eq(p.dem_tile(d, rgba[:4], 2, 14), None)
   assert_eq(p.error(), "DEM tile is not 2 x 2 RGBA")
@@ -579,8 +575,8 @@ test "fill-extrusion layers pack walls, roofs and per-feature heights" {
     #|  {"id": "box", "type": "fill-extrusion", "source": "a", "source-layer": "poly",
     #|   "paint": {"fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 10, 15, 25.25],
     #|    "fill-extrusion-base": -3}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -618,14 +614,14 @@ test "expressions read ids, compute and convert through the processor's hooks" {
     #|   "paint": {"circle-radius": ["*", ["sqrt", ["get", "k"]], 3]}}
     #|]}
   // Number("x1") is NaN: the stand-in host says 7 only for that text.
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:], text_number=s => {
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style), text_number=s => {
     if s == "x1" {
       7.0
     } else {
       @double.not_a_number
     }
   })
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -653,10 +649,10 @@ test "sort keys order features within the tile, and circles pack their runs of e
     #|  {"id": "dots", "type": "circle", "source": "a", "source-layer": "road",
     #|   "layout": {"circle-sort-key": ["get", "k"]}},
     #|  {"id": "plain", "type": "circle", "source": "a", "source-layer": "road"}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   // k = 1, 0 and none (0): sorted, ties in tile order, the second, third, first.
   let tile = tile_of([road_layer([Some(1), Some(0), None])])
-  assert_true(p.process("a", tile[:], 14))
+  assert_true(p.process("a", tile, 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -699,10 +695,10 @@ test "features past MAX_GROUPS take the last group" {
     #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
     #| "layers": [{"id": "one", "type": "line", "source": "a", "source-layer": "road",
     #|   "paint": {"line-opacity": ["coalesce", ["feature-state", "o"], ["/", ["get", "k"], 100]]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
   let n = @worker.MAX_GROUPS + 6
   let road = road_layer(Array::makei(n, k => Some(k)), values=n)
-  assert_true(p.process("a", tile_of([road])[:], 14))
+  assert_true(p.process("a", tile_of([road]), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)

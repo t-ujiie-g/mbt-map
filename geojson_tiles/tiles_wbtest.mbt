@@ -147,7 +147,7 @@ test "a table loads as the GeoJSON it holds does, with the ids given after it" {
   let json : Bytes = b"{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"id\":7,\"properties\":{\"name\":\"a\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[10,10]}},{\"type\":\"Feature\",\"id\":\"b\",\"properties\":{\"n\":2},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[[0,0],[20,20]]}}]}"
   assert_eq(load_plain(1, json), 2)
   let want = output(tile(1, 0, 0, 0))
-  let (table, _) = @formats.read_geojson_features(json[:], (_, _) => panic())
+  let (table, _) = @formats.read_geojson_features(json, (_, _) => panic())
   let ids = @core.ByteWriter::new()
   for id in table.ids {
     @geom.write_prop(ids, id)

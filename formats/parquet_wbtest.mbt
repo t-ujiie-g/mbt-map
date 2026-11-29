@@ -2,14 +2,14 @@
 test "snappy copies literals and matches, overlapping ones too" {
   // "abcabcabcabcX": a literal of 3, a copy of 9 from 3 back, a literal of 1.
   let block : Bytes = b"\x0d\x08abc\x15\x03\x00X"
-  assert_eq(snappy(block[:], 100), Some(b"abcabcabcabcX"))
-  assert_true(snappy(block[:], 12) is None)
+  assert_eq(snappy(block, 100), Some(b"abcabcabcabcX"))
+  assert_true(snappy(block, 12) is None)
   // A copy with a 2-byte offset, and a literal whose length takes a byte of its own.
   let long : Bytes = Bytes::makei(64, i => (i + 65).to_byte())
   let framed = Bytes::from_array(
     [b'\x44', b'\xf0', b'\x3f'] + long.to_array() + [b'\x0e', b'\x40', b'\x00'],
   )
-  let got = snappy(framed[:], 100).unwrap()
+  let got = snappy(framed, 100).unwrap()
   assert_eq(got.length(), 68)
   assert_eq(got[64:], long[0:4])
   // Offsets before the output, a length past the block and a cut block are refused.
@@ -24,15 +24,15 @@ test "rle_hybrid reads runs and bit-packed groups" {
   // A run of 5 fours (3 bits), then 8 bit-packed values 0 to 7 (the format's own example).
   let b : Bytes = b"\x0a\x04\x03\x88\xc6\xfa"
   assert_eq(
-    rle_hybrid(b[:], 0, 3, 13),
+    rle_hybrid(b, 0, 3, 13),
     Some([4, 4, 4, 4, 4, 0, 1, 2, 3, 4, 5, 6, 7]),
   )
-  assert_eq(rle_hybrid(b[:], 0, 3, 7), Some([4, 4, 4, 4, 4, 0, 1]))
-  assert_true(rle_hybrid(b[:], 0, 3, 14) is None)
-  assert_eq(rle_hybrid(b[:], 0, 3, 0), Some([]))
+  assert_eq(rle_hybrid(b, 0, 3, 7), Some([4, 4, 4, 4, 4, 0, 1]))
+  assert_true(rle_hybrid(b, 0, 3, 14) is None)
+  assert_eq(rle_hybrid(b, 0, 3, 0), Some([]))
   // A run of no values, a width past 32 and a cut group.
   assert_true(rle_hybrid(b"\x00\x01", 0, 1, 1) is None)
-  assert_true(rle_hybrid(b[:], 0, 33, 1) is None)
+  assert_true(rle_hybrid(b, 0, 33, 1) is None)
   assert_true(rle_hybrid(b"\x03\x88", 0, 3, 8) is None)
   // A width of 0: every value is 0 and takes no byte.
   assert_eq(rle_hybrid(b"\x06", 0, 0, 3), Some([0, 0, 0]))
@@ -42,8 +42,8 @@ test "rle_hybrid reads runs and bit-packed groups" {
 test "delta_packed reads a first value and blocks of deltas" {
   // Blocks of 8 in one miniblock, 5 values from 7: deltas -2, -2, -2, 1 as 2-bit offsets from -2.
   let b : Bytes = b"\x08\x01\x05\x0e\x03\x02\xc0\x00"
-  assert_eq(delta_packed(b[:], 0, 10), Some(([7L, 5L, 3L, 1L, 2L], 8)))
-  assert_true(delta_packed(b[:], 0, 4) is None)
+  assert_eq(delta_packed(b, 0, 10), Some(([7L, 5L, 3L, 1L, 2L], 8)))
+  assert_true(delta_packed(b, 0, 4) is None)
   assert_true(delta_packed(b[:7], 0, 10) is None)
   // One value needs no block; none at all gives none.
   assert_eq(delta_packed(b"\x80\x01\x04\x01\x09", 0, 10), Some(([-5L], 5)))
@@ -70,7 +70,7 @@ test "be_number and scaled read decimals" {
 test "Thrift reads the compact protocol's integers, lists and nested structs, and skips the rest" {
   // Field 1 an i32 of -3, field 2 a list of two i64, field 5 a struct with a string, field 6 true.
   let b : Bytes = b"\x15\x05\x19\x26\x02\x04\x3c\x18\x02hi\x00\x11\x00"
-  let t : Thrift = { b: b[:], pos: 0, bad: false, depth: 0, }
+  let t : Thrift = { b, pos: 0, bad: false, depth: 0, }
   let seen = []
   let mut first = 0
   t.fields((id, kind) => {
@@ -90,7 +90,7 @@ test "Thrift reads the compact protocol's integers, lists and nested structs, an
   open.fields((_, kind) => open.skip(kind))
   assert_true(open.bad)
   let deep : Thrift = {
-    b: Bytes::make(100, b'\x1c')[:],
+    b: Bytes::make(100, b'\x1c'),
     pos: 0,
     bad: false,
     depth: 0,
@@ -116,7 +116,7 @@ test "listing GZIP pages charges what they say they inflate to" {
   }
   let wanted = []
   let reader : ParquetReader = {
-    segments: [{ offset: 0L, base: 0, bytes: file[:], }],
+    segments: [{ offset: 0L, base: 0, bytes: file, }],
     inflated: [],
     next_inflated: 0,
     budget: MAX_ARROW_INFLATED,
@@ -151,7 +151,7 @@ fn leaf_of(physical : Int32, length~ : Int32 = 0) -> Leaf {
 test "Thrift skips lists and maps nested past the limit as bad, and booleans in a map by a byte" {
   // Lists of one list, 200 deep.
   let deep : Thrift = {
-    b: Bytes::make(200, b'\x19')[:],
+    b: Bytes::make(200, b'\x19'),
     pos: 0,
     bad: false,
     depth: 0,
@@ -175,7 +175,7 @@ test "Thrift skips lists and maps nested past the limit as bad, and booleans in 
 test "delta_packed passes over the rest of a miniblock without reading it" {
   // Blocks of 2^24 values in one miniblock of width 0: two values, the second from a delta of 3.
   let b : Bytes = b"\x80\x80\x80\x08\x01\x02\x0e\x06\x00"
-  assert_eq(delta_packed(b[:], 0, 10), Some(([7L, 10L], 9)))
+  assert_eq(delta_packed(b, 0, 10), Some(([7L, 10L], 9)))
   // Of width 8, the miniblock's bytes must be there.
   assert_true(
     delta_packed(b"\x80\x80\x80\x08\x01\x02\x0e\x06\x08\x00", 0, 10) is None,

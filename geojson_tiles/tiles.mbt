@@ -99,7 +99,7 @@ pub fn load(
 /// The input's leading part, a u32 length and that many bytes: where what
 /// follows starts, and the part. None if it does not fit.
 fn split_input(input : Bytes) -> (Int32, BytesView)? {
-  let r = @core.ByteReader::new(input[:])
+  let r = @core.ByteReader::new(input)
   let n = r.u32()
   guard r.ok() && n >= 0 && n <= r.remaining() else { return None }
   Some((4 + n, input[4:4 + n]))
@@ -181,13 +181,12 @@ pub fn tile(source : Int32, z : Int32, x : Int32, y : Int32) -> Int32 {
       match tiler.tile(z, x, y) {
         None => 0
         Some(d) if d.types.is_empty() => 0
-        Some(d) => @wasmio.write_bytes(@tiler.encode_tile(d, table)[:])
+        Some(d) => @wasmio.write_bytes(@tiler.encode_tile(d, table))
       }
     Clusters(clusters) =>
       match clusters.tile(z, x, y) {
         None | Some([]) => 0
-        Some(fs) =>
-          @wasmio.write_bytes(@tiler.encode_cluster_tile(fs, table)[:])
+        Some(fs) => @wasmio.write_bytes(@tiler.encode_cluster_tile(fs, table))
       }
   }
 }
@@ -225,7 +224,7 @@ fn write_features(
     return -1
   }
   @wasmio.clear_input()
-  @wasmio.write_bytes(@tiler.encode_cluster_features(fs, table)[:])
+  @wasmio.write_bytes(@tiler.encode_cluster_features(fs, table))
 }
 
 ///|

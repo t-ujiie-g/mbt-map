@@ -25,7 +25,7 @@ test "rings group into polygons with holes and zero-area rings are dropped" {
     ring_ends.push(coords.length() / 2)
   }
   let out = @tess.FillBuffers::new()
-  @tess.FillTessellator::new().add_polygons(coords[:], ring_ends[:], out)
+  @tess.FillTessellator::new().add_polygons(coords, ring_ends, out)
   // The sliver's 3 points are not emitted; the two polygons keep their 15.
   assert_eq(out.num_vertices(), 15)
   let mut area = 0.0
@@ -48,8 +48,8 @@ test "indices of later features are offset past earlier vertices" {
   let fill = @tess.FillTessellator::new()
   let out = @tess.FillBuffers::new()
   let a = square(0, 0, 10, true)
-  fill.add_polygons(a[:], [5][:], out)
-  fill.add_polygons(a[:], [5][:], out)
+  fill.add_polygons(a, [5], out)
+  fill.add_polygons(a, [5], out)
   assert_eq(out.num_vertices(), 10)
   assert_eq(out.indices.length(), 12)
   for i in 6..<12 {
@@ -65,10 +65,10 @@ test "outline lists each ring's edges, closing an open ring" {
   let fill = @tess.FillTessellator::new()
   // A closed square with a closed hole: 4 + 4 edges.
   let coords = square(0, 0, 100, true) + square(25, 25, 50, false)
-  fill.add_polygons(coords[:], [5, 10][:], out)
+  fill.add_polygons(coords, [5, 10], out)
   assert_eq(out.outline, [0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9])
   // An open triangle after it: its closing edge is added.
-  fill.add_polygons([0, 0, 10, 0, 0, 10][:], [3][:], out)
+  fill.add_polygons([0, 0, 10, 0, 0, 10], [3], out)
   assert_eq(out.outline[16:].to_owned(), [10, 11, 11, 12, 12, 10])
   out.clear()
   assert_eq(out.outline.length(), 0)
@@ -79,12 +79,12 @@ test "add_polygons subdivides on the globe as subdivide_polygon does" {
   let fill = @tess.FillTessellator::new()
   let out = @tess.FillBuffers::new()
   let tri = [1000, 1000, 3000, 7000, 7000, 2000, 1000, 1000]
-  fill.add_polygons(tri[:], [4][:], out)
+  fill.add_polygons(tri, [4], out)
   let flat = out.indices.length()
   out.clear()
   let s = @tess.Subdivider::new()
   let tile = @core.TileId::new(5, 3, 7).unwrap()
-  fill.add_polygons(tri[:], [4][:], out, subdivide=(s, 2, tile))
+  fill.add_polygons(tri, [4], out, subdivide=(s, 2, tile))
   assert_true(out.indices.length() > flat)
   assert_eq(out.vertices, s.vertices)
   assert_eq(out.indices, s.triangles)

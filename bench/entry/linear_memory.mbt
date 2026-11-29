@@ -43,7 +43,7 @@ pub fn grow_memory(pages : Int32) -> Int32 {
 /// The caller guarantees `[addr, addr + len)` is inside linear memory.
 #export_name("decode_mem")
 pub fn decode_mem(addr : Int32, len : Int32) -> Int32 {
-  decode_all(bytes_from_mem(addr, len)[:])
+  decode_all(bytes_from_mem(addr, len))
 }
 
 ///|
@@ -57,21 +57,21 @@ pub fn copy_mem(addr : Int32, len : Int32) -> Int32 {
 /// `decode_mem` with only the steps in `mode` (bit 0 properties, bit 1 geometry).
 #export_name("decode_mem_parts")
 pub fn decode_mem_parts(addr : Int32, len : Int32, mode : Int32) -> Int32 {
-  decode_parts(bytes_from_mem(addr, len)[:], mode)
+  decode_parts(bytes_from_mem(addr, len), mode)
 }
 
 ///|
 /// `tessellate_tile` on the tile at `addr`, after copying it into wasm.
 #export_name("tess_mem")
 pub fn tess_mem(addr : Int32, len : Int32, mode : Int32) -> Int32 {
-  tessellate_tile(bytes_from_mem(addr, len)[:], mode)
+  tessellate_tile(bytes_from_mem(addr, len), mode)
 }
 
 ///|
 /// Hash over all features' fills (see `fill_hash`) of the tile at `addr`.
 #export_name("fill_hash_mem")
 pub fn fill_hash_mem(addr : Int32, len : Int32) -> Int32 {
-  fill_hash(bytes_from_mem(addr, len)[:], [])
+  fill_hash(bytes_from_mem(addr, len), [])
 }
 
 ///|
@@ -91,7 +91,7 @@ pub fn geojson_tiler_mem(
   line_metrics : Int32,
 ) -> Int32 {
   build_tiler(
-    bytes_from_mem(addr, len)[:],
+    bytes_from_mem(addr, len),
     max_zoom,
     index_max_zoom,
     index_max_points,
@@ -119,7 +119,7 @@ pub fn geojson_clusters_mem(
   wrap : Int32,
 ) -> Int32 {
   build_clusters(
-    bytes_from_mem(addr, len)[:],
+    bytes_from_mem(addr, len),
     max_zoom,
     min_points,
     radius,
@@ -157,7 +157,7 @@ pub fn geojson_tiler_diffs_mem(
     wrap: wrap != 0,
     line_metrics: line_metrics != 0,
   }
-  diff_tiler(bytes_from_mem(addr, len)[:], options, host_trig(), at => {
+  diff_tiler(bytes_from_mem(addr, len), options, host_trig(), at => {
     host_slow_number(addr + at)
   })
 }
@@ -182,27 +182,23 @@ pub fn geojson_clusters_diffs_mem(
     radius,
     extent,
   }
-  diff_clusters(
-    bytes_from_mem(addr, len)[:],
-    options,
-    wrap_buffer,
-    host_trig(),
-    at => host_slow_number(addr + at),
-  )
+  diff_clusters(bytes_from_mem(addr, len), options, wrap_buffer, host_trig(), at => {
+    host_slow_number(addr + at)
+  })
 }
 
 ///|
 /// `apply_diff` on the `update` input at `[addr, addr + len)`.
 #export_name("geojson_update_mem")
 pub fn geojson_update_mem(addr : Int32, len : Int32) -> Int32 {
-  apply_diff(bytes_from_mem(addr, len)[:], at => host_slow_number(addr + at))
+  apply_diff(bytes_from_mem(addr, len), at => host_slow_number(addr + at))
 }
 
 ///|
 /// `read_only` on GeoJSON at `[addr, addr + len)`.
 #export_name("geojson_read_mem")
 pub fn geojson_read_mem(addr : Int32, len : Int32) -> Int32 {
-  read_only(bytes_from_mem(addr, len)[:], slow_number=host_slow_number(addr))
+  read_only(bytes_from_mem(addr, len), slow_number=host_slow_number(addr))
 }
 
 ///|
@@ -221,7 +217,7 @@ pub fn geojson_tiler_table_mem(
   wrap : Int32,
 ) -> Int32 {
   table_tiler(
-    bytes_from_mem(addr, len)[:],
+    bytes_from_mem(addr, len),
     {
       max_zoom,
       index_max_zoom,
@@ -247,7 +243,7 @@ pub fn clip_hash_mem(
   tree : Int32,
 ) -> Int32 {
   words_hash(
-    clip_words(words_of(bytes_from_mem(addr, len)[:]), op, fill, tree=tree != 0),
+    clip_words(words_of(bytes_from_mem(addr, len)), op, fill, tree=tree != 0),
   )
 }
 
@@ -265,7 +261,7 @@ pub fn offset_hash_mem(
 ) -> Int32 {
   words_hash(
     offset_words(
-      words_of(bytes_from_mem(addr, len)[:]),
+      words_of(bytes_from_mem(addr, len)),
       delta,
       join,
       end,
@@ -301,7 +297,7 @@ pub fn proj_mem(
   out : Int32,
 ) -> Int32 {
   let values = proj_coords(
-    bytes_from_mem(addr, len)[:],
+    bytes_from_mem(addr, len),
     from,
     to,
     trig=host_trig(),

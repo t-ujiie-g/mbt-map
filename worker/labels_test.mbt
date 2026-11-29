@@ -8,8 +8,8 @@ test "symbol layers pack their points' labels with the layer's layout" {
     #|              "text-anchor": "top", "text-offset": [0, 1.5]},
     #|   "paint": {"text-color": ["match", ["get", "k"], 1, "#f00", "#00f"]}}
     #|]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -75,8 +75,8 @@ test "labels whose text has no value are left out" {
     #|{"sources": {"g": {"type": "geojson", "data": "x"}},
     #| "layers": [{"id": "t", "type": "symbol", "source": "g", "layout": {"text-field": "{k}"}},
     #|            {"id": "u", "type": "symbol", "source": "g"}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   assert_eq(p.out.layer_count(), 1)
   let at = u32_at(b, 4 + 2 * 4)
@@ -94,8 +94,8 @@ test "formatted text-fields pack their sections with scale and vertical align" {
     ..@style.Intl::fallback(),
     number_format: (x, _, _, _, _, _) => Some("n\{x.to_int()}"),
   }
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:], intl~)
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style), intl~)
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let at = u32_at(b, 4 + 2 * 4)
   let r = @core.ByteReader::new(b[at + 65:])
@@ -126,8 +126,8 @@ test "labels along lines carry their features' lines" {
     #| "layers": [{"id": "t", "type": "symbol", "source": "g",
     #|   "layout": {"text-field": "a", "symbol-placement": "line-center", "symbol-spacing": 100,
     #|              "text-max-angle": 30, "text-keep-upright": false}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let r = @core.ByteReader::new(b[u32_at(b, 4 + 2 * 4):])
   for _ in 0..<46 {
@@ -152,8 +152,8 @@ test "variable anchors follow the layout, each with its offset in ems" {
     #| "layers": [{"id": "t", "type": "symbol", "source": "g", "filter": ["has", "k"],
     #|   "layout": {"text-field": "{k}", "text-justify": "auto",
     #|              "text-variable-anchor": ["left", "top"], "text-radial-offset": 2}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let r = @core.ByteReader::new(b[u32_at(b, 4 + 2 * 4):])
   assert_eq((r.u8(), r.u8(), r.u8(), r.u8()), (0, 0, 0, 0))
@@ -175,8 +175,8 @@ test "vertical writing and sort keys reach the labels" {
     #|{"sources": {"g": {"type": "geojson", "data": "x"}},
     #| "layers": [{"id": "t", "type": "symbol", "source": "g", "filter": ["has", "k"],
     #|   "layout": {"text-field": "{k}", "text-writing-mode": ["vertical"], "symbol-sort-key": ["get", "k"]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let at = u32_at(b, 4 + 2 * 4)
   let r = @core.ByteReader::new(b[at:])
@@ -203,8 +203,8 @@ test "icons pack their layout, then each label's image parts, size one zoom deep
     #|   "layout": {"icon-image": "shop-{k}", "icon-size": ["interpolate", ["linear"], ["zoom"], 0, 1, 2, 3],
     #|              "icon-rotate": 30, "icon-anchor": "bottom", "icon-offset": [1, 2], "icon-optional": true,
     #|              "icon-text-fit": "width", "icon-padding": [1, 2, 3, 4]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let r = @core.ByteReader::new(b[u32_at(b, 4 + 2 * 4):])
   for _ in 0..<64 {
@@ -242,8 +242,8 @@ test "labels carry their font, case, letter spacing and rotation, and sections t
     #|   "layout": {"text-field": ["format", "a", {"text-color": "#ff0000", "text-font": ["literal", ["B Italic"]]}],
     #|              "text-font": ["case", ["==", ["get", "k"], 1], ["literal", ["Noto Sans Bold", "X"]], ["literal", ["Y"]]],
     #|              "text-transform": "uppercase", "text-letter-spacing": 0.1, "text-rotate": ["*", ["get", "k"], 30]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", geojson_tile()[:], 0))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", geojson_tile(), 0))
   let b = p.out.to_bytes()[:]
   let r = @core.ByteReader::new(b[u32_at(b, 4 + 2 * 4) + 64:])
   assert_eq(r.u8(), 0)

@@ -194,7 +194,7 @@ fn Map::drawn_tiles(
   src : SourceTiles,
   copies~ : Bool = false,
 ) -> Array[(TileEntry, Int32)] {
-  let seen : @hashmap.HashMap[Int64, Unit] = @hashmap.HashMap([])
+  let seen : @hashmap.HashMap[Int64, Unit] = HashMap([])
   let out = []
   for d in self.drawn.get(src.source.id).unwrap_or([]) {
     let wrap = if copies { d.wrap } else { 0 }
@@ -384,7 +384,7 @@ fn Map::symbols_under(
   points : Array[(Double, Double)],
   wanted : Array[Bool],
 ) -> @hashmap.HashMap[Int64, Array[(Int32, Int32)]] {
-  let out : @hashmap.HashMap[Int64, Array[(Int32, Int32)]] = @hashmap.HashMap([])
+  let out : @hashmap.HashMap[Int64, Array[(Int32, Int32)]] = HashMap([])
   for d in self.drawn.get(src.source.id).unwrap_or([]) {
     for m in d.meshes {
       guard m.labels is Some(s) &&

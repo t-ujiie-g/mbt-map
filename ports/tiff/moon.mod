@@ -13,3 +13,5 @@ license = "Apache-2.0 AND MIT"
 keywords = [ "tiff", "geotiff", "bigtiff", "raster", "decoder" ]
 
 description = "TIFF, BigTIFF and GeoTIFF reading in MoonBit, as geotiff.js 3.0.5 reads them: IFDs, geo tags, blocks decoded into windows"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

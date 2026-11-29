@@ -89,7 +89,7 @@ pub fn dissolve(len : Int32) -> Int32 {
   guard @wasmio.input_table(0, len) is Some(t) && @overlay.refusal(t) is None else {
     return @wasmio.fail_with("malformed table or coordinates")
   }
-  let r = @core.ByteReader::new(@wasmio.input_slice(len, rest)[:])
+  let r = @core.ByteReader::new(@wasmio.input_slice(len, rest))
   let n = r.u32()
   guard n >= 0 && n <= r.remaining() else {
     return @wasmio.fail_with("malformed names")

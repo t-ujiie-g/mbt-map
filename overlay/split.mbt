@@ -167,9 +167,7 @@ fn split_part(
         x: (chord[0].x + chord[1].x) / 2L,
         y: (chord[0].y + chord[1].y) / 2L,
       }
-      guard pieces.search_by(r => {
-          @clipper.point_in_polygon(mid, r[:]) is IsInside
-        })
+      guard pieces.search_by(r => @clipper.point_in_polygon(mid, r) is IsInside)
         is Some(k) else {
         continue
       }
@@ -181,8 +179,8 @@ fn split_part(
       let (a, b) = cut_ring(ring, chord, i, ti, j, tj)
       guard a.length() >= 3 &&
         b.length() >= 3 &&
-        @clipper.area(a[:]) != 0.0 &&
-        @clipper.area(b[:]) != 0.0 else {
+        @clipper.area(a) != 0.0 &&
+        @clipper.area(b) != 0.0 else {
         continue
       }
       pieces[k] = a
@@ -192,7 +190,7 @@ fn split_part(
   pieces.map(outer => {
     outer,
     holes: part.holes.filter(h => {
-      @clipper.point_in_polygon(h[0], outer[:]) is IsInside
+      @clipper.point_in_polygon(h[0], outer) is IsInside
     }),
   })
 }
@@ -204,11 +202,7 @@ fn add_oriented(
   ring : Array[@clipper.Point64],
   ccw : Bool,
 ) -> Unit {
-  let ring = if (@clipper.area(ring[:]) > 0.0) == ccw {
-    ring
-  } else {
-    ring.rev()
-  }
+  let ring = if (@clipper.area(ring) > 0.0) == ccw { ring } else { ring.rev() }
   add_ring(b, ring, degree_xy)
 }
 

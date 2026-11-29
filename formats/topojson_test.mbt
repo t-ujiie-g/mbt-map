@@ -1,7 +1,7 @@
 ///|
 fn topo(text : String, object? : String) -> (@geom.Table, Array[String]) raise {
   let b = @utf8.encode(text)
-  @formats.read_topojson(b[:], object, slow_number=(s, e) => {
+  @formats.read_topojson(b, object, slow_number=(s, e) => {
     @core.strconv_number(b[s:e])
   })
 }

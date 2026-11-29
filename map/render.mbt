@@ -210,7 +210,7 @@ fn Map::draw_circles_by_key(
     }
   }
   let keys = runs.map(r => r.0)
-  for k in @core.stable_order(keys[:]) {
+  for k in @core.stable_order(keys) {
     let (_, d, m, first, count) = runs[k]
     let at = self.translated(d.at, layer, d.id)
     let p = mesh_paint(m, layer, shared, zoom)
