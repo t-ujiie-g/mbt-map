@@ -1,0 +1,923 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/meshopt",
+  "target": "wasm-gc",
+  "tests": 79,
+  "generated": 1090,
+  "sampled": 1090,
+  "seed": null,
+  "killed": 1016,
+  "timeout": 1,
+  "crash": 0,
+  "survived": 73,
+  "invalid": 0,
+  "score": 0.9330275229357798,
+  "seconds": 789,
+  "perTest": {
+    "decode_test.mbt: decode_gltf_buffer decodes a version 0 vertex stream": {
+      "kills": 138,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer decodes a version 1 stream with control modes and 16-bit channels": {
+      "kills": 211,
+      "unique": 2
+    },
+    "decode_test.mbt: decode_gltf_buffer decodes XOR channels": {
+      "kills": 118,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer decodes 16-bit triangles": {
+      "kills": 192,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer decodes 32-bit triangles with free indices": {
+      "kills": 190,
+      "unique": 6
+    },
+    "decode_test.mbt: decode_gltf_buffer decodes index sequences of both widths": {
+      "kills": 96,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer applies the octahedral filter to both widths": {
+      "kills": 183,
+      "unique": 4
+    },
+    "decode_test.mbt: decode_gltf_buffer applies the quaternion filter": {
+      "kills": 172,
+      "unique": 2
+    },
+    "decode_test.mbt: decode_gltf_buffer applies the exponential filter": {
+      "kills": 146,
+      "unique": 1
+    },
+    "decode_test.mbt: decode_gltf_buffer writes a canonical NaN for exponent -128 times 0": {
+      "kills": 127,
+      "unique": 1
+    },
+    "decode_test.mbt: decode_gltf_buffer applies the color filter to both widths": {
+      "kills": 173,
+      "unique": 4
+    },
+    "decode_test.mbt: decode_gltf_buffer reads a slice of a larger buffer": {
+      "kills": 134,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer refuses truncated, padded and mislabelled input": {
+      "kills": 168,
+      "unique": 0
+    },
+    "decode_test.mbt: decode_gltf_buffer refuses unknown headers and versions": {
+      "kills": 215,
+      "unique": 13
+    },
+    "decode_test.mbt: decode_gltf_buffer refuses sizes and filters the extension does not allow": {
+      "kills": 168,
+      "unique": 3
+    },
+    "decode_test.mbt: source_fits takes attribute sizes that are multiples of 4 from 4 to 256": {
+      "kills": 17,
+      "unique": 1
+    },
+    "decode_test.mbt: decode_gltf_buffer refuses a target too small for the elements": {
+      "kills": 118,
+      "unique": 1
+    },
+    "decode_test.mbt: decode_gltf_buffer refuses counts and slices out of range": {
+      "kills": 121,
+      "unique": 4
+    },
+    "decode_test.mbt: source_fits refuses a huge count from a tiny source before any output is made": {
+      "kills": 18,
+      "unique": 0
+    },
+    "decode_test.mbt: source_fits needs a code per triangle and 17 bytes, or a byte per index and 5": {
+      "kills": 23,
+      "unique": 2
+    },
+    "decode_test.mbt: source_fits needs a header, a control byte per 4 bytes of each block and a tail of 24 bytes or a vertex": {
+      "kills": 34,
+      "unique": 5
+    },
+    "filter_test.mbt: octahedral filter of 4 bytes keeps an axis and w": {
+      "kills": 145,
+      "unique": 0
+    },
+    "filter_test.mbt: octahedral filter of 4 bytes scales to length 127": {
+      "kills": 146,
+      "unique": 0
+    },
+    "filter_test.mbt: octahedral filter of 4 bytes folds the lower hemisphere by the signs of x and y": {
+      "kills": 152,
+      "unique": 0
+    },
+    "filter_test.mbt: octahedral filter gives 0 for the zero vector": {
+      "kills": 141,
+      "unique": 0
+    },
+    "filter_test.mbt: octahedral filter of 8 bytes reads signed x and y and the low 15 bits of z": {
+      "kills": 165,
+      "unique": 0
+    },
+    "filter_test.mbt: quaternion filter puts the restored component where the low 2 bits say": {
+      "kills": 175,
+      "unique": 0
+    },
+    "filter_test.mbt: quaternion filter reads signed components and a signed scale": {
+      "kills": 175,
+      "unique": 0
+    },
+    "filter_test.mbt: quaternion filter restores 0 where the three components exceed the scale": {
+      "kills": 169,
+      "unique": 0
+    },
+    "filter_test.mbt: quaternion filter treats a scale of 0 as 3": {
+      "kills": 122,
+      "unique": 0
+    },
+    "filter_test.mbt: exponential filter multiplies a signed 24-bit mantissa by 2 to a signed exponent": {
+      "kills": 139,
+      "unique": 0
+    },
+    "filter_test.mbt: exponential filter at the ends of the exponent range": {
+      "kills": 139,
+      "unique": 0
+    },
+    "filter_test.mbt: exponential filter decodes every word of an element": {
+      "kills": 141,
+      "unique": 0
+    },
+    "filter_test.mbt: color filter of 4 bytes turns YCoCg into RGB at full alpha": {
+      "kills": 144,
+      "unique": 0
+    },
+    "filter_test.mbt: color filter of 4 bytes scales by the alpha's highest bit": {
+      "kills": 153,
+      "unique": 4
+    },
+    "filter_test.mbt: color filter gives 0 for an alpha of 0": {
+      "kills": 123,
+      "unique": 0
+    },
+    "filter_test.mbt: color filter of 8 bytes reads unsigned Y, signed Co and Cg and a 16-bit alpha": {
+      "kills": 168,
+      "unique": 5
+    },
+    "guards_wbtest.mbt: decode_vertex_buffer refuses an empty slice": {
+      "kills": 4,
+      "unique": 4
+    },
+    "guards_wbtest.mbt: decode_index_buffer refuses a slice shorter than its codes and table": {
+      "kills": 4,
+      "unique": 3
+    },
+    "guards_wbtest.mbt: decode_index_sequence refuses a slice shorter than its indices and tail": {
+      "kills": 1,
+      "unique": 1
+    },
+    "index_test.mbt: the shortest triangle stream is a header, a code per triangle and a 16-byte table": {
+      "kills": 96,
+      "unique": 0
+    },
+    "index_test.mbt: triangle streams refuse data left over and counts beyond their codes": {
+      "kills": 20,
+      "unique": 0
+    },
+    "index_test.mbt: triangle indices never pushed read as -1": {
+      "kills": 91,
+      "unique": 2
+    },
+    "index_test.mbt: a reused edge takes the next index or one of the last vertices": {
+      "kills": 157,
+      "unique": 3
+    },
+    "index_test.mbt: every triangle pushes its edges, a new one three and a reused edge two, in a ring of 16": {
+      "kills": 162,
+      "unique": 11
+    },
+    "index_test.mbt: edge codes 13 and 14 step the last free index in version 1 and read vertices in version 0": {
+      "kills": 166,
+      "unique": 5
+    },
+    "index_test.mbt: codes 0xf0 to 0xfd take their second and third vertices from the table": {
+      "kills": 106,
+      "unique": 7
+    },
+    "index_test.mbt: codes 0xfe and 0xff read their vertex codes and free indices from the data": {
+      "kills": 219,
+      "unique": 9
+    },
+    "index_test.mbt: code 0xfe restarts the next index only on a vertex code byte of 0": {
+      "kills": 126,
+      "unique": 2
+    },
+    "index_test.mbt: code 0xfe advances the next index once for each vertex code of 0": {
+      "kills": 165,
+      "unique": 3
+    },
+    "index_test.mbt: free indices are zigzag varint steps from the last one, cut to the index width": {
+      "kills": 155,
+      "unique": 0
+    },
+    "index_test.mbt: triangle streams refuse free indices read past the data": {
+      "kills": 41,
+      "unique": 3
+    },
+    "index_test.mbt: the shortest index sequence is a header, a byte per index and a 4-byte tail": {
+      "kills": 65,
+      "unique": 0
+    },
+    "index_test.mbt: index sequences refuse padding and an index that starts in the tail": {
+      "kills": 25,
+      "unique": 2
+    },
+    "index_test.mbt: sequence indices are varints of at most 5 groups: a baseline bit, then a zigzag step": {
+      "kills": 80,
+      "unique": 2
+    },
+    "index_test.mbt: sequence indices are cut to the index width": {
+      "kills": 75,
+      "unique": 0
+    },
+    "index_test.mbt: index sequences step two baselines, picked by each index's low bit": {
+      "kills": 65,
+      "unique": 0
+    },
+    "index_test.mbt: decode_gltf_buffer reads triangles and sequences from a slice of a larger buffer": {
+      "kills": 156,
+      "unique": 0
+    },
+    "vertex_test.mbt: the shortest version 1 stream is a header, a control byte and a 24-byte tail": {
+      "kills": 92,
+      "unique": 0
+    },
+    "vertex_test.mbt: byte groups without data may end exactly 24 bytes before the end": {
+      "kills": 97,
+      "unique": 0
+    },
+    "vertex_test.mbt: the tail is padded to 24 bytes in version 1 and to 32 in version 0": {
+      "kills": 51,
+      "unique": 0
+    },
+    "vertex_test.mbt: a longer tail is the last vertex, and in version 1 a channel byte per 4 bytes": {
+      "kills": 108,
+      "unique": 0
+    },
+    "vertex_test.mbt: a version 1 stream shorter than its tail is refused": {
+      "kills": 55,
+      "unique": 1
+    },
+    "vertex_test.mbt: version 1 groups under control 0 hold deltas of 0, 1, 2 and 4 bits": {
+      "kills": 142,
+      "unique": 0
+    },
+    "vertex_test.mbt: version 1 groups under control 1 hold deltas of 1, 2, 4 and 8 bits": {
+      "kills": 159,
+      "unique": 0
+    },
+    "vertex_test.mbt: version 0 groups hold deltas of 0, 2, 4 and 8 bits": {
+      "kills": 136,
+      "unique": 1
+    },
+    "vertex_test.mbt: byte deltas are zigzag steps from the previous vertex, wrapping at 8 bits": {
+      "kills": 99,
+      "unique": 0
+    },
+    "vertex_test.mbt: 16-bit deltas are zigzag steps of little-endian pairs, wrapping at 16 bits": {
+      "kills": 125,
+      "unique": 2
+    },
+    "vertex_test.mbt: XOR deltas rotate each word left by 32 minus the channel's high 4 bits": {
+      "kills": 131,
+      "unique": 8
+    },
+    "vertex_test.mbt: a channel is picked by its low 2 bits": {
+      "kills": 128,
+      "unique": 0
+    },
+    "vertex_test.mbt: a control 2 lane is zeros whatever the lanes before it left": {
+      "kills": 113,
+      "unique": 0
+    },
+    "vertex_test.mbt: a literal lane needs its count rounded up to 16 bytes left": {
+      "kills": 9,
+      "unique": 2
+    },
+    "vertex_test.mbt: vertices come in blocks of 8192 bytes rounded down to 16 vertices, each with its control bytes": {
+      "kills": 114,
+      "unique": 0
+    },
+    "vertex_test.mbt: a zero-bit group is zeros whatever the lanes before it left": {
+      "kills": 125,
+      "unique": 1
+    },
+    "vertex_test.mbt: an 8-bit group has no sentinel": {
+      "kills": 123,
+      "unique": 1
+    },
+    "vertex_test.mbt: every group needs 24 bytes left, the most one can read": {
+      "kills": 108,
+      "unique": 2
+    },
+    "vertex_test.mbt: group headers are 2 bits each, 4 to a byte, and each block starts from the last vertex of the one before": {
+      "kills": 182,
+      "unique": 7
+    },
+    "vertex_test.mbt: a block that fails stops the decoding": {
+      "kills": 101,
+      "unique": 1
+    },
+    "vertex_test.mbt: a block needs its control bytes inside the stream": {
+      "kills": 29,
+      "unique": 2
+    }
+  },
+  "survivors": [
+    {
+      "file": "decode.mbt",
+      "line": 35,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "size > 0 &&"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 36,
+      "op": "int",
+      "from": "256",
+      "to": "257",
+      "code": "size <= 256 &&"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 60,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let tail = if size < 24 { 24 } else { size }"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 60,
+      "op": "int",
+      "from": "24",
+      "to": "25",
+      "code": "let tail = if size < 24 { 24 } else { size }"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 77,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "source_length >= 0 &&"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 77,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "source_length >= 0 &&"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 98,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "source_length < 0 ||"
+    },
+    {
+      "file": "decode.mbt",
+      "line": 98,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "source_length < 0 ||"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 10,
+      "op": "int",
+      "from": "0x80000000",
+      "to": "0x80000001",
+      "code": "let sign_bit : Int32 = 0x80000000"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 16,
+      "op": "if",
+      "from": "r.is_nan()",
+      "to": "false",
+      "code": "if r.is_nan() {"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 58,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let t = if z.reinterpret_as_int() < 0 { z.reinterpret_as_int() } else { 0 }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 58,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let t = if z.reinterpret_as_int() < 0 { z.reinterpret_as_int() } else { 0 }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 58,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let t = if z.reinterpret_as_int() < 0 { z.reinterpret_as_int() } else { 0 }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 70,
+      "op": "int",
+      "from": "3",
+      "to": "4",
+      "code": "let r = FixedArray::make(3, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 70,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let r = FixedArray::make(3, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 83,
+      "op": "int",
+      "from": "3",
+      "to": "4",
+      "code": "let r = FixedArray::make(3, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 83,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let r = FixedArray::make(3, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 114,
+      "op": "if",
+      "from": "ww.reinterpret_as_int() < 0",
+      "to": "false",
+      "code": "let w : Float = if ww.reinterpret_as_int() < 0 { 0.0 } else { ww.sqrt() }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 114,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let w : Float = if ww.reinterpret_as_int() < 0 { 0.0 } else { ww.sqrt() }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 114,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let w : Float = if ww.reinterpret_as_int() < 0 { 0.0 } else { ww.sqrt() }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 119,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "set16(data, o + ((qc + 2) & 3) * 2, snap(y * ss))"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 137,
+      "op": "if",
+      "from": "r.is_nan()",
+      "to": "false",
+      "code": "let bits = if r.is_nan() { 0x7fc00000 } else { r.reinterpret_as_int() }"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 168,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "let r = FixedArray::make(4, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 168,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let r = FixedArray::make(4, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 193,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "let r = FixedArray::make(4, 0)"
+    },
+    {
+      "file": "filter.mbt",
+      "line": 193,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let r = FixedArray::make(4, 0)"
+    },
+    {
+      "file": "index.mbt",
+      "line": 71,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "if end - start - 17 < triangles {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 81,
+      "op": "int",
+      "from": "32",
+      "to": "33",
+      "code": "let edges = FixedArray::make(32, -1)"
+    },
+    {
+      "file": "index.mbt",
+      "line": 82,
+      "op": "int",
+      "from": "16",
+      "to": "17",
+      "code": "let vertices = FixedArray::make(16, -1)"
+    },
+    {
+      "file": "index.mbt",
+      "line": 83,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut edge_offset = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 84,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut vertex_offset = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 137,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut a = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 138,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut b = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 139,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut c = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 140,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut push_b = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 141,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut push_c = 0"
+    },
+    {
+      "file": "index.mbt",
+      "line": 155,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if at[0] > data_safe_end {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 233,
+      "op": "if",
+      "from": "end - start - 5 < index_count",
+      "to": "false",
+      "code": "if end - start - 5 < index_count {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 233,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "if end - start - 5 < index_count {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 233,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "if end - start - 5 < index_count {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 253,
+      "op": "rel",
+      "from": "==",
+      "to": "!=",
+      "code": "let index = if (v & 1) == 0 {"
+    },
+    {
+      "file": "index.mbt",
+      "line": 253,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let index = if (v & 1) == 0 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 8,
+      "op": "int",
+      "from": "8192",
+      "to": "8193",
+      "code": "const VERTEX_BLOCK_SIZE_BYTES : Int32 = 8192"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 30,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if result < VERTEX_BLOCK_MAX_SIZE {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 48,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if end - start < 1 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 48,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "if end - start < 1 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 61,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let tail_pad = if tail_size < tail_min { tail_min } else { tail_size }"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 67,
+      "op": "int",
+      "from": "256",
+      "to": "257",
+      "code": "let last = FixedArray::make(256, b'\\x00')"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 71,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "let buffer = FixedArray::make(VERTEX_BLOCK_MAX_SIZE * 4, b'\\x00')"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 75,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let n = if offset + block < count { block } else { count - offset }"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 89,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if data < 0 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 89,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if data < 0 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 117,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if end - data < control_size {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 118,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 118,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 124,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "0"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 133,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if end - data < aligned {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 134,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 134,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 147,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if data < 0 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 147,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "if data < 0 {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 148,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 148,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 192,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "_ => return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 192,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "_ => return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 215,
+      "op": "if",
+      "from": "end - start < header_size",
+      "to": "false",
+      "code": "if end - start < header_size {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 215,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "if end - start < header_size {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 215,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if end - start < header_size {"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 216,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 216,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 222,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 222,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "return -1"
+    },
+    {
+      "file": "vertex.mbt",
+      "line": 263,
+      "op": "int",
+      "from": "16",
+      "to": "17",
+      "code": "let mut extra = data + 16 * bits / 8"
+    }
+  ]
+}

@@ -100,13 +100,6 @@ test "decode_gltf_buffer decodes XOR channels" {
 }
 
 ///|
-test "decode_gltf_buffer decodes nothing for a count of 0" {
-  let source : FixedArray[Byte] = FixedArray::make(25, b'\x00')
-  source[0] = b'\xa1'
-  assert_eq(decoded(0, 4, source, Attributes), Some([]))
-}
-
-///|
 test "decode_gltf_buffer decodes 16-bit triangles" {
   let source : FixedArray[Byte] = [
     225, 254, 30, 16, 14, 78, 30, 18, 14, 15, 6, 0, 118, 135, 86, 103, 120, 169,
@@ -287,8 +280,8 @@ test "decode_gltf_buffer refuses truncated, padded and mislabelled input" {
   assert_eq(decoded(65, 8, v0_source, Attributes), None)
   assert_true(decoded(64, 8, v0_source, Attributes) is Some(_))
   assert_eq(decoded(4, 8, [], Attributes), None)
-  assert_eq(decoded(4, 8, v0_source, Triangles), None)
-  assert_eq(decoded(4, 8, v0_source, Indices), None)
+  assert_eq(decoded(3, 2, v0_source, Triangles), None)
+  assert_eq(decoded(4, 2, v0_source, Indices), None)
   let tri : FixedArray[Byte] = [
     225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   ]
@@ -312,46 +305,111 @@ test "decode_gltf_buffer refuses truncated, padded and mislabelled input" {
 
 ///|
 test "decode_gltf_buffer refuses unknown headers and versions" {
-  let source = v0_source.copy()
-  source[0] = b'\xa2'
-  assert_eq(decoded(4, 8, source, Attributes), None)
-  source[0] = b'\x00'
-  assert_eq(decoded(4, 8, source, Attributes), None)
-  let tri : FixedArray[Byte] = FixedArray::make(20, b'\x00')
-  tri[0] = b'\xe2'
-  assert_eq(decoded(3, 2, tri, Triangles), None)
-  let seq : FixedArray[Byte] = [0xd2, 0, 0, 0, 0, 0]
-  assert_eq(decoded(1, 2, seq, Indices), None)
-}
-
-///|
-test "decode_gltf_buffer refuses a reserved channel mode" {
-  let source : FixedArray[Byte] = FixedArray::make(30, b'\x00')
-  source[0] = b'\xa1'
-  source[29] = b'\x03'
-  assert_eq(decoded(1, 4, source, Attributes), None)
+  let vertex = stream(26, [0xa1, 0xaa], tail=[1, 2, 3, 4, 0])
+  let tri = triangles(0xe1, [0xf0])
+  let seq : FixedArray[Byte] = [0xd1, 0x04, 0, 0, 0, 0]
+  let with_header = (source : FixedArray[Byte], header : Byte) => {
+    let copy = source.copy()
+    copy[0] = header
+    copy
+  }
+  assert_eq(decoded(1, 4, vertex, Attributes), Some([1, 2, 3, 4]))
+  assert_eq(decoded(3, 2, tri, Triangles), Some([0, 0, 1, 0, 2, 0]))
+  assert_eq(decoded(1, 2, seq, Indices), Some([1, 0]))
+  assert_eq(
+    decoded(3, 2, with_header(tri, 0xe0), Triangles),
+    Some([0, 0, 1, 0, 2, 0]),
+  )
+  assert_eq(decoded(1, 2, with_header(seq, 0xd0), Indices), Some([1, 0]))
+  for header in ([0xa2, 0xaf, 0xe1, 0xd1, 0xb1, 0x21, 0x00] : Array[Byte]) {
+    assert_eq(decoded(1, 4, with_header(vertex, header), Attributes), None)
+  }
+  for header in ([0xe2, 0xef, 0xa1, 0xd1, 0xf1, 0x01] : Array[Byte]) {
+    assert_eq(decoded(3, 2, with_header(tri, header), Triangles), None)
+  }
+  for header in ([0xd2, 0xdf, 0xa1, 0xe1, 0xc1, 0x01] : Array[Byte]) {
+    assert_eq(decoded(1, 2, with_header(seq, header), Indices), None)
+  }
 }
 
 ///|
 test "decode_gltf_buffer refuses sizes and filters the extension does not allow" {
-  assert_eq(decoded(4, 6, v0_source, Attributes), None)
-  assert_eq(decoded(1, 260, v0_source, Attributes), None)
-  assert_eq(decoded(4, 0, v0_source, Attributes), None)
-  assert_true(
-    decoded(4, 8, v0_source, Attributes, filter=Quaternion) is Some(_),
-  )
-  assert_eq(decoded(1, 4, v0_source, Attributes, filter=Quaternion), None)
-  assert_eq(decoded(1, 12, v0_source, Attributes, filter=Octahedral), None)
-  assert_eq(decoded(1, 12, v0_source, Attributes, filter=Color), None)
-  assert_eq(decoded(3, 3, v0_source, Triangles), None)
-  assert_eq(decoded(4, 2, v0_source, Triangles), None)
-  assert_eq(decoded(3, 2, v0_source, Triangles, filter=Exponential), None)
-  assert_eq(decoded(3, 2, v0_source, Indices, filter=Octahedral), None)
+  let filters : Array[@meshopt.Filter] = [
+    Octahedral,
+    Quaternion,
+    Exponential,
+    Color,
+  ]
+  let of4 = stream(26, [0xa1, 0xaa])
+  let of8 = stream(27, [0xa1, 0xaa, 0xaa])
+  let of12 = stream(28, [0xa1, 0xaa, 0xaa, 0xaa])
+  assert_true(decoded(1, 4, of4, Attributes, filter=Octahedral) is Some(_))
+  assert_true(decoded(1, 4, of4, Attributes, filter=Exponential) is Some(_))
+  assert_true(decoded(1, 4, of4, Attributes, filter=Color) is Some(_))
+  assert_eq(decoded(1, 4, of4, Attributes, filter=Quaternion), None)
+  for filter in filters {
+    assert_true(decoded(1, 8, of8, Attributes, filter~) is Some(_))
+  }
+  assert_true(decoded(1, 12, of12, Attributes) is Some(_))
+  assert_true(decoded(1, 12, of12, Attributes, filter=Exponential) is Some(_))
+  assert_eq(decoded(1, 12, of12, Attributes, filter=Octahedral), None)
+  assert_eq(decoded(1, 12, of12, Attributes, filter=Quaternion), None)
+  assert_eq(decoded(1, 12, of12, Attributes, filter=Color), None)
+  let tri = triangles(0xe1, [0xf0])
+  let seq : FixedArray[Byte] = [0xd1, 0x04, 0, 0, 0, 0]
+  for size in [1, 3, 6, 8] {
+    assert_eq(decoded(3, size, tri, Triangles), None)
+    assert_eq(decoded(1, size, seq, Indices), None)
+  }
+  assert_eq(decoded(4, 2, tri, Triangles), None)
+  assert_eq(decoded(5, 2, tri, Triangles), None)
+  for filter in filters {
+    assert_eq(decoded(3, 2, tri, Triangles, filter~), None)
+    assert_eq(decoded(1, 2, seq, Indices, filter~), None)
+  }
+}
+
+///|
+test "source_fits takes attribute sizes that are multiples of 4 from 4 to 256" {
+  let fits = size => @meshopt.source_fits(1, size, 1000, Attributes, NoFilter)
+  assert_true(fits(4))
+  assert_true(fits(252))
+  assert_true(fits(256))
+  assert_false(fits(0))
+  assert_false(fits(-4))
+  assert_false(fits(2))
+  assert_false(fits(6))
+  assert_false(fits(258))
+  assert_false(fits(260))
+  assert_true(@meshopt.source_fits(1, 256, 1000, Attributes, Exponential))
+  assert_false(@meshopt.source_fits(1, 16, 1000, Attributes, Quaternion))
+  assert_false(@meshopt.source_fits(1, 16, 1000, Attributes, Octahedral))
+  assert_false(@meshopt.source_fits(1, 16, 1000, Attributes, Color))
+}
+
+///|
+test "decode_gltf_buffer refuses a target too small for the elements" {
+  let call = (bytes : Int32) => {
+    @meshopt.decode_gltf_buffer(
+      FixedArray::make(bytes, b'\x00'),
+      4,
+      8,
+      v0_source,
+      0,
+      v0_source.length(),
+      Attributes,
+      NoFilter,
+    )
+  }
+  assert_false(call(31))
+  assert_true(call(32))
+  assert_true(call(40))
 }
 
 ///|
 test "decode_gltf_buffer refuses counts and slices out of range" {
-  let target = FixedArray::make(31, b'\x00')
+  let target = FixedArray::make(32, b'\x00')
+  let length = v0_source.length()
   let call = (count, offset, length) => {
     @meshopt.decode_gltf_buffer(
       target,
@@ -364,12 +422,15 @@ test "decode_gltf_buffer refuses counts and slices out of range" {
       NoFilter,
     )
   }
-  assert_false(call(4, 0, v0_source.length()))
-  assert_false(call(0x7fffffff, 0, v0_source.length()))
-  assert_false(call(-1, 0, v0_source.length()))
-  assert_false(call(0, -1, 4))
-  assert_false(call(0, 1, v0_source.length()))
-  assert_false(call(0, 0, -1))
+  assert_true(call(4, 0, length))
+  assert_false(call(0x7fffffff, 0, length))
+  assert_false(call(-1, 0, length))
+  assert_false(call(4, -1, length))
+  assert_false(call(4, 0, length + 1))
+  assert_false(call(4, 1, length))
+  assert_false(call(4, 0x7fffffff, length))
+  assert_false(call(4, 0, 0x7fffffff))
+  assert_false(call(4, 0, -1))
 }
 
 ///|
@@ -378,12 +439,56 @@ test "source_fits refuses a huge count from a tiny source before any output is m
   assert_false(@meshopt.source_fits(0x7ffffff0, 4, tiny, Attributes, NoFilter))
   assert_false(@meshopt.source_fits(0x7ffffff0, 2, tiny, Indices, NoFilter))
   assert_false(@meshopt.source_fits(0x7ffffff0, 4, tiny, Triangles, NoFilter))
+  assert_false(
+    @meshopt.source_fits(0x7fffffff, 256, 0x7fffffff, Attributes, NoFilter),
+  )
+  assert_false(
+    @meshopt.source_fits(0x7fffffff, 4, 0x7fffffff, Indices, NoFilter),
+  )
   assert_true(@meshopt.source_fits(4, 8, tiny, Attributes, NoFilter))
   assert_false(@meshopt.source_fits(4, 8, 0, Attributes, NoFilter))
   assert_false(@meshopt.source_fits(-1, 8, tiny, Attributes, NoFilter))
+  assert_false(@meshopt.source_fits(4, 8, -1, Attributes, NoFilter))
   assert_false(@meshopt.source_fits(4, 6, tiny, Attributes, NoFilter))
+}
+
+///|
+test "source_fits needs a code per triangle and 17 bytes, or a byte per index and 5" {
+  assert_true(@meshopt.source_fits(0, 2, 17, Triangles, NoFilter))
+  assert_false(@meshopt.source_fits(0, 2, 16, Triangles, NoFilter))
   assert_true(@meshopt.source_fits(3, 2, 18, Triangles, NoFilter))
   assert_false(@meshopt.source_fits(3, 2, 17, Triangles, NoFilter))
+  assert_true(@meshopt.source_fits(30, 4, 27, Triangles, NoFilter))
+  assert_false(@meshopt.source_fits(30, 4, 26, Triangles, NoFilter))
+  assert_true(@meshopt.source_fits(0, 2, 5, Indices, NoFilter))
+  assert_false(@meshopt.source_fits(0, 2, 4, Indices, NoFilter))
   assert_true(@meshopt.source_fits(3, 2, 8, Indices, NoFilter))
   assert_false(@meshopt.source_fits(3, 2, 7, Indices, NoFilter))
+}
+
+///|
+test "source_fits needs a header, a control byte per 4 bytes of each block and a tail of 24 bytes or a vertex" {
+  let least = (count, size) => {
+    for length in 0..<1000 {
+      if @meshopt.source_fits(count, size, length, Attributes, NoFilter) {
+        return length
+      }
+    }
+    -1
+  }
+  assert_eq(least(0, 4), 25)
+  assert_eq(least(1, 4), 26)
+  assert_eq(least(256, 4), 26)
+  assert_eq(least(257, 4), 27)
+  assert_eq(least(513, 4), 28)
+  assert_eq(least(1, 8), 27)
+  assert_eq(least(0, 20), 25)
+  assert_eq(least(1, 20), 30)
+  assert_eq(least(0, 24), 25)
+  assert_eq(least(0, 28), 29)
+  assert_eq(least(1, 28), 36)
+  assert_eq(least(224, 36), 46)
+  assert_eq(least(225, 36), 55)
+  assert_eq(least(32, 256), 321)
+  assert_eq(least(33, 256), 385)
 }
