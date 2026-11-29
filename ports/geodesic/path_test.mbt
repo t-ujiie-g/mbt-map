@@ -132,6 +132,9 @@ test "densify counts the points against max_points" {
   assert_true(g.densify(view([0, 0, 0, 0]), 10, 1) is None)
   assert_true(g.densify(view([0, 0, 1, 0]), -1, 1000) is None)
   assert_eq(g.densify(view([5, 6]), 10, 1).unwrap(), [5, 6])
+  let repeated = view([0, 0, 10, 0, 10, 0])
+  assert_eq(g.densify(repeated, 600000, 4).unwrap().length(), 8)
+  assert_true(g.densify(repeated, 600000, 3) is None)
 }
 
 ///|
