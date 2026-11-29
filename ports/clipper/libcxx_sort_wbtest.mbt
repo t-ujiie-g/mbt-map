@@ -69,3 +69,33 @@ test "libcxx_sort leaves equal keys in std::sort's order, short of its depth lim
   }
   assert_eq(got, expected)
 }
+
+///|
+test "libcxx_sort sorts patterned and shuffled permutations of distinct keys of every length up to 300" {
+  for n in 0..<300 {
+    let patterns : Array[(Int32) -> Int32] = [
+      i => i,
+      i => n - 1 - i,
+      i => if i == n / 3 { n - 1 } else if i == n - 1 { n / 3 } else { i },
+      i => if i % 2 == 0 { i / 2 } else { n - 1 - i / 2 },
+      i => if i < (n + 1) / 2 { 2 * i } else { 2 * (n - 1 - i) + 1 },
+      i => (i + n / 2) % n,
+      i => (i + 1) % n,
+      i => (i + n - 1) % n,
+    ]
+    for pattern in patterns {
+      let items = Array::makei(n, pattern)
+      libcxx_sort(items, (a, b) => a < b)
+      assert_eq(items, Array::makei(n, i => i))
+    }
+    let shuffled = Array::makei(n, i => i)
+    let mut seed = n.reinterpret_as_uint() * 2654435761U + 1U
+    for i = n - 1; i > 0; i = i - 1 {
+      seed = seed * 1103515245U + 12345U
+      let j = ((seed >> 8) % (i + 1).reinterpret_as_uint()).reinterpret_as_int()
+      shuffled.swap(i, j)
+    }
+    libcxx_sort(shuffled, (a, b) => a < b)
+    assert_eq(shuffled, Array::makei(n, i => i))
+  }
+}
