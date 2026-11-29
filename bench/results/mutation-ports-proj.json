@@ -1,0 +1,583 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "node": "v22.23.4"
+  },
+  "package": "ports/proj",
+  "target": "wasm-gc",
+  "tests": 86,
+  "generated": 3552,
+  "sampled": 300,
+  "seed": 1,
+  "killed": 272,
+  "timeout": 1,
+  "crash": 0,
+  "survived": 27,
+  "invalid": 0,
+  "score": 0.91,
+  "seconds": 465,
+  "perTest": {
+    "boundaries_azimuthal_test.mbt: azimuthal equidistant: polar and oblique, sphere and ellipsoid, the center and beyond the antipode": {
+      "kills": 41,
+      "unique": 2
+    },
+    "boundaries_azimuthal_test.mbt: Lambert azimuthal equal area: polar, equatorial and oblique, sphere and ellipsoid, the center and its antipode": {
+      "kills": 33,
+      "unique": 1
+    },
+    "boundaries_azimuthal_test.mbt: orthographic: the near side only, its edge, the center and the polar aspects": {
+      "kills": 9,
+      "unique": 2
+    },
+    "boundaries_azimuthal_test.mbt: gnomonic: the near hemisphere, and a point behind it placed far away": {
+      "kills": 11,
+      "unique": 1
+    },
+    "boundaries_azimuthal_test.mbt: stereographic: polar with a true-scale latitude, equatorial and oblique, sphere and ellipsoid, the center and its antipode": {
+      "kills": 24,
+      "unique": 1
+    },
+    "boundaries_azimuthal_test.mbt: oblique stereographic on the Gaussian sphere: its center both ways": {
+      "kills": 13,
+      "unique": 0
+    },
+    "boundaries_conic_test.mbt: Lambert conformal conic: the near pole is its apex and just short of the far pole is out of reach, in either hemisphere": {
+      "kills": 18,
+      "unique": 2
+    },
+    "boundaries_conic_test.mbt: Albers equal area: sphere and ellipsoid, one parallel or two, a cone open to the south, and the poles": {
+      "kills": 17,
+      "unique": 1
+    },
+    "boundaries_conic_test.mbt: equidistant conic: sphere and ellipsoid, one parallel or two, a cone open to the south, the poles, and a latitude folded past one": {
+      "kills": 18,
+      "unique": 3
+    },
+    "boundaries_conic_test.mbt: Bonne: the standard parallel, the poles and the far side, on the ellipsoid and the sphere": {
+      "kills": 13,
+      "unique": 1
+    },
+    "boundaries_conic_test.mbt: polyconic: the equator is a straight line, on the ellipsoid and the sphere": {
+      "kills": 24,
+      "unique": 4
+    },
+    "boundaries_cylindrical_test.mbt: Mercator: the equator, the antimeridian and no pole, on the ellipsoid and the sphere": {
+      "kills": 14,
+      "unique": 0
+    },
+    "boundaries_cylindrical_test.mbt: transverse Mercator and UTM: the central meridian, both hemispheres, the pole and beyond the series": {
+      "kills": 36,
+      "unique": 0
+    },
+    "boundaries_cylindrical_test.mbt: UTM takes its zone from lon_0 when no zone is given": {
+      "kills": 24,
+      "unique": 0
+    },
+    "boundaries_cylindrical_test.mbt: Cassini: the central meridian, the equator and a pole, on the ellipsoid and the sphere": {
+      "kills": 21,
+      "unique": 0
+    },
+    "boundaries_cylindrical_test.mbt: equidistant cylindrical: a true-scale latitude, the antimeridian and latitudes folded past a pole": {
+      "kills": 9,
+      "unique": 0
+    },
+    "boundaries_cylindrical_test.mbt: cylindrical equal area: a true-scale latitude and the poles, on the ellipsoid and the sphere": {
+      "kills": 14,
+      "unique": 2
+    },
+    "boundaries_cylindrical_test.mbt: Miller: the poles are finite, and false origins come off on the way back": {
+      "kills": 7,
+      "unique": 1
+    },
+    "boundaries_flat_test.mbt: an ellipsoid of flattening 1/20 brings out the higher terms of each series": {
+      "kills": 165,
+      "unique": 3
+    },
+    "boundaries_test.mbt: sinusoidal and Eckert VI: the poles are points, on the ellipsoid and the sphere": {
+      "kills": 14,
+      "unique": 0
+    },
+    "boundaries_test.mbt: Mollweide: the poles are points, and points beyond the ellipse are pulled onto it": {
+      "kills": 9,
+      "unique": 0
+    },
+    "boundaries_test.mbt: Robinson: within a 5° band and on its edge, the last band, the poles and beyond": {
+      "kills": 12,
+      "unique": 2
+    },
+    "boundaries_test.mbt: Equal Earth: the equator and the poles, on the ellipsoid and the sphere": {
+      "kills": 20,
+      "unique": 0
+    },
+    "boundaries_test.mbt: oblique Mercator: by azimuth, by rotation, by two points, unrotated, from the natural origin, south of the equator, and the poles": {
+      "kills": 21,
+      "unique": 0
+    },
+    "boundaries_test.mbt: Swiss oblique Mercator: its center both ways and a point far from it": {
+      "kills": 17,
+      "unique": 0
+    },
+    "boundaries_test.mbt: Krovak: its default center, either axis order, and a point far from it": {
+      "kills": 14,
+      "unique": 0
+    },
+    "boundaries_test.mbt: geographic CRSs: a prime meridian, a longitude wrap and a datum's own ellipsoid": {
+      "kills": 13,
+      "unique": 0
+    },
+    "boundaries_test.mbt: units: coordinates in a CRS's own unit, by name or by +to_meter": {
+      "kills": 31,
+      "unique": 0
+    },
+    "crs_test.mbt: Crs::new refuses an ellipsoid, unit or prime meridian out of range": {
+      "kills": 1,
+      "unique": 0
+    },
+    "crs_test.mbt: a UTM zone counts by its absolute value, from 1 to 60": {
+      "kills": 8,
+      "unique": 0
+    },
+    "crs_test.mbt: Definition::new gives the method and ellipsoid, no datum, zone, unit or flag, and no other parameter": {
+      "kills": 1,
+      "unique": 0
+    },
+    "crs_test.mbt: towgs84 values past the seventh are ignored, as proj4js ignores them": {
+      "kills": 15,
+      "unique": 0
+    },
+    "crs_test.mbt: an oblique Mercator by two points refuses equal latitudes, a pole for a point or the center, and a first point on the equator, as proj4js throws": {
+      "kills": 1,
+      "unique": 1
+    },
+    "crs_test.mbt: the first and last code of each EPSG range, as proj4js gives them, and their neighbors refused": {
+      "kills": 38,
+      "unique": 6
+    },
+    "crs_test.mbt: a shift between two datums goes through WGS 84, as proj4js gives it": {
+      "kills": 44,
+      "unique": 0
+    },
+    "crs_test.mbt: a CRS declared +datum=WGS84 is shifted to directly; one with zero towgs84 through WGS 84, losing the height": {
+      "kills": 12,
+      "unique": 0
+    },
+    "crs_test.mbt: a 7-parameter datum to a 3-parameter one and to GRS80, as proj4js gives it": {
+      "kills": 47,
+      "unique": 0
+    },
+    "crs_test.mbt: a CRS to itself gives the point back, and None for a coordinate that is not finite": {
+      "kills": 4,
+      "unique": 0
+    },
+    "crs_test.mbt: where proj4js drops a false origin, has no answer, ignores +gamma or loses the Earth's center, the result is PROJ's": {
+      "kills": 23,
+      "unique": 0
+    },
+    "crs_test.mbt: no projection traps on extreme parameters or coordinates, and every answer is finite": {
+      "kills": 6,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: a datum without towgs84 is unknown, with zeros WGS 84, and keeps its ellipsoid": {
+      "kills": 2,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: any one translation makes a 3-parameter datum, seven values or three": {
+      "kills": 2,
+      "unique": 1
+    },
+    "datum_wbtest.mbt: any one rotation or the scale makes a 7-parameter datum, in radians and as a factor": {
+      "kills": 3,
+      "unique": 1
+    },
+    "datum_wbtest.mbt: WGS 84 and unknown datums do not shift": {
+      "kills": 1,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: datums are the same by kind, semi-major axis, es within 5e-11 and every parameter in use": {
+      "kills": 5,
+      "unique": 1
+    },
+    "datum_wbtest.mbt: datum_transform returns the point as it is between same or unknown datums": {
+      "kills": 4,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: datum_transform changes ellipsoid between two zero-shift datums": {
+      "kills": 8,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: 3- and 7-parameter shifts to, from and across WGS 84, at height, at the poles and past 180°": {
+      "kills": 20,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: geodetic_to_geocentric at height, in both hemispheres and past 180°": {
+      "kills": 3,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: geodetic_to_geocentric takes a latitude up to 0.1% past a pole as the pole, and refuses others": {
+      "kills": 2,
+      "unique": 1
+    },
+    "datum_wbtest.mbt: geocentric_to_geodetic above, below and on the ellipsoid, and on its axis": {
+      "kills": 5,
+      "unique": 0
+    },
+    "datum_wbtest.mbt: geocentric_to_geodetic gives longitude 0 within 1e-12 a of the axis": {
+      "kills": 0,
+      "unique": 0
+    },
+    "decode_test.mbt: decode puts each slot in its own field": {
+      "kills": 4,
+      "unique": 0
+    },
+    "decode_test.mbt: decode reads each flag from its own slot, set by any non-zero value": {
+      "kills": 1,
+      "unique": 0
+    },
+    "decode_test.mbt: decode maps the projection index in the order of FORMATS.md's table": {
+      "kills": 1,
+      "unique": 0
+    },
+    "decode_test.mbt: decode takes 0, 3 or 7 towgs84 values, a missing zone as 0, and slots past the 34th": {
+      "kills": 4,
+      "unique": 1
+    },
+    "helpers_wbtest.mbt: adjust_lon leaves ±SPI alone and wraps once beyond it": {
+      "kills": 0,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: adjust_lat folds a latitude at or beyond a pole by π": {
+      "kills": 0,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: sign counts zero as positive; or replaces a missing or zero parameter": {
+      "kills": 1,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: asinz clamps its argument to ±1": {
+      "kills": 0,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: hypot of either order of legs, of a zero leg and of tiny legs": {
+      "kills": 1,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: sinh, cosh, log1py and asinhy match proj4js": {
+      "kills": 1,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: gatg, clens and clens_cmplx sum a six-term series as proj4js does": {
+      "kills": 5,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: msfnz, tsfnz, qsfnz, g_n and srat at the equator and in both hemispheres": {
+      "kills": 4,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: qsfnz is the sphere's 2 sin φ up to an eccentricity of exactly 1e-7": {
+      "kills": 0,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: phi2z inverts tsfnz from pole to pole": {
+      "kills": 2,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: phi2z is NaN where proj4js's iteration gives up with -9999": {
+      "kills": 0,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: phi2z takes 16 passes at most: an answer on the 16th, NaN where proj4js's -9999 needs a 17th": {
+      "kills": 2,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: iqsfnz inverts qsfnz, snaps to a pole within 1e-6 of its q, and is NaN beyond": {
+      "kills": 4,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: the meridian distance series: coefficients, mlfn and its inverse": {
+      "kills": 6,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: PROJ's meridian distance: pj_enfn, pj_mlfn and its inverse": {
+      "kills": 1,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: the authalic latitude series: authset and authlat": {
+      "kills": 3,
+      "unique": 0
+    },
+    "helpers_wbtest.mbt: at an eccentricity of 0.3 every term of the series and every pass of the iterations counts": {
+      "kills": 16,
+      "unique": 0
+    },
+    "proj_test.mbt: Tokyo Station in plane rectangular IX, UTM 54, Web Mercator and the Tokyo datum, as proj4js gives": {
+      "kills": 41,
+      "unique": 0
+    },
+    "proj_test.mbt: definitions from PROJ strings: Lambert 93 and the British National Grid's 7-parameter shift": {
+      "kills": 51,
+      "unique": 0
+    },
+    "proj_test.mbt: geographic CRSs pass coordinates through and unknown codes are refused": {
+      "kills": 4,
+      "unique": 0
+    },
+    "proj_test.mbt: points out of a projection's reach and bad definitions give None": {
+      "kills": 5,
+      "unique": 0
+    },
+    "proj_test.mbt: decode reads the slots mbt-map's FORMATS.md lays out and refuses others": {
+      "kills": 14,
+      "unique": 0
+    },
+    "proj_test.mbt: +R_A projects on the sphere of the ellipsoid's area, as PROJ does": {
+      "kills": 5,
+      "unique": 2
+    },
+    "proj_test.mbt: Trig::moonbit is what a CRS computes with by default": {
+      "kills": 3,
+      "unique": 0
+    },
+    "proj_test.mbt: projections refuse what they cannot reach": {
+      "kills": 3,
+      "unique": 0
+    },
+    "projections_test.mbt: every projection matches proj4js on a point, and comes back": {
+      "kills": 203,
+      "unique": 0
+    },
+    "vincenty_wbtest.mbt: vincenty_inverse between Tokyo and Osaka, along the equator, along a meridian and to a pole": {
+      "kills": 10,
+      "unique": 0
+    },
+    "vincenty_wbtest.mbt: vincenty_inverse of a point to itself is zero, and NaN to its antipode on the equator": {
+      "kills": 1,
+      "unique": 0
+    },
+    "vincenty_wbtest.mbt: vincenty_direct to the north-east, due north, along the equator, far to the south-west, and nowhere": {
+      "kills": 7,
+      "unique": 0
+    },
+    "vincenty_wbtest.mbt: vincenty on an ellipsoid of flattening 1/20, where the higher terms of its series count": {
+      "kills": 17,
+      "unique": 0
+    }
+  },
+  "survivors": [
+    {
+      "file": "azimuthal.mbt",
+      "line": 95,
+      "op": "if",
+      "from": "(p.lat0.abs() - HALF_PI).abs() <= EPSLN",
+      "to": "false",
+      "code": "let lon = if (p.lat0.abs() - HALF_PI).abs() <= EPSLN {"
+    },
+    {
+      "file": "azimuthal.mbt",
+      "line": 187,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if p.es <= 0.0 {"
+    },
+    {
+      "file": "azimuthal.mbt",
+      "line": 239,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if (lat + p.lat0).abs() < EPSLN {"
+    },
+    {
+      "file": "azimuthal.mbt",
+      "line": 259,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "1.0 + cosb * coslam"
+    },
+    {
+      "file": "azimuthal.mbt",
+      "line": 310,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "phi = if rh.abs() <= EPSLN {"
+    },
+    {
+      "file": "common.mbt",
+      "line": 200,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "let mut phi = HALF_PI - 2.0 * m.atan(ts)"
+    },
+    {
+      "file": "common.mbt",
+      "line": 229,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "return if q < 0.0 { -HALF_PI } else { HALF_PI }"
+    },
+    {
+      "file": "common.mbt",
+      "line": 232,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "for _ in 0..<30 {"
+    },
+    {
+      "file": "conic.mbt",
+      "line": 74,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "let (rh1, con) = if self.ns > 0.0 {"
+    },
+    {
+      "file": "conic.mbt",
+      "line": 175,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if dphi.abs() <= 1.0e-7 {"
+    },
+    {
+      "file": "conic.mbt",
+      "line": 267,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "let cphi1 = if phi1.abs() + EPSLN >= HALF_PI {"
+    },
+    {
+      "file": "conic.mbt",
+      "line": 309,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let lam = if phi.abs() < HALF_PI {"
+    },
+    {
+      "file": "conic.mbt",
+      "line": 418,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "self.es *"
+    },
+    {
+      "file": "crs.mbt",
+      "line": 129,
+      "op": "if",
+      "from": "sphere",
+      "to": "false",
+      "code": "let b = if sphere { d.a } else { d.b }"
+    },
+    {
+      "file": "datum.mbt",
+      "line": 117,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let lat = if lat < -HALF_PI && lat > -1.001 * HALF_PI {"
+    },
+    {
+      "file": "datum.mbt",
+      "line": 151,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "let lon = if p / a < genau {"
+    },
+    {
+      "file": "datum.mbt",
+      "line": 165,
+      "op": "int",
+      "from": "30",
+      "to": "31",
+      "code": "for _ in 0..<30 {"
+    },
+    {
+      "file": "epsg.mbt",
+      "line": 103,
+      "op": "int",
+      "from": "3096",
+      "to": "3097",
+      "code": "c if c >= 3092 && c <= 3096 => utm(tokyo(Utm), c - 3092 + 51)"
+    },
+    {
+      "file": "oblique.mbt",
+      "line": 111,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if p.lat0 < 0.0 {"
+    },
+    {
+      "file": "oblique.mbt",
+      "line": 149,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if (u.abs() - 1.0).abs() < EPSLN {"
+    },
+    {
+      "file": "oblique.mbt",
+      "line": 279,
+      "op": "if",
+      "from": "iteration > 20",
+      "to": "false",
+      "code": "if iteration > 20 {"
+    },
+    {
+      "file": "oblique.mbt",
+      "line": 409,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if (fi1 - lat).abs() < 0.0000000001 {"
+    },
+    {
+      "file": "pseudocylindrical.mbt",
+      "line": 50,
+      "op": "if",
+      "from": "self.n != 1.0",
+      "to": "true",
+      "code": "if self.n != 1.0 {"
+    },
+    {
+      "file": "pseudocylindrical.mbt",
+      "line": 125,
+      "op": "int",
+      "from": "50",
+      "to": "51",
+      "code": "for _ in 0..<50 {"
+    },
+    {
+      "file": "pseudocylindrical.mbt",
+      "line": 228,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "i += 1"
+    },
+    {
+      "file": "stereographic.mbt",
+      "line": 53,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "let con = if p.lat0 > 0.0 { 1.0 } else { -1.0 }"
+    },
+    {
+      "file": "vincenty.mbt",
+      "line": 33,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "for _ in 0..<100 {"
+    }
+  ]
+}
