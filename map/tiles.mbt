@@ -412,7 +412,7 @@ fn Map::update_tiles(
     if wanted.contains(id.key()) {
       continue
     }
-    wanted.add(id.key())
+    wanted.insert(id.key())
     match src.tiles.get(id.key()) {
       Some({ state: Stale(meshes), .. }) =>
         self.request_tile(src, id, previous=meshes)

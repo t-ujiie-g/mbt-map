@@ -137,7 +137,7 @@ pub fn Map::set_style(
   self.prune_ramps()
   self.has_labels = next.layers.iter().any(l => l.kind is Symbol)
   // Whether workers hold tiles for a sprite depends on the style's icons.
-  self.changed_images.add("")
+  self.changed_images.insert("")
   self.content_version += 1
   self.dem_version += 1
   self.labels_dirty = true

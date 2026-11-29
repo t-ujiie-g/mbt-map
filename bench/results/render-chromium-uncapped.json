@@ -13,8 +13,8 @@
   },
   "sizes": {
     "mbtmap": {
-      "main": 155120,
-      "worker": 97690
+      "main": 155107,
+      "worker": 97694
     },
     "maplibre": {
       "main": 295496,
@@ -23,68 +23,68 @@
   },
   "summary": {
     "mbtmap": {
-      "idle": 144.08999998867512,
+      "idle": 140.25,
       "scenarios": {
         "pan": {
-          "frameMeanMs": 1.4158372641453203,
-          "frameP95Ms": 2.550000011920929,
+          "frameMeanMs": 1.403320860609036,
+          "frameP95Ms": 2.544999986886978,
           "over20ms": 0,
-          "rafCpuP50Ms": 2.0999999791383743,
-          "rafCpuP95Ms": 2.449999988079071
-        },
-        "pan-back": {
-          "frameMeanMs": 1.38007586207198,
-          "frameP95Ms": 2.540000006556511,
-          "over20ms": 0,
-          "rafCpuP50Ms": 2.070000007748604,
+          "rafCpuP50Ms": 2.1299999952316284,
           "rafCpuP95Ms": 2.439999997615814
         },
-        "zoom-in": {
-          "frameMeanMs": 1.3157675438544207,
-          "frameP95Ms": 2.4449999928474426,
+        "pan-back": {
+          "frameMeanMs": 1.4149057048494553,
+          "frameP95Ms": 2.5199999809265137,
           "over20ms": 0,
-          "rafCpuP50Ms": 1.9500000029802322,
-          "rafCpuP95Ms": 2.3499999940395355
+          "rafCpuP50Ms": 2.1649999916553497,
+          "rafCpuP95Ms": 2.4249999821186066
+        },
+        "zoom-in": {
+          "frameMeanMs": 1.2973487467578289,
+          "frameP95Ms": 2.425000011920929,
+          "over20ms": 0,
+          "rafCpuP50Ms": 1.9900000095367432,
+          "rafCpuP95Ms": 2.3400000035762787
         },
         "zoom-out": {
-          "frameMeanMs": 1.4350454110873019,
-          "frameP95Ms": 2.5799999982118607,
+          "frameMeanMs": 1.4165864022584091,
+          "frameP95Ms": 2.5450000166893005,
           "over20ms": 0,
-          "rafCpuP50Ms": 2.125,
-          "rafCpuP95Ms": 2.455000013113022
+          "rafCpuP50Ms": 2.134999990463257,
+          "rafCpuP95Ms": 2.4300000071525574
         }
       }
     },
     "maplibre": {
-      "idle": 246.87999999523163,
+      "idle": 227.0949999988079,
       "scenarios": {
         "pan": {
-          "frameMeanMs": 1.3619246482105078,
-          "frameP95Ms": 2.5900000035762787,
+          "frameMeanMs": 1.3830267404317307,
+          "frameP95Ms": 2.5699999928474426,
           "over20ms": 0,
-          "rafCpuP50Ms": 0.35500000417232513,
-          "rafCpuP95Ms": 2.480000004172325
+          "rafCpuP50Ms": 0.5950000286102295,
+          "rafCpuP95Ms": 2.4650000035762787
         },
         "pan-back": {
-          "frameMeanMs": 1.4571588149619021,
-          "frameP95Ms": 2.604999989271164,
+          "frameMeanMs": 1.4679696673195657,
+          "frameP95Ms": 2.5799999833106995,
           "over20ms": 0,
-          "rafCpuP50Ms": 1.7349999994039536,
-          "rafCpuP95Ms": 2.4949999898672104
+          "rafCpuP50Ms": 2.115000009536743,
+          "rafCpuP95Ms": 2.475000023841858
         },
         "zoom-in": {
-          "frameMeanMs": 1.4465139826459732,
-          "frameP95Ms": 2.6749999970197678,
+          "frameMeanMs": 1.4488966682721658,
+          "frameP95Ms": 2.685000002384186,
           "over20ms": 0,
-          "rafCpuP50Ms": 1.75,
-          "rafCpuP95Ms": 2.5049999952316284
+          "rafCpuP50Ms": 1.9399999976158142,
+          "rafCpuP95Ms": 2.5149999856948853
         },
         "zoom-out": {
-          "frameMeanMs": 1.5143746848260882,
-          "frameP95Ms": 2.7450000047683716,
+          "frameMeanMs": 1.498786213782641,
+          "frameP95Ms": 2.719999998807907,
           "over20ms": 0,
-          "rafCpuP50Ms": 1.969999998807907,
-          "rafCpuP95Ms": 2.5999999940395355
+          "rafCpuP50Ms": 2.0149999856948853,
+          "rafCpuP95Ms": 2.584999978542328
         }
       }
     }

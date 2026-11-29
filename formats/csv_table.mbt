@@ -64,7 +64,7 @@ fn unique_names(names : Array[String]) -> Array[String] {
           suffix += 1
           renamed = "\{name}_\{suffix}"
         }
-        used.add(renamed)
+        used.insert(renamed)
         counts[name] = count + 1
         renamed
       }

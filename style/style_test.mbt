@@ -866,3 +866,14 @@ test "projection and the atmosphere's blend" {
     }
   }
 }
+
+///|
+test "a document nested past the JSON parser's depth limit is Invalid, not a stack overflow" {
+  let deep = "[".repeat(200) + "]".repeat(200)
+  try @style.Style::parse(deep) catch {
+    Invalid(path~, _) => assert_eq(path, "")
+    e => fail("unexpected \{Repr(e)}")
+  } noraise {
+    _ => fail("expected Invalid")
+  }
+}

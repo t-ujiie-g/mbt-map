@@ -14,6 +14,7 @@ Where things stand, decisions and open issues. The development history before th
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
 - **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
+- **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告の採用と `moon prove` の試験導入は範囲をユーザーと確認してから。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -75,6 +76,22 @@ padding の段階が足したもの（`core`・`globe`・`map`・`bundle/main`�
 - 文書とコメント（§7.6、§7.7）：3 行を超えるコメントは段階の前と同じ 47。`.mbti` の差分は `Padding::none` と `CameraTarget::padding_from` だけ。
 - セキュリティ（§8）：`npm audit` は `npm/`・`bench/` とも 0 件、Dependabot の開いている警告 0 件。依存は足していない。padding はファサード（TypeError）と要素（厳密な読み取り）とエンジン（`Padding::valid`：有限で 0 以上）の 3 か所で確かめる。例の追加は `textContent` と属性だけで、データから HTML を作らない。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1026、wasm-gc 1039、js 1086、native 1026）、npm のテスト 479、bench のテスト 23、`camera:golden`・`globe:golden`・`padding:golden`、pack test。`mbt-map` 169.9KB（予算 172KB）。
+
+## MoonBit 1.0 RC（2026-11-29〜、Mac）
+
+**1：固定版と非推奨の直し**
+
+- 固定版（`scripts/toolchain.env`）：moonc v0.10.22+124d61d05・moon 0.1.20261119 → moonc v1.0.0-rc1+3c0520448・moon 0.1.20261126（2026-11-26 公開の 1.0 RC。1.0 までコンパイラはバグ修正だけ、1.0 は 2027-02-18 の予定）。Linux x86_64 のアーカイブの sha256 は配布元の `.tar.gz.sha256` と一致、コアのアーカイブは取得したものを記録した。
+- RC で出た警告は `deprecated` の 8 か所だけ：`HashSet::add` → `insert` が 7 か所（`map/images.mbt`・`map/style.mbt`・`map/tiles.mbt`・`formats/csv_table.mbt`、`moon fix` で直した）、`@json.parse` の `max_nesting_depth`（消える引数。`#label_migration(fill=false)`）が `Style::parse` に 1 か所。引数を外したので、スタイルの JSON の深さの上限は自前の 64 からコアの固定値 128 になる（式の深さの上限 32 は別で、変わらない）。深すぎる文書が `Invalid` になるテストを足した。
+- `moon fmt` と `moon info` の差分はなし。大きさ（`bench/results/npm-size.json`）は全行で ±16 B 以内（`mbt-map` 169,897 → 169,896 B）。
+- 描画の CPU 時間（`render/run.mjs --uncapped`、`bench/results/render-chromium-uncapped.json`、3 回）：pan 2.13〜2.255 ms（前 2.10）、pan-back 2.165〜2.325（2.07）、zoom-in 1.99〜2.08（1.95）、zoom-out 2.135〜2.29（2.125）。同じ回の MapLibre も前の記録より 0〜25% 遅く出た（pan-back 1.735 → 2.115〜2.175）ので、コンパイラの差とは言えない（回ごとの揺れの中）。
+- スクリプトモード（`moon run x.mbtx`）は動くようになった（import はファイルの先頭に書く）。自動化は Node のまま（ブラウザと npm を動かすため）。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1027、wasm-gc 1040、js 1087、native 1027）、npm のテスト 479 と大きさ、bench のテスト 23、pack test。
+
+**調べたこと（採用はユーザーと確認してから）**
+
+- 既定で切られている警告を全部入れると（`--warn-list +a`、wasm-gc / js）：`unnecessary_view_op` 686 / 600、`unqualified_record` 275 / 310、`missing_doc` 216 / 240、`missing_invariant`・`missing_reasoning` 各 177 / 189（証明用）、`unnecessary_annotation` 54 / 99、`unused_default_value` 38 / 35、`prefer_readonly_array` 20 / 18、`unused_optional_argument` 16 / 13、`unqualified_local_using` 6 / 10。`pending_deprecated`（次に非推奨になる API）は 0 件。
+- `moon prove`（実験的。Why3 は同梱、z3 はこの Mac にある）：`moon.pkg` に `proof_enabled = true` を書いたパッケージの、契約（`where { proof_require: …, proof_ensure: … }`）のある関数だけを証明する。rc1 で試したこと：整数の式・`FixedArray` の添字（範囲が証明の義務になる）・不変条件つきの `for` は通る。契約つきの関数の本体では `Double`、ビット演算（`|`・`<<`）、途中の `return` が使えない。整数は無限精度として扱うので桁あふれは見ない。pbf / mvt のデコードや `wasmio`（ビット演算と生のアドレス）、幾何（`Double`）にはまだ当てられない。
 
 ## MoonBit の固定版の引き上げ（2026-11-22、Mac）
 
