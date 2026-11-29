@@ -1,7 +1,4 @@
 ///|
-using @cmd {type Cmd, type Emit}
-
-///|
 /// The `<mbt-map>` with `id` (null when there is none); importing it defines the element.
 #module("mbt-map/element")
 extern "js" fn find_element(id : String) -> @mbtmap.JsValue = "mbtMapElement"
@@ -65,7 +62,7 @@ pub fn setup(
   bearing? : Double,
   pitch? : Double,
   padding? : @mbtmap.Padding,
-) -> Cmd {
+) -> @cmd.Cmd {
   let camera : Map[String, Json] = Map([])
   if center is Some(c) {
     camera["center"] = { "lng": c.lng, "lat": c.lat }
@@ -114,7 +111,7 @@ extern "js" fn when_map(
 ///|
 /// Runs `f` on the map of `<mbt-map>` `id` (once it has loaded, if it has not yet) and then the command
 /// `f` returns: the typed API of `t-ujiie-g/mbtmap` from `update`.
-pub fn with_map(id : String, f : (@mbtmap.Map) -> Cmd) -> Cmd {
+pub fn with_map(id : String, f : (@mbtmap.Map) -> @cmd.Cmd) -> @cmd.Cmd {
   @cmd.custom_cmd(
     scheduler => when_map(find_element(id), map => scheduler.add(f(map))),
     kind=@cmd.after_render,
@@ -128,8 +125,8 @@ pub fn query_features(
   id : String,
   point : @mbtmap.Point,
   layers? : Array[String],
-  done : Emit[Array[@mbtmap.Feature]],
-) -> Cmd {
+  done : @cmd.Emit[Array[@mbtmap.Feature]],
+) -> @cmd.Cmd {
   @cmd.custom_cmd(
     scheduler => {
       when_map(find_element(id), map => {
@@ -144,7 +141,7 @@ pub fn query_features(
 
 ///|
 /// What to do with an element event: its type and the command its `detail` makes.
-type Handler = (String, (@mbtmap.JsValue) -> Cmd)
+type Handler = (String, (@mbtmap.JsValue) -> @cmd.Cmd)
 
 ///|
 priv suberror Listen {
@@ -205,15 +202,15 @@ fn click_of(detail : @mbtmap.JsValue) -> Click {
 ///|
 /// The handlers `events` was given, in a fixed order (which its subscription key spells).
 fn handlers(
-  on_load : Cmd?,
-  on_idle : Cmd?,
-  on_move : Emit[Camera]?,
-  on_moveend : Emit[Camera]?,
-  on_click : Emit[Click]?,
-  on_error : Emit[String]?,
+  on_load : @cmd.Cmd?,
+  on_idle : @cmd.Cmd?,
+  on_move : @cmd.Emit[Camera]?,
+  on_moveend : @cmd.Emit[Camera]?,
+  on_click : @cmd.Emit[Click]?,
+  on_error : @cmd.Emit[String]?,
 ) -> Array[Handler] {
   let out : Array[Handler] = []
-  fn add(kind : String, f : ((@mbtmap.JsValue) -> Cmd)?) {
+  fn add(kind : String, f : ((@mbtmap.JsValue) -> @cmd.Cmd)?) {
     if f is Some(f) {
       out.push((kind, f))
     }
@@ -228,7 +225,11 @@ fn handlers(
 }
 
 ///|
-fn handle(hs : Array[Handler], kind : String, detail : @mbtmap.JsValue) -> Cmd? {
+fn handle(
+  hs : Array[Handler],
+  kind : String,
+  detail : @mbtmap.JsValue,
+) -> @cmd.Cmd? {
   for h in hs {
     if h.0 == kind {
       return Some((h.1)(detail))
@@ -259,19 +260,14 @@ fn sub_loader(payload : Error, scheduler : &@cmd.Scheduler) -> @sub.RunningSub? 
 /// (the error's message). Return it from `subscriptions`.
 pub fn events(
   id : String,
-  on_load? : Cmd,
-  on_idle? : Cmd,
-  on_move? : Emit[Camera],
-  on_moveend? : Emit[Camera],
-  on_click? : Emit[Click],
-  on_error? : Emit[String],
+  on_load? : @cmd.Cmd,
+  on_idle? : @cmd.Cmd,
+  on_move? : @cmd.Emit[Camera],
+  on_moveend? : @cmd.Emit[Camera],
+  on_click? : @cmd.Emit[Click],
+  on_error? : @cmd.Emit[String],
 ) -> @sub.Sub {
   let hs = handlers(on_load, on_idle, on_move, on_moveend, on_click, on_error)
   let key = "mbt-map.events(\{id},\{hs.map(h => h.0).join(",")})"
-  @sub.custom_sub(
-    key,
-    @sub.Scope::Local,
-    Listen(id, hs),
-    @sub.SubLoader(sub_loader),
-  )
+  @sub.custom_sub(key, Local, Listen(id, hs), SubLoader(sub_loader))
 }

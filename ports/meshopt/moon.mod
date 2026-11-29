@@ -13,3 +13,5 @@ license = "Apache-2.0 AND MIT"
 keywords = [ "meshoptimizer", "gltf", "mesh", "decoder" ]
 
 description = "meshoptimizer's glTF buffer decoder (EXT_meshopt_compression) in MoonBit, decoding as meshoptimizer 1.3.0 does"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

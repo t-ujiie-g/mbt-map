@@ -196,16 +196,7 @@ pub fn ExtrusionTessellator::add_polygons(
           ring,
           is_ring=true,
         )
-        walls(
-          ring[:],
-          0,
-          ring.length() / 2,
-          false,
-          centroid,
-          heights,
-          out,
-          extent,
-        )
+        walls(ring, 0, ring.length() / 2, false, centroid, heights, out, extent)
       }
       None => walls(coords, start, end, true, centroid, heights, out, extent)
     }

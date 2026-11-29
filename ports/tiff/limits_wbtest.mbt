@@ -39,8 +39,8 @@ fn two_images() -> Bytes {
 
 ///|
 test "values read as lists count over all of a file's IFDs" {
-  assert_eq(read_images(two_images()[:], 10).0.length(), 2)
-  let e = try read_images(two_images()[:], 9) catch {
+  assert_eq(read_images(two_images(), 10).0.length(), 2)
+  let e = try read_images(two_images(), 9) catch {
     e => e.message()
   } noraise {
     _ => ""

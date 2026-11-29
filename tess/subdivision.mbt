@@ -240,7 +240,7 @@ pub fn Subdivider::subdivide_polygon(
     return false
   }
   self.earcut_out.clear()
-  self.earcut.triangulate(coords[0:total * 2], self.holes[:], self.earcut_out)
+  self.earcut.triangulate(coords[0:total * 2], self.holes, self.earcut_out)
   self.subdivide_triangles()
   let triangles_failed = self.failed
   if triangles_failed {

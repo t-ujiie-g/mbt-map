@@ -13,3 +13,5 @@ license = "Apache-2.0 AND BSL-1.0"
 keywords = [ "clipper2", "polygon", "clipping", "offset", "geometry" ]
 
 description = "A port of Clipper2: polygon union, intersection, difference, xor and offsetting, with results identical to the C++ library"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

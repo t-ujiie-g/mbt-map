@@ -59,7 +59,7 @@ pub fn define_crs() -> Int32 {
   guard defined.length() < MAX_DEFINED_CRS else {
     return @wasmio.fail_with("too many CRS definitions")
   }
-  match @proj.Definition::decode(slots[:]).bind(d => @proj.Crs::new(d, trig~)) {
+  match @proj.Definition::decode(slots).bind(d => @proj.Crs::new(d, trig~)) {
     Some(crs) => {
       defined.push(crs)
       defined.length() - 1

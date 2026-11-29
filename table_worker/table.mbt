@@ -91,7 +91,7 @@ fn run(
   }
   let args = @wasmio.input_slice(len_table, rest)
   @wasmio.clear_input()
-  match f(t, @core.ByteReader::new(args[:])) {
+  match f(t, @core.ByteReader::new(args)) {
     Ok(out) => @wasmio.write_table(out)
     Err(message) => @wasmio.fail_with(message)
   }
@@ -198,7 +198,7 @@ pub fn column(len_table : Int32) -> Int32 {
   guard @wasmio.input_table(0, len_table) is Some(t) else {
     return @wasmio.fail_with("malformed table")
   }
-  let name = @core.utf8_lossy(@wasmio.input_slice(len_table, rest)[:])
+  let name = @core.utf8_lossy(@wasmio.input_slice(len_table, rest))
   @wasmio.clear_input()
   guard t.column(name) is Some(c) else {
     return @wasmio.fail_with("no column \{name}")
@@ -207,7 +207,7 @@ pub fn column(len_table : Int32) -> Int32 {
   for v in c.values {
     @geom.write_prop(w, v)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -219,7 +219,7 @@ pub fn kinds() -> Int32 {
     return @wasmio.fail_with("malformed table")
   }
   @wasmio.clear_input()
-  @wasmio.write_i32s(@tableops.column_kinds(t)[:])
+  @wasmio.write_i32s(@tableops.column_kinds(t))
 }
 
 ///|
@@ -301,7 +301,7 @@ fn two_tables(
   }
   let args = @wasmio.input_slice(len_left + len_right, rest)
   @wasmio.clear_input()
-  Some((left, right, @core.ByteReader::new(args[:])))
+  Some((left, right, @core.ByteReader::new(args)))
 }
 
 ///|

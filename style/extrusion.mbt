@@ -105,7 +105,7 @@ fn parse_lights(json : Json?) -> Lights? raise StyleError {
     Some(Array(list)) => list
     Some(_) => raise Invalid(path="lights", "not an array")
   }
-  let black = Lit(Value::Null)
+  let black = Lit(Null)
   let mut lights = {
     ambient_color: black,
     ambient_intensity: Lit(Num(0.0)),

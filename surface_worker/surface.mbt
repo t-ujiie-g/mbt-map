@@ -35,7 +35,7 @@ fn input(len_t : Int32, len_s : Int32) -> Input? {
   } else {
     @wasmio.input_table(0, len_t)
   }
-  let text = @core.utf8_lossy(@wasmio.input_slice(len_t, len_s)[:])
+  let text = @core.utf8_lossy(@wasmio.input_slice(len_t, len_s))
   let rest = if fit {
     @wasmio.input_slice(len_t + len_s, len - len_t - len_s)
   } else {
@@ -43,7 +43,7 @@ fn input(len_t : Int32, len_s : Int32) -> Input? {
   }
   @wasmio.clear_input()
   guard fit && table is Some(table) else { return None }
-  let r = @core.ByteReader::new(rest[:])
+  let r = @core.ByteReader::new(rest)
   let numbers = Array::makei(rest.length() / 8, _ => r.f64())
   Some({ table, text, numbers, })
 }

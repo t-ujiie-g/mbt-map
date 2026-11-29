@@ -87,7 +87,7 @@ pub fn viewshed_window(
     is Some((x, y, w, h)) else {
     return @wasmio.fail_with(no_viewshed)
   }
-  @wasmio.write_i32s([x, y, w, h][:])
+  @wasmio.write_i32s([x, y, w, h])
 }
 
 ///|

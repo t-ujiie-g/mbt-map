@@ -26,10 +26,10 @@ let last_info : Ref[@formats.ArrowInfo] = Ref({
 /// as i32s at `output_addr`: their count, or minus an error message's length. The input stays.
 #export_name("pages")
 pub fn pages() -> Int32 {
-  let pages = @formats.arrow_packed_buffers(@wasmio.input_bytes()[:]) catch {
+  let pages = @formats.arrow_packed_buffers(@wasmio.input_bytes()) catch {
     e => return @wasmio.fail_with(e.message())
   }
-  @wasmio.write_i32s(pages[:])
+  @wasmio.write_i32s(pages)
 }
 
 ///|
@@ -72,7 +72,7 @@ pub fn info_out() -> Int32 {
   w.utf8(last_info.val.geometry)
   w.utf8(last_info.val.extension)
   w.utf8(last_info.val.geo)
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -92,7 +92,7 @@ pub fn write(flags : Int32) -> Int32 {
     number_text=@wasmio.host_number_to_text,
   )
   match written {
-    Ok(bytes) => @wasmio.write_bytes(bytes[:])
+    Ok(bytes) => @wasmio.write_bytes(bytes)
     Err(message) => @wasmio.fail_with(message)
   }
 }

@@ -43,8 +43,8 @@ fn TileProcessor::fill_layer(
         return false
       }
       self.fill.add_polygons(
-        g.coords[:],
-        g.ring_ends[:],
+        g.coords,
+        g.ring_ends,
         out,
         subdivide?=self.subdivision(@tess.fill_granularity(self.place.z)),
       )
@@ -142,8 +142,8 @@ fn TileProcessor::extrusion_layer(
         return false
       }
       self.extrusion.add_polygons(
-        g.coords[:],
-        g.ring_ends[:],
+        g.coords,
+        g.ring_ends,
         heights,
         out,
         extent=self.extent_of(layer),

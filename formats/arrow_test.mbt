@@ -63,9 +63,9 @@ test "write_arrow and read_arrow carry every geometry kind as WKB, in a stream a
   for file in [false, true] {
     let bytes = @formats.write_arrow(t, file~).unwrap()
     assert_eq(bytes[0:6] == b"ARROW1", file)
-    let (back, info) = @formats.read_arrow(bytes[:])
+    let (back, info) = @formats.read_arrow(bytes)
     // Nothing for the host to inflate in what is not compressed.
-    assert_eq(@formats.arrow_packed_buffers(bytes[:]), [])
+    assert_eq(@formats.arrow_packed_buffers(bytes), [])
     assert_eq(info.geometry, "geometry")
     assert_true(info.extension.contains("OGC:CRS84"))
     assert_true(info.geo.contains("\"primary_column\":\"geometry\""))
@@ -102,7 +102,7 @@ test "write_arrow's native geometry is GeoArrow's type for the rows' kind, a kin
   for c in cases {
     let t = arrow_sample(c.0)
     let bytes = @formats.write_arrow(t, native=true, file=true).unwrap()
-    let (back, _) = @formats.read_arrow(bytes[:])
+    let (back, _) = @formats.read_arrow(bytes)
     assert_eq(back.kinds, c.1)
     assert_eq(back.coords, t.coords)
     assert_eq(back.part_ends, t.part_ends)
@@ -127,7 +127,7 @@ test "a table without geometry has no geometry column, and an empty one reads ba
   assert_eq(back.length(), 2)
   assert_true(back.kinds is [NoGeometry, NoGeometry])
   let empty = @formats.write_arrow(@geom.Table::new(), file=true).unwrap()
-  assert_eq(@formats.read_arrow(empty[:]).0.length(), 0)
+  assert_eq(@formats.read_arrow(empty).0.length(), 0)
 }
 
 ///|
@@ -149,7 +149,7 @@ test "a geometry column is named apart from a property called geometry" {
 ///|
 test "read_arrow refuses what is no Arrow data, by where and why" {
   let message = (bytes : Bytes) => {
-    try @formats.read_arrow(bytes[:]) catch {
+    try @formats.read_arrow(bytes) catch {
       e => e.message()
     } noraise {
       _ => ""

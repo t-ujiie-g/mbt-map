@@ -6,7 +6,7 @@ fn number(s : String) -> Double {
   if t == "" {
     return 0.0
   }
-  @core.strconv_number(@utf8.encode(t)[:])
+  @core.strconv_number(@utf8.encode(t))
 }
 
 ///|

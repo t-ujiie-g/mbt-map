@@ -66,7 +66,7 @@ pub fn direct(
 #export_name("measure_path")
 pub fn measure_path(closed : Int32) -> Int32 {
   let coords = @wasmio.input_f64s()
-  @wasmio.write_f64s(wgs84.measure_path(coords[:], closed == 1))
+  @wasmio.write_f64s(wgs84.measure_path(coords, closed == 1))
 }
 
 ///|
@@ -75,7 +75,7 @@ pub fn measure_path(closed : Int32) -> Int32 {
 #export_name("densify")
 pub fn densify(step : Double) -> Int32 {
   let coords = @wasmio.input_f64s()
-  match wgs84.densify(coords[:], step, MAX_PATH_POINTS) {
+  match wgs84.densify(coords, step, MAX_PATH_POINTS) {
     Some(path) => @wasmio.write_f64s(FixedArray::from_array(path))
     None => @wasmio.fail_with("invalid path or too many points along it")
   }

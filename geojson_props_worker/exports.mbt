@@ -20,7 +20,7 @@ let properties : Ref[Array[(String, @style.Expr, @style.Expr)]] = Ref([])
 /// next `load`; 0, or -1 if they are malformed.
 #export_name("set_properties")
 pub fn set_properties() -> Int32 {
-  match @style.read_cluster_properties(@wasmio.input_bytes()[:]) {
+  match @style.read_cluster_properties(@wasmio.input_bytes()) {
     Some(p) => {
       properties.val = p
       0

@@ -32,7 +32,7 @@ let next_id : Ref[Int32] = Ref(0)
 #export_name("load")
 pub fn load() -> Int32 {
   let table = @formats.read_geojson(
-    @wasmio.input_bytes()[:],
+    @wasmio.input_bytes(),
     slow_number=@wasmio.input_number,
   ) catch {
     e => return @wasmio.fail_with(e.message())
@@ -65,7 +65,7 @@ pub fn columns_out(id : Int32) -> Int32 {
   for c in d.table.columns {
     w.utf8(c.name)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -142,7 +142,7 @@ pub fn search(
   @wasmio.clear_input()
   let out = []
   d.index().search(min_x, min_y, max_x, max_y, out)
-  @wasmio.write_i32s(out[:])
+  @wasmio.write_i32s(out)
 }
 
 ///|
@@ -161,7 +161,7 @@ pub fn nearest(
   @wasmio.clear_input()
   let out = []
   d.index().neighbors(x, y, out, max_results=k, max_distance~)
-  @wasmio.write_i32s(out[:])
+  @wasmio.write_i32s(out)
 }
 
 ///|
@@ -173,7 +173,7 @@ pub fn within(points : Int32, polygons : Int32) -> Int32 {
     return -1
   }
   @wasmio.clear_input()
-  @wasmio.write_i32s(@analysis.points_within(p.table, q.table, q.index())[:])
+  @wasmio.write_i32s(@analysis.points_within(p.table, q.table, q.index()))
 }
 
 ///|
@@ -191,7 +191,7 @@ pub fn nearest_pairs(
   }
   @wasmio.clear_input()
   @wasmio.write_i32s(
-    @analysis.nearest_pairs(p.table, q.index(), k~, max_distance~)[:],
+    @analysis.nearest_pairs(p.table, q.index(), k~, max_distance~),
   )
 }
 
@@ -211,7 +211,7 @@ pub fn grid(
   guard datasets.get(id) is Some(d) else { return -1 }
   @wasmio.clear_input()
   match @analysis.grid_count(d.table, min_x, min_y, max_x, max_y, cols, rows) {
-    Some(cells) => @wasmio.write_i32s(cells[:])
+    Some(cells) => @wasmio.write_i32s(cells)
     None => -1
   }
 }

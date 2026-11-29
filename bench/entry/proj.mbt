@@ -13,7 +13,7 @@ fn proj_crs(
   let slots = FixedArray::makei(@proj.DEFINITION_SLOTS, i => {
     f64_at(bytes, at + i * 8)
   })
-  match @proj.Definition::decode(slots[:]) {
+  match @proj.Definition::decode(slots) {
     Some(d) => @proj.Crs::new(d, trig~)
     None => None
   }

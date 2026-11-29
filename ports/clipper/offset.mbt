@@ -171,7 +171,7 @@ fn get_lowest_closed_path_info(paths : Array[Array[Point64]]) -> (Int32?, Bool) 
         continue
       }
       if a == @double.max_value {
-        a = area(path[:])
+        a = area(path)
         if a == 0.0 {
           break
         }

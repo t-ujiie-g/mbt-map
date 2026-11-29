@@ -28,3 +28,5 @@ import {
   "t-ujiie-g/tiff@0.1.0",
   "t-ujiie-g/trig@0.1.0",
 }
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

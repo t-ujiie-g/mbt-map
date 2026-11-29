@@ -75,7 +75,7 @@ pub fn Map::set_style(
     e => raise BadStyle(e)
   }
   let old = self.style
-  let index_of : @hashmap.HashMap[String, Int32] = @hashmap.HashMap([])
+  let index_of : @hashmap.HashMap[String, Int32] = HashMap([])
   for i, l in next.layers {
     index_of[l.id] = i
   }
@@ -86,7 +86,7 @@ pub fn Map::set_style(
     if !draws_from(next, s.id) {
       continue
     }
-    let tiles : @hashmap.HashMap[Int64, TileEntry] = @hashmap.HashMap([])
+    let tiles : @hashmap.HashMap[Int64, TileEntry] = HashMap([])
     if self.sources.search_by(o => o.source.id == s.id) is Some(at) {
       let before = self.sources[at]
       let reload = !before.source.same(s) || !same_layers(s, old, next)

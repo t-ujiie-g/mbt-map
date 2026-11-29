@@ -193,6 +193,6 @@ pub fn Globe::covering_tiles(
       stack.push((z + 1, (x << 1) + i % 2, (y << 1) + (i >> 1), inside))
     }
   }
-  let order = @core.stable_order(keys[:])
+  let order = @core.stable_order(keys)
   Array::makei(order.length(), i => found[order[i]])
 }

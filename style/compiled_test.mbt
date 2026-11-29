@@ -58,7 +58,7 @@ let compiled_style : String =
 
 ///|
 fn round_trip(s : @style.Style) -> @style.Style {
-  @style.Style::from_compiled(s.to_compiled()[:]) catch {
+  @style.Style::from_compiled(s.to_compiled()) catch {
     e => abort(e.message())
   }
 }
@@ -246,14 +246,14 @@ test "every expression and value kind survives write_expr and read_expr" {
   for e in exprs {
     let w = @core.ByteWriter::new()
     @style.write_expr(w, Some(e))
-    let r = @core.ByteReader::new(w.to_bytes()[:])
+    let r = @core.ByteReader::new(w.to_bytes())
     assert_eq(@style.read_expr(r), Some(e))
     assert_true(r.done())
   }
   let w = @core.ByteWriter::new()
   @style.write_expr(w, None)
   assert_eq(w.to_bytes(), b"\x00")
-  let r = @core.ByteReader::new(b"\x00"[:])
+  let r = @core.ByteReader::new(b"\x00")
   assert_eq(@style.read_expr(r), None)
   assert_true(r.done())
 }
@@ -271,20 +271,20 @@ test "read_expr refuses unknown tags, short input and huge counts" {
   for
     bad in [
       b"\x02"[:],
-      b"\x01\x63"[:],
-      b"\x01\x00\x09"[:],
-      b"\x01\x0c\x06\x03\x05"[:],
-      b"\x01\x16\x20\x00\x00\x00\x00"[:],
-      b"\x01\x0a\xff\xff\xff\x7f"[:],
+      b"\x01\x63",
+      b"\x01\x00\x09",
+      b"\x01\x0c\x06\x03\x05",
+      b"\x01\x16\x20\x00\x00\x00\x00",
+      b"\x01\x0a\xff\xff\xff\x7f",
       expr_bytes(Get("abc"))[:6],
-      expr_bytes(Call(NumberFormat, [Zoom]))[:],
-      expr_bytes(Call(Format, [Zoom, Zoom]))[:],
-      expr_bytes(Call(Split, [Zoom]))[:],
-      expr_bytes(Within([[[1.0, 2.0, 3.0]]]))[:],
-      expr_bytes(Within([[]]))[:],
-      expr_bytes(Distance([Line([])]))[:],
-      expr_bytes(Interpolate(Exponential(1.0), Rgb, Zoom, []))[:],
-      b"\x01\x19\x01\x00\x00\x00\x07"[:],
+      expr_bytes(Call(NumberFormat, [Zoom])),
+      expr_bytes(Call(Format, [Zoom, Zoom])),
+      expr_bytes(Call(Split, [Zoom])),
+      expr_bytes(Within([[[1.0, 2.0, 3.0]]])),
+      expr_bytes(Within([[]])),
+      expr_bytes(Distance([Line([])])),
+      expr_bytes(Interpolate(Exponential(1.0), Rgb, Zoom, [])),
+      b"\x01\x19\x01\x00\x00\x00\x07",
     ] {
     let r = @core.ByteReader::new(bad)
     @style.read_expr(r) |> ignore
@@ -294,29 +294,25 @@ test "read_expr refuses unknown tags, short input and huge counts" {
 
 ///|
 test "read_expr refuses more nodes or levels than a compiled expression may have" {
-  let wide = @style.Expr::All(
-    Array::make(@style.MAX_EXPR_NODES, @style.Expr::Zoom),
-  )
-  let r = @core.ByteReader::new(expr_bytes(wide)[:])
+  let wide = @style.Expr::All(Array::make(@style.MAX_EXPR_NODES, Zoom))
+  let r = @core.ByteReader::new(expr_bytes(wide))
   @style.read_expr(r) |> ignore
   assert_true(!r.ok())
-  let fits = @style.Expr::All(
-    Array::make(@style.MAX_EXPR_NODES - 1, @style.Expr::Zoom),
-  )
-  let r = @core.ByteReader::new(expr_bytes(fits)[:])
+  let fits = @style.Expr::All(Array::make(@style.MAX_EXPR_NODES - 1, Zoom))
+  let r = @core.ByteReader::new(expr_bytes(fits))
   assert_eq(@style.read_expr(r), Some(fits))
   let mut deep : @style.Expr = Zoom
   for _ in 0..<(4 * @style.MAX_EXPR_DEPTH + 1) {
     deep = Not(deep)
   }
-  let r = @core.ByteReader::new(expr_bytes(deep)[:])
+  let r = @core.ByteReader::new(expr_bytes(deep))
   @style.read_expr(r) |> ignore
   assert_true(!r.ok())
   let mut ok : @style.Expr = Zoom
   for _ in 0..<(4 * @style.MAX_EXPR_DEPTH) {
     ok = Not(ok)
   }
-  let r = @core.ByteReader::new(expr_bytes(ok)[:])
+  let r = @core.ByteReader::new(expr_bytes(ok))
   assert_eq(@style.read_expr(r), Some(ok))
 }
 
@@ -325,7 +321,7 @@ test "from_compiled refuses truncated or trailing bytes" {
   let bytes = @style.Style::parse(compiled_style).to_compiled()
   let n = bytes.length()
   let longer = Bytes::makei(n + 1, i => if i < n { bytes[i] } else { b'\x00' })
-  for bad in [bytes[:n - 1], b"\x01\x00\x00\x00"[:], longer[:]] {
+  for bad in [bytes[:n - 1], b"\x01\x00\x00\x00", longer] {
     let refused = try @style.Style::from_compiled(bad) catch {
       Invalid(_, ..) => true
       _ => false

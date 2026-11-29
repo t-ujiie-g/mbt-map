@@ -270,7 +270,7 @@ fn fgb_table(
     max_visits: bytes.length(),
   }
   let fail = (pos, m) => raise Invalid(format="FlatGeobuf", pos~, m)
-  if bytes.length() < 12 || bytes[:3] != fgb_magic[:] {
+  if bytes.length() < 12 || bytes[:3] != fgb_magic {
     fail(0, "not a FlatGeobuf file")
   }
   let length = p.u32(8)
@@ -339,13 +339,7 @@ fn fgb_table(
       fail(pos, m)
     }
     p.used += p.shapes.points()
-    p.shapes.emit(
-      out,
-      p.props,
-      None,
-      id=Some(@geom.Num(id.to_double())),
-      max_cells~,
-    )
+    p.shapes.emit(out, p.props, None, id=Some(Num(id.to_double())), max_cells~)
     if out.cells() > max_cells.to_int64() {
       fail(at, "too many property cells")
     }
@@ -509,25 +503,25 @@ fn Fgb::properties(self : Fgb, at : Int32, end : Int32) -> Unit {
         let v = self.u8(at)
         (@geom.Num((if v >= 128 { v - 256 } else { v }).to_double()), 1)
       }
-      1 => (@geom.Num(self.u8(at).to_double()), 1)
-      2 => (@geom.Bool(self.u8(at) != 0), 1)
+      1 => (Num(self.u8(at).to_double()), 1)
+      2 => (Bool(self.u8(at) != 0), 1)
       3 => {
         let v = self.u16(at)
-        (@geom.Num((if v >= 0x8000 { v - 0x10000 } else { v }).to_double()), 2)
+        (Num((if v >= 0x8000 { v - 0x10000 } else { v }).to_double()), 2)
       }
-      4 => (@geom.Num(self.u16(at).to_double()), 2)
-      5 => (@geom.Num(self.u32(at).to_double()), 4)
-      6 => (@geom.Num(self.u32(at).reinterpret_as_uint().to_double()), 4)
-      7 => (@geom.Num(self.u64(at).reinterpret_as_int64().to_double()), 8)
-      8 => (@geom.Num(self.u64(at).to_double()), 8)
+      4 => (Num(self.u16(at).to_double()), 2)
+      5 => (Num(self.u32(at).to_double()), 4)
+      6 => (Num(self.u32(at).reinterpret_as_uint().to_double()), 4)
+      7 => (Num(self.u64(at).reinterpret_as_int64().to_double()), 8)
+      8 => (Num(self.u64(at).to_double()), 8)
       9 =>
         (
-          @geom.Num(
+          Num(
             Float::reinterpret_from_uint(self.u32(at).reinterpret_as_uint()).to_double(),
           ),
           4,
         )
-      10 => (@geom.Num(self.f64(at)), 8)
+      10 => (Num(self.f64(at)), 8)
       11 | 12 | 13 | 14 => {
         let n = self.u32(at)
         if n < 0 || n > self.b.length() - at - 4 {
@@ -539,7 +533,7 @@ fn Fgb::properties(self : Fgb, at : Int32, end : Int32) -> Unit {
         } else {
           self.text(at + 4, n)
         }
-        (@geom.Str(v), 4 + n)
+        (Str(v), 4 + n)
       }
       t => {
         self.fail(at, "unknown column type \{t}")

@@ -307,7 +307,7 @@ fn y_order(s : LabelSet, angle : Double) -> FixedArray[Int32] {
     let y = (sin * at(i, LABEL_X) + cos * at(i, LABEL_Y) + 0.5).floor()
     y * 16777216.0 - at(i, LABEL_FEATURE)
   })
-  @core.stable_order(keys[:])
+  @core.stable_order(keys)
 }
 
 ///|

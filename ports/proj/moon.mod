@@ -17,3 +17,5 @@ license = "Apache-2.0 AND MIT"
 keywords = [ "proj", "projection", "crs", "epsg", "gis" ]
 
 description = "Map projections and datum shifts in MoonBit, a port of proj4js 2.22.0"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

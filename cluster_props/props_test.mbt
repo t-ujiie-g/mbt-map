@@ -1,6 +1,6 @@
 ///|
 fn points_table(text : String) -> @geom.Table {
-  @formats.read_geojson(@utf8.encode(text)[:]) catch {
+  @formats.read_geojson(@utf8.encode(text)) catch {
     e => abort(e.message())
   }
 }

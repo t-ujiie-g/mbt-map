@@ -171,7 +171,7 @@ test "decode reads the slots mbt-map's FORMATS.md lays out and refuses others" {
   for i in 30..<34 {
     s[i] = 0.0
   }
-  let d = @proj.Definition::decode(s[:]).unwrap()
+  let d = @proj.Definition::decode(s).unwrap()
   assert_true(d.proj is Lcc && d.towgs84.length() == 7 && d.zone == 0)
   let l93 = @proj.Crs::new(d).unwrap()
   assert_true(
@@ -183,17 +183,17 @@ test "decode reads the slots mbt-map's FORMATS.md lays out and refuses others" {
   )
   assert_true(@proj.Definition::decode(s[:33]) is None)
   s[4] = 2.0
-  assert_true(@proj.Definition::decode(s[:]) is None)
+  assert_true(@proj.Definition::decode(s) is None)
   s[4] = 3.5
-  assert_true(@proj.Definition::decode(s[:]) is None)
+  assert_true(@proj.Definition::decode(s) is None)
   s[4] = 0.0
   s[0] = 27.0
-  assert_true(@proj.Definition::decode(s[:]) is None)
+  assert_true(@proj.Definition::decode(s) is None)
   s[0] = 1.5
-  assert_true(@proj.Definition::decode(s[:]) is None)
+  assert_true(@proj.Definition::decode(s) is None)
   s[0] = 4.0
   s[13] = -1.0
-  assert_true(@proj.Crs::new(@proj.Definition::decode(s[:]).unwrap()) is None)
+  assert_true(@proj.Crs::new(@proj.Definition::decode(s).unwrap()) is None)
 }
 
 ///|

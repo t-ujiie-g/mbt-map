@@ -351,7 +351,7 @@ test "Diff::read reads docs/dev/FORMATS.md's GeoJSON diff after its features" {
     None,
   ])
   let bytes = w.to_bytes()
-  let d = @tiler.Diff::read(bytes[:], added, [1, 3]).unwrap()
+  let d = @tiler.Diff::read(bytes, added, [1, 3]).unwrap()
   assert_eq(
     (d.remove_all, d.remove, d.add),
     (true, [Some(Num(1.0)), None], [1]),
@@ -369,13 +369,13 @@ test "Diff::read reads docs/dev/FORMATS.md's GeoJSON diff after its features" {
   )
   assert_eq((d.update[1].id, d.update[1].geometry), (Some(Bool(true)), None))
   // Features left over or missing, and bytes cut short or left over, are refused.
-  assert_true(@tiler.Diff::read(bytes[:], added, [1, 2, 3]) is None)
-  assert_true(@tiler.Diff::read(bytes[:], added, [1]) is None)
+  assert_true(@tiler.Diff::read(bytes, added, [1, 2, 3]) is None)
+  assert_true(@tiler.Diff::read(bytes, added, [1]) is None)
   assert_true(
     @tiler.Diff::read(bytes[:bytes.length() - 1], added, [1, 3]) is None,
   )
   let longer = [..bytes, b'\x00']
   assert_true(
-    @tiler.Diff::read(Bytes::from_array(longer)[:], added, [1, 3]) is None,
+    @tiler.Diff::read(Bytes::from_array(longer), added, [1, 3]) is None,
   )
 }

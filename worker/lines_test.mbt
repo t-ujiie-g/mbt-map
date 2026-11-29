@@ -8,8 +8,8 @@ test "dashed lines pack their distances and share buffers only with dashed lines
     #|   "paint": {"line-dasharray": [2, 1]}},
     #|  {"id": "dots", "type": "line", "source": "a", "source-layer": "line",
     #|   "paint": {"line-dasharray": [1, 1]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -52,8 +52,8 @@ test "lines dashed by feature pack their patterns at the tile's zoom and either 
     #|   "paint": {"line-dasharray": ["step", ["zoom"], ["literal", [1, 1]], 14, ["case", ["has", "k"], ["literal", [4, 4]], ["literal", [-1]]], 15, ["literal", [3]]]}},
     #|  {"id": "plain", "type": "line", "source": "a", "source-layer": "line",
     #|   "paint": {"line-dasharray": [2, 1]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -103,8 +103,8 @@ test "gradient lines pack their progress, rows and line metrics" {
     #|  {"id": "plain", "type": "line", "source": "g"},
     #|  {"id": "ramp", "type": "line", "source": "g",
     #|   "paint": {"line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#000", 1, "#fff"]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("g", tile[:], 1))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("g", tile, 1))
   let bs = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(bs, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)
@@ -153,8 +153,8 @@ test "offset lines pack their offset normals and share buffers only with offset 
     #|   "paint": {"line-offset": -2}},
     #|  {"id": "right", "type": "line", "source": "a", "source-layer": "line",
     #|   "paint": {"line-offset": ["get", "k"]}}]}
-  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style)[:])
-  assert_true(p.process("a", sample_tile()[:], 14))
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  assert_true(p.process("a", sample_tile(), 14))
   let b = p.out.to_bytes()[:]
   let entry = (k : Int32, w : Int32) => {
     u32_at(b, 4 + (k * @worker.LAYER_ENTRY_WORDS + w) * 4)

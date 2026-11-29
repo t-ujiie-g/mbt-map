@@ -794,10 +794,7 @@ test "translations may follow the zoom, as MapLibre's legacy functions convert t
   assert_eq(@style.translate_at(e, 13.0, none), (0.0, 0.0))
   assert_eq(@style.translate_at(e, 15.0, none), (-1.0, -1.0))
   assert_eq(@style.translate_at(e, 18.0, none), (-2.0, -2.0))
-  assert_eq(
-    @style.translate_at(@style.Expr::Lit(Num(1.0)), 0.0, none),
-    (0.0, 0.0),
-  )
+  assert_eq(@style.translate_at(Lit(Num(1.0)), 0.0, none), (0.0, 0.0))
 }
 
 ///|

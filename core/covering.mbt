@@ -165,7 +165,7 @@ pub fn Transform::covering_tiles(
     }
   }
   // `stable_order` rather than a sort instantiated for the tile type (bundle size).
-  stable_order(distances[:]).iter().map(i => tiles[i]).to_array()
+  stable_order(distances).iter().map(i => tiles[i]).to_array()
 }
 
 ///|

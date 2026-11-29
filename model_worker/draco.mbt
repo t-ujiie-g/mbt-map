@@ -9,5 +9,5 @@ pub fn draco_decode() -> Int32 {
     return -1
   }
   guard mesh.to_bytes() is Some(out) else { return -2 }
-  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes()[:])
+  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes())
 }

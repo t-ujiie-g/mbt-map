@@ -39,7 +39,7 @@ pub fn load_dem(
     3 => { r, g, b, base, gsi: false, }
     _ => return -1
   }
-  let elev = @raster.elevations(input[:], unpack)
+  let elev = @raster.elevations(input, unpack)
   let id = next_id.val
   next_id.val += 1
   grids[id] = @analysis.Grid::new(elev, width, height, res_x, res_y)
@@ -88,7 +88,7 @@ pub fn grid_hillshade(
   z : Double,
 ) -> Int32 {
   guard grids.get(id) is Some(g) else { return -1 }
-  @wasmio.write_bytes(g.hillshade(trig, azimuth~, altitude~, z~)[:])
+  @wasmio.write_bytes(g.hillshade(trig, azimuth~, altitude~, z~))
 }
 
 ///|

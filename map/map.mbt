@@ -219,7 +219,7 @@ pub fn Map::new(
   let sources : Array[SourceTiles] = []
   for i, s in style.sources {
     if draws_from(style, s.id) {
-      sources.push({ index: i, source: s, tiles: @hashmap.HashMap([]), })
+      sources.push({ index: i, source: s, tiles: HashMap([]), })
     }
   }
   guard @render_webgl2.Renderer::new(canvas) is Some(renderer) else {
@@ -242,12 +242,12 @@ pub fn Map::new(
     workers: [],
     failed_workers: [],
     next_worker: 0,
-    requests: @hashmap.HashMap([]),
+    requests: HashMap([]),
     next_request: 0,
     frame: -1,
     frame_count: 0,
     idle_fired: false,
-    listeners: @hashmap.HashMap([]),
+    listeners: HashMap([]),
     moving: false,
     animation: None,
     input_event: no_event(),
@@ -263,7 +263,7 @@ pub fn Map::new(
     cleanups: [],
     destroyed: false,
     has_labels: style.layers.iter().any(l => l.kind is Symbol),
-    targets: @hashmap.HashMap([]),
+    targets: HashMap([]),
     content_version: 0,
     atlas: @label.Atlas::new(
       @render_webgl2.ATLAS_SIZE,
@@ -271,7 +271,7 @@ pub fn Map::new(
     ),
     atlas_full: false,
     glyphs: @label.GlyphStore::new(),
-    fonts: @hashmap.HashMap([]),
+    fonts: HashMap([]),
     tile_fonts: [],
     labels_dirty: false,
     dem_version: 0,
@@ -279,17 +279,17 @@ pub fn Map::new(
     placed_at: 0.0,
     placement_round: 0,
     grid: @label.Grid::new(0.0, 0.0),
-    drawn: @hashmap.HashMap([]),
-    waiting: @hashmap.HashMap([]),
+    drawn: HashMap([]),
+    waiting: HashMap([]),
     ranges_waiting: 0,
     transform_request: no_transform(),
     next_query: 0,
     window: None,
-    feature_states: @hashmap.HashMap([]),
-    images: @hashmap.HashMap([]),
-    missing_images: @hashset.HashSet([]),
+    feature_states: HashMap([]),
+    images: HashMap([]),
+    missing_images: HashSet([]),
     on_missing_image: _ => (),
-    changed_images: @hashset.HashSet([]),
+    changed_images: HashSet([]),
     images_loading: false,
     images_held: false,
     ramps: [],

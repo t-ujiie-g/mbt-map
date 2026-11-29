@@ -163,7 +163,10 @@ fn ring_box(r : Array[Double]) -> (Double, Double, Double, Double) {
 /// Turf's `orderByArea` and `groupNestedRings`, None past `MAX_NESTING_TESTS`.
 /// A ring reaching out of another's box is not inside it, which skips Turf's
 /// point tests with the same answer.
-fn nest(rings : Array[Array[Double]], trig : Trig) -> Array[Array[Int32]]? {
+fn nest(
+  rings : Array[Array[Double]],
+  trig : @core.Trig,
+) -> Array[Array[Int32]]? {
   let count = rings.length()
   let areas = rings.map(r => {
     @core.turf_ring_area(trig, r, 0, r.length() / 2).abs()
@@ -238,7 +241,7 @@ pub fn isobands(
   t : @geom.Table,
   breaks : Array[Double],
   z_property : String,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
   number_text~ : (Double) -> String = Double::to_string,
 ) -> @geom.Table? {
   guard breaks_ok(breaks) && grid_of(t, z_property) is Some(g) else {

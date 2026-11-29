@@ -14,7 +14,7 @@ Where things stand, decisions and open issues. The development history before th
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
 - **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
-- **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告の採用と `moon prove` の試験導入は範囲をユーザーと確認してから。
+- **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -88,7 +88,16 @@ padding の段階が足したもの（`core`・`globe`・`map`・`bundle/main`�
 - スクリプトモード（`moon run x.mbtx`）は動くようになった（import はファイルの先頭に書く）。自動化は Node のまま（ブラウザと npm を動かすため）。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1027、wasm-gc 1040、js 1087、native 1027）、npm のテスト 479 と大きさ、bench のテスト 23、pack test。
 
-**調べたこと（採用はユーザーと確認してから）**
+**2：既定で切られている警告の採用（2026-11-29、範囲はユーザーと確認）**
+
+- 全モジュールの `moon.mod` に `warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"` を入れた（モジュール単位で効く。`moon check --deny-warn` と CI がそのまま見る）。
+- 直したもの：不要な `[:]` 649 か所（`moon fix` が 118、残りは「編集後のテキストが合わない」で飛ばされたので報告位置から機械的に外した。うち約 7 割はテスト）、不要なパッケージ修飾 60 か所（`@geom.`・`@hashmap.` など）、ローカルの `using` 6 か所（`Trig` → `@core.Trig`、rabbita の `Cmd`・`Emit` → `@cmd.`）。
+- 門にしなかったもの：`unused_default_value`・`unused_optional_argument`。テストからの呼び出しを数えないので、白箱テストが使う上限の引数（`max_candidates`、`budget` など）や既定値まで挙げる。一度だけ手で見て、テストも含めて誰も使っていない既定値 9 か所だけ外した（`tiler` の `metrics`、`worker/packed.mbt` の `extent`、`bench/entry` の `tree`）。`prefer_readonly_array`・`unqualified_record`・`missing_doc` は入れていない。
+- `moon prove` の試験導入は見送り（ユーザー判断。rc1 の制約が外れてから見直す）。スタイルの JSON の深さ 128 はそのまま（同）。
+- `.mbti` の差分なし。大きさ（`bench/results/npm-size.json`）：動いたのは 4 行だけで、GeoJSON ワーカー 38,528 → 38,472 B、surfaces 29,270 → 29,227 B、viewshed -5 B、式つき GeoJSON ワーカー +1 B。`mbt-map` と表示ワーカーは 1 B も変わらないので、描画のベンチは取り直していない。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1027、wasm-gc 1040、js 1087、native 1027）、npm のテスト 479 と大きさ、bench のテスト 23、pack test、ゴールデン 52 個すべて。
+
+**調べたこと**
 
 - 既定で切られている警告を全部入れると（`--warn-list +a`、wasm-gc / js）：`unnecessary_view_op` 686 / 600、`unqualified_record` 275 / 310、`missing_doc` 216 / 240、`missing_invariant`・`missing_reasoning` 各 177 / 189（証明用）、`unnecessary_annotation` 54 / 99、`unused_default_value` 38 / 35、`prefer_readonly_array` 20 / 18、`unused_optional_argument` 16 / 13、`unqualified_local_using` 6 / 10。`pending_deprecated`（次に非推奨になる API）は 0 件。
 - `moon prove`（実験的。Why3 は同梱、z3 はこの Mac にある）：`moon.pkg` に `proof_enabled = true` を書いたパッケージの、契約（`where { proof_require: …, proof_ensure: … }`）のある関数だけを証明する。rc1 で試したこと：整数の式・`FixedArray` の添字（範囲が証明の義務になる）・不変条件つきの `for` は通る。契約つきの関数の本体では `Double`、ビット演算（`|`・`<<`）、途中の `return` が使えない。整数は無限精度として扱うので桁あふれは見ない。pbf / mvt のデコードや `wasmio`（ビット演算と生のアドレス）、幾何（`Double`）にはまだ当てられない。

@@ -259,7 +259,7 @@ pub fn write_i32s(values : ArrayView[Int32]) -> Int32 {
 /// Writes `message` as UTF-8 to the output; returns minus its length, or -2
 /// without memory.
 pub fn fail_with(message : String) -> Int32 {
-  let n = write_bytes(@utf8.encode(message)[:])
+  let n = write_bytes(@utf8.encode(message))
   if n < 0 {
     n
   } else {

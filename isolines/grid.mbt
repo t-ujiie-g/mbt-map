@@ -2,9 +2,6 @@
 // and @turf/bbox (MIT License, Copyright (c) 2017 TurfJS). See NOTICE.
 
 ///|
-using @core {type Trig}
-
-///|
 /// Most Point rows `isolines` and `isobands` take (AGENTS.md §8.2).
 pub const MAX_GRID_POINTS : Int32 = 4_194_304
 

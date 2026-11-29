@@ -53,7 +53,7 @@ fn deviation(
 ///|
 fn tri(coords : Array[Int32], holes~ : Array[Int32] = []) -> Array[Int32] {
   let out = []
-  Earcut::new().triangulate(coords[:], holes[:], out)
+  Earcut::new().triangulate(coords, holes, out)
   out
 }
 
@@ -68,7 +68,7 @@ test "a square with a hole covers exactly the ring between them" {
   let coords = [0, 0, 100, 0, 100, 100, 0, 100, 20, 20, 80, 20, 80, 80, 20, 80]
   let t = tri(coords, holes=[4])
   assert_eq(t.length(), 8 * 3)
-  assert_eq(deviation(coords[:], [4][:], t[:]), 0.0)
+  assert_eq(deviation(coords, [4], t), 0.0)
 }
 
 ///|
@@ -78,7 +78,7 @@ test "degenerate input yields no triangles" {
   // Collinear points have no area.
   let line = [0, 0, 5, 5, 10, 10]
   assert_eq(tri(line), [])
-  assert_eq(deviation(line[:], [][:], [][:]), 0.0)
+  assert_eq(deviation(line, [], []), 0.0)
 }
 
 ///|
@@ -93,7 +93,7 @@ test "large polygons use the z-order hash and stay exact" {
   }
   let t = tri(coords)
   assert_eq(t.length(), (200 - 2) * 3)
-  assert_true(deviation(coords[:], [][:], t[:]) < 1.0e-12)
+  assert_true(deviation(coords, [], t) < 1.0e-12)
 }
 
 ///|
@@ -101,8 +101,8 @@ test "an instance can be reused across polygons" {
   let e = Earcut::new()
   let a = []
   let b = []
-  e.triangulate([0, 0, 10, 0, 10, 10, 0, 10][:], [][:], a)
-  e.triangulate([10, 0, 0, 50, 60, 60, 70, 10][:], [][:], b)
+  e.triangulate([0, 0, 10, 0, 10, 10, 0, 10], [], a)
+  e.triangulate([10, 0, 0, 50, 60, 60, 70, 10], [], b)
   assert_eq(a.length(), 6)
   assert_eq(b, [1, 0, 3, 1, 3, 2])
 }

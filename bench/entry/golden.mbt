@@ -52,9 +52,7 @@ fn feature_json(layer : @mvt.Layer, i : Int32) -> Json raise {
 #export_name("tile_to_json")
 pub fn tile_to_json(bytes : Bytes) -> String {
   let layers : Map[String, Json] = Map([])
-  let tile = @mvt.Tile::parse(bytes[:]) catch {
-    e => return "error: \{Repr(e)}"
-  }
+  let tile = @mvt.Tile::parse(bytes) catch { e => return "error: \{Repr(e)}" }
   // Assigning in order keeps each name's first position and last layer, like a JS object.
   for layer in tile.layers {
     let features = []

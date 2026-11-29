@@ -8,9 +8,9 @@ let zstd_text : String = "the quick brown fox jumps over the lazy dog; the quick
 ///|
 test "decompress inflates a compressed block of Huffman literals and sequences" {
   let want = @utf8.encode(zstd_text)
-  assert_eq(@zstd.decompress(zstd_packed[:]), Some(want))
-  assert_eq(@zstd.decompress(zstd_packed[:], limit=want.length()), Some(want))
-  assert_true(@zstd.decompress(zstd_packed[:], limit=want.length() - 1) is None)
+  assert_eq(@zstd.decompress(zstd_packed), Some(want))
+  assert_eq(@zstd.decompress(zstd_packed, limit=want.length()), Some(want))
+  assert_true(@zstd.decompress(zstd_packed, limit=want.length() - 1) is None)
 }
 
 ///|
@@ -25,14 +25,14 @@ test "decompress takes raw and RLE blocks, sequences that repeat, checksums and 
   assert_eq(run.length(), 300)
   assert_true(run.iter().all(b => b == b'z'))
   let summed : Bytes = b"\x28\xb5\x2f\xfd\x24\x17\x65\x00\x00\x30\x68\x65\x6c\x6c\x6f\x20\x01\x00\x99\x4b\x11\x17\x5e\xae\x0d"
-  assert_eq(@zstd.decompress(summed[:]), Some(b"hello hello hello hello"))
+  assert_eq(@zstd.decompress(summed), Some(b"hello hello hello hello"))
   // Two frames, a skippable one between them.
   let skippable : Bytes = b"\x50\x2a\x4d\x18\x02\x00\x00\x00\x09\x09"
   let joined = Bytes::from_array(
     summed.to_array() + skippable.to_array() + summed.to_array(),
   )
   assert_eq(
-    @zstd.decompress(joined[:]),
+    @zstd.decompress(joined),
     Some(b"hello hello hello hellohello hello hello hello"),
   )
   assert_eq(@zstd.decompress(b""), Some(b""))
@@ -57,7 +57,7 @@ test "decompress refuses another magic, a dictionary, and frames that are cut or
     for flip in [1, 0x80, 0xff] {
       let damaged = bytes.copy()
       damaged[i] = (damaged[i].to_int() ^ flip).to_byte()
-      match @zstd.decompress(Bytes::from_array(damaged)[:], limit=4096) {
+      match @zstd.decompress(Bytes::from_array(damaged), limit=4096) {
         Some(out) => assert_true(out.length() <= 4096)
         None => ()
       }

@@ -17,3 +17,5 @@ description = "Maps and WebGIS for MoonBit web apps: a typed API over the mbt-ma
 supported_targets = "js"
 
 preferred_target = "js"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

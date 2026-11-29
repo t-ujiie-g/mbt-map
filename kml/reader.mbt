@@ -281,7 +281,7 @@ fn Reader::charge(self : Reader, cells : Int64) -> Bool {
 /// The table, or the limit it passed.
 fn Reader::finish(self : Reader) -> @geom.Table raise @xml.XmlError {
   if self.limit is Some(m) {
-    raise @xml.Limit(m)
+    raise Limit(m)
   }
   self.out.finish()
 }

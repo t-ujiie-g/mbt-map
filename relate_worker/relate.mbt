@@ -123,7 +123,7 @@ pub fn relate_pairs(len_a : Int32, code : Int32, pattern : Int32) -> Int32 {
     None
   }
   match pairs(k.a, k.b, code, pattern, index=k.index()) {
-    Ok(out) => @wasmio.write_i32s(out[:])
+    Ok(out) => @wasmio.write_i32s(out)
     Err(why) => @wasmio.fail_with(why)
   }
 }
@@ -254,7 +254,7 @@ pub fn relate_matrix(len_a : Int32, i : Int32, j : Int32) -> Int32 {
       for k in 0..<9 {
         bytes[k] = s[k].to_int().to_byte()
       }
-      @wasmio.write_bytes(Bytes::from_array(bytes)[:])
+      @wasmio.write_bytes(Bytes::from_array(bytes))
     }
     None => @wasmio.fail_with(unrelated(i, j))
   }

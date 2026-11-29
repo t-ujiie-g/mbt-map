@@ -32,9 +32,9 @@ pub fn read_esri(pbf : Int32) -> Int32 {
   let input = @wasmio.input_bytes()
   let (table, exceeded) = try {
     if pbf == 1 {
-      @formats.read_esri_pbf(input[:])
+      @formats.read_esri_pbf(input)
     } else {
-      @formats.read_esri_json(input[:], slow_number=@wasmio.input_number)
+      @formats.read_esri_json(input, slow_number=@wasmio.input_number)
     }
   } catch {
     e => return @wasmio.fail_with(e.message())
@@ -70,5 +70,5 @@ pub fn ids_out() -> Int32 {
   for id in last_ids {
     @geom.write_prop(w, id)
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }

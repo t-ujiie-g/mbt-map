@@ -5,20 +5,20 @@ fn square(x : Int64, y : Int64, s : Int64) -> Array[@clipper.Point64] {
 
 ///|
 fn total_area(paths : Array[Array[@clipper.Point64]]) -> Double {
-  paths.fold(init=0.0, (s, p) => s + @clipper.area(p[:]))
+  paths.fold(init=0.0, (s, p) => s + @clipper.area(p))
 }
 
 ///|
 test "area is signed by orientation and point_in_polygon tells on, in and out" {
   let s = square(0L, 0L, 10L)
-  assert_eq(@clipper.area(s[:]), 100.0)
+  assert_eq(@clipper.area(s), 100.0)
   let r = s.copy()
   r.rev_in_place()
-  assert_eq(@clipper.area(r[:]), -100.0)
+  assert_eq(@clipper.area(r), -100.0)
   assert_eq(@clipper.area(s[:2]), 0.0)
-  assert_eq(@clipper.point_in_polygon({ x: 5L, y: 5L, }, s[:]), IsInside)
-  assert_eq(@clipper.point_in_polygon({ x: 10L, y: 5L, }, s[:]), IsOn)
-  assert_eq(@clipper.point_in_polygon({ x: 11L, y: 5L, }, s[:]), IsOutside)
+  assert_eq(@clipper.point_in_polygon({ x: 5L, y: 5L, }, s), IsInside)
+  assert_eq(@clipper.point_in_polygon({ x: 10L, y: 5L, }, s), IsOn)
+  assert_eq(@clipper.point_in_polygon({ x: 11L, y: 5L, }, s), IsOutside)
 }
 
 ///|
@@ -92,12 +92,12 @@ test "execute_tree nests holes under their outer polygons" {
   )
   let outer = root.children[0]
   assert_eq(
-    (outer.level(), outer.is_hole(), @clipper.area(outer.polygon[:])),
+    (outer.level(), outer.is_hole(), @clipper.area(outer.polygon)),
     (1, false, 100.0),
   )
   let inner = outer.children[0]
   assert_eq(
-    (inner.level(), inner.is_hole(), @clipper.area(inner.polygon[:])),
+    (inner.level(), inner.is_hole(), @clipper.area(inner.polygon)),
     (2, true, -36.0),
   )
   let island = inner.children[0]

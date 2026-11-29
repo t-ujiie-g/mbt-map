@@ -25,7 +25,7 @@ fn unhex_text(s : String) -> Bytes {
   let ascii = Bytes::from_array(
     s.iter().map(c => c.to_int().to_byte()).to_array(),
   )
-  unhex(ascii[:], 0, ascii.length()).unwrap()
+  unhex(ascii, 0, ascii.length()).unwrap()
 }
 
 ///|
@@ -41,7 +41,7 @@ fn fgb_error(f : () -> @geom.Table raise ReadError) -> String? {
 
 ///|
 test "read_flatgeobuf reads flatgeobuf's own file" {
-  let t = read_flatgeobuf(two_features[:])
+  let t = read_flatgeobuf(two_features)
   assert_eq(t.kinds, [Point, Polygon])
   assert_eq(t.ids, [Some(Num(0)), Some(Num(1))])
   assert_eq(t.coords, [139.5, 35.25, 0, 0, 2, 0, 2, 2, 0, 0])
@@ -62,10 +62,10 @@ test "read_flatgeobuf reads flatgeobuf's own file" {
 
 ///|
 test "read_flatgeobuf numbers features by the ids given" {
-  let t = read_flatgeobuf(two_features[:], ids=[5, 9])
+  let t = read_flatgeobuf(two_features, ids=[5, 9])
   assert_eq(t.ids, [Some(Num(5)), Some(Num(9))])
   assert_eq(
-    fgb_error(() => read_flatgeobuf(two_features[:], ids=[5])),
+    fgb_error(() => read_flatgeobuf(two_features, ids=[5])),
     Some("more features than ids"),
   )
 }
@@ -75,14 +75,14 @@ test "read_flatgeobuf refuses what is not a whole FlatGeobuf file" {
   let bad = two_features.to_array()
   bad[0] = b'g'
   assert_true(
-    fgb_error(() => read_flatgeobuf(Bytes::from_array(bad)[:])) ==
+    fgb_error(() => read_flatgeobuf(Bytes::from_array(bad))) ==
     Some("not a FlatGeobuf file"),
   )
   let small = two_features.to_array()
   small[8] = b'\x00'
   small[9] = b'\x00'
   assert_true(
-    fgb_error(() => read_flatgeobuf(Bytes::from_array(small)[:])) ==
+    fgb_error(() => read_flatgeobuf(Bytes::from_array(small))) ==
     Some("invalid header size"),
   )
   assert_true(
@@ -98,7 +98,7 @@ test "read_flatgeobuf refuses what is not a whole FlatGeobuf file" {
 ///|
 test "read_flatgeobuf caps its points" {
   assert_true(
-    fgb_error(() => fgb_table(two_features[:], None, 2, 100)) ==
+    fgb_error(() => fgb_table(two_features, None, 2, 100)) ==
     Some("too many points"),
   )
 }
@@ -116,17 +116,17 @@ test "fgb_tree_bytes counts flatgeobuf's packed R-tree" {
 
 ///|
 test "base64 pads as RFC 4648 does" {
-  assert_eq(base64(b""[:]), "")
-  assert_eq(base64(b"f"[:]), "Zg==")
-  assert_eq(base64(b"fo"[:]), "Zm8=")
-  assert_eq(base64(b"foo"[:]), "Zm9v")
-  assert_eq(base64(b"\xfb\xff"[:]), "+/8=")
+  assert_eq(base64(b""), "")
+  assert_eq(base64(b"f"), "Zg==")
+  assert_eq(base64(b"fo"), "Zm8=")
+  assert_eq(base64(b"foo"), "Zm9v")
+  assert_eq(base64(b"\xfb\xff"), "+/8=")
 }
 
 ///|
 fn fgb_over(b : Bytes, names : Array[String], types : Array[Int32]) -> Fgb {
   {
-    b: b[:],
+    b,
     base: 0,
     error: None,
     names,

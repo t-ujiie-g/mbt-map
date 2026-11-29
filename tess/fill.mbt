@@ -193,7 +193,7 @@ fn FillTessellator::add_polygon(
   }
   let tris = self.triangles
   tris.clear()
-  self.earcut.triangulate(flat[:], holes[:], tris)
+  self.earcut.triangulate(flat, holes, tris)
   let base = out.num_vertices()
   for v in flat {
     out.vertices.push(v)
@@ -240,7 +240,7 @@ fn FillTessellator::add_subdivided(
     ends.push(h)
   }
   ends.push(self.flat.length() / 2)
-  if !s.subdivide_polygon(self.flat[:], ends[:], granularity, canonical=tile) {
+  if !s.subdivide_polygon(self.flat, ends, granularity, canonical=tile) {
     return
   }
   let base = out.num_vertices()

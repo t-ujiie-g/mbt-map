@@ -22,3 +22,5 @@ import {
 supported_targets = "js"
 
 preferred_target = "js"
+
+warnings = "+unnecessary_view_op+unnecessary_annotation+unqualified_local_using"

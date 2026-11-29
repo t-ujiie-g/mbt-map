@@ -237,7 +237,7 @@ fn Csv::geometry_cell(self : Csv, i : Int32, wkt : Wkt, wkb : Wkb) -> Shapes? {
   match self.b[first] {
     b'0'..<=b'9' | b'a'..<=b'f' | b'A'..<=b'F' =>
       match unhex(self.b, s, e) {
-        Some(bytes) if wkb.cell(bytes[:]) => Some(wkb.shapes)
+        Some(bytes) if wkb.cell(bytes) => Some(wkb.shapes)
         _ => None
       }
     _ => if wkt.cell(s, e) { Some(wkt.shapes) } else { None }

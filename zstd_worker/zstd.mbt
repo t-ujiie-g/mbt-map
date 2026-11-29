@@ -18,10 +18,10 @@ pub fn output_addr() -> Int32 {
 /// their length, or -1 if they are malformed or hold more (-2 without memory).
 #export_name("inflate")
 pub fn inflate(limit : Int32) -> Int32 {
-  let inflated = @zstd.decompress(@wasmio.input_bytes()[:], limit~)
+  let inflated = @zstd.decompress(@wasmio.input_bytes(), limit~)
   @wasmio.clear_input()
   match inflated {
-    Some(bytes) => @wasmio.write_bytes(bytes[:])
+    Some(bytes) => @wasmio.write_bytes(bytes)
     None => -1
   }
 }

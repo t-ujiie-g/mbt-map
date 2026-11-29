@@ -29,7 +29,7 @@ fn clip_words(
   words : Array[Int32],
   op : Int32,
   fill : Int32,
-  tree~ : Bool = false,
+  tree~ : Bool,
 ) -> Array[Int32] {
   let (subjects, at) = read_paths(words, 0)
   let (open, at) = read_paths(words, at)

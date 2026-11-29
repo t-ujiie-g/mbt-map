@@ -59,7 +59,7 @@ fn intlish(
 ) -> @style.Value raise {
   let f = Intlish::{
     values: Map::from_array([
-      ("n", @style.Value::Num(3.0)),
+      ("n", Num(3.0)),
       ("s", Str("a b")),
       ("name", Str("東京")),
     ]),

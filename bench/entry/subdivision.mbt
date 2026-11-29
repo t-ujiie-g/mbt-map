@@ -28,8 +28,8 @@ pub fn subdivide_polygon(
   let s = subdivider
   let canonical = if z < 0 { None } else { @core.TileId::new(z, x, y) }
   let ok = s.subdivide_polygon(
-    ints(coords)[:],
-    ints(ring_ends)[:],
+    ints(coords),
+    ints(ring_ends),
     granularity,
     canonical?,
     outline~,
@@ -43,7 +43,7 @@ pub fn subdivide_polygon(
     rings.push(joined_ints(s.lines[start:end]))
     start = end
   }
-  "\{joined_ints(s.vertices[:])}|\{joined_ints(s.triangles[:])}|\{rings.join(";")}"
+  "\{joined_ints(s.vertices)}|\{joined_ints(s.triangles)}|\{rings.join(";")}"
 }
 
 ///|
@@ -55,8 +55,8 @@ pub fn subdivide_vertex_line(
   is_ring : Bool,
 ) -> String {
   let out = []
-  @tess.subdivide_vertex_line(ints(points)[:], granularity, out, is_ring~)
-  joined_ints(out[:])
+  @tess.subdivide_vertex_line(ints(points), granularity, out, is_ring~)
+  joined_ints(out)
 }
 
 ///|

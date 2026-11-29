@@ -75,10 +75,10 @@ fn tile_entries(tile : Int32) -> Array[(Int32, Int32, Int32, Int32)] {
 
 ///|
 test "read_tiff refuses a tile far larger than its image" {
-  let (images, _) = @tiff.read_tiff(tiff_of(tile_entries(4096))[:])
+  let (images, _) = @tiff.read_tiff(tiff_of(tile_entries(4096)))
   assert_eq(images[0].block_width, 4096)
   assert_true(
-    error_of(() => @tiff.read_tiff(tiff_of(tile_entries(4098))[:]) |> ignore).contains(
+    error_of(() => @tiff.read_tiff(tiff_of(tile_entries(4098))) |> ignore).contains(
       "invalid tile size",
     ),
   )
@@ -86,7 +86,7 @@ test "read_tiff refuses a tile far larger than its image" {
 
 ///|
 test "read_tiff reads a strip image's directory" {
-  let (images, little) = @tiff.read_tiff(strip_tiff([])[:])
+  let (images, little) = @tiff.read_tiff(strip_tiff([]))
   assert_true(little)
   assert_eq(images.length(), 1)
   let img = images[0]
@@ -113,13 +113,13 @@ test "read_tiff reports what it needs past truncated bytes" {
   }
   assert_true(need > 20.0 && need <= t.length().to_double())
   assert_eq(
-    error_of(() => @tiff.read_tiff(b"GIF89a.."[:]) |> ignore),
+    error_of(() => @tiff.read_tiff(b"GIF89a..") |> ignore),
     "malformed TIFF at 0: not a TIFF file",
   )
   assert_eq(
     error_of(() => {
       @tiff.read_tiff(
-        b"II\x2b\x00\x04\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"[:],
+        b"II\x2b\x00\x04\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
       )
       |> ignore
     }),
@@ -133,22 +133,22 @@ test "read_tiff refuses directories that loop and images without size" {
   let at = t.length() - 4
   t[at] = b'\x0e'
   assert_eq(
-    error_of(() => @tiff.read_tiff(Bytes::from_array(t)[:]) |> ignore),
+    error_of(() => @tiff.read_tiff(Bytes::from_array(t)) |> ignore),
     "malformed TIFF at 0: too many image directories, or a loop of them",
   )
   let none = strip_tiff([]).to_array()
   none[0x0e + 2 + 8] = b'\x00'
   assert_eq(
-    error_of(() => @tiff.read_tiff(Bytes::from_array(none)[:]) |> ignore),
+    error_of(() => @tiff.read_tiff(Bytes::from_array(none)) |> ignore),
     "malformed TIFF at 14: invalid image size",
   )
 }
 
 ///|
 test "Window copies a block's pixels, filling what lies outside the image" {
-  let (images, little) = @tiff.read_tiff(strip_tiff([])[:])
+  let (images, little) = @tiff.read_tiff(strip_tiff([]))
   let w = @tiff.Window::new(images[0], little, -1, 0, 3, 2, [0], 9)
-  w.block(0, b"\x01\x02\x03\x04\x05\x06"[:], false)
+  w.block(0, b"\x01\x02\x03\x04\x05\x06", false)
   assert_eq(arr(w.bands[0]), [
     b'\x09', b'\x01', b'\x02', b'\x03', b'\x09', b'\x04', b'\x05', b'\x06',
   ])
@@ -162,11 +162,11 @@ test "Window copies a block's pixels, filling what lies outside the image" {
     "malformed TIFF at 0: invalid sample index 1",
   )
   assert_eq(
-    error_of(() => e.block(1, b""[:], false)),
+    error_of(() => e.block(1, b"", false)),
     "malformed TIFF at 0: invalid block index 1",
   )
   assert_eq(
-    error_of(() => e.block(0, b"\x01"[:], false)),
+    error_of(() => e.block(0, b"\x01", false)),
     "malformed TIFF at 1: a block shorter than its pixels",
   )
 }
@@ -174,18 +174,18 @@ test "Window copies a block's pixels, filling what lies outside the image" {
 ///|
 test "Window reads 16-bit samples, predictor 2 and half floats" {
   let (images, little) = @tiff.read_tiff(
-    strip_tiff([(258, 3, 1, 16), (317, 3, 1, 2), (279, 4, 1, 12)])[:],
+    strip_tiff([(258, 3, 1, 16), (317, 3, 1, 2), (279, 4, 1, 12)]),
   )
   let w = @tiff.Window::new(images[0], little, 0, 0, 3, 1, [0], 0)
-  w.block(0, b"\x01\x00\x01\x00\xff\xff\x00\x00\x00\x00\x00\x00"[:], true)
+  w.block(0, b"\x01\x00\x01\x00\xff\xff\x00\x00\x00\x00\x00\x00", true)
   assert_eq(arr(w.bands[0]), [
     b'\x01', b'\x00', b'\x02', b'\x00', b'\x01', b'\x00',
   ])
   let (half, _) = @tiff.read_tiff(
-    strip_tiff([(258, 3, 1, 16), (339, 3, 1, 3), (279, 4, 1, 12)])[:],
+    strip_tiff([(258, 3, 1, 16), (339, 3, 1, 3), (279, 4, 1, 12)]),
   )
   let h = @tiff.Window::new(half[0], true, 0, 0, 3, 1, [0], 0)
-  h.block(0, b"\x00\x3c\x01\x00\x00\xfc\x00\x00\x00\x00\x00\x00"[:], true)
+  h.block(0, b"\x00\x3c\x01\x00\x00\xfc\x00\x00\x00\x00\x00\x00", true)
   let f = (i : Int32) => {
     let b = h.bands[0]
     Float::reinterpret_from_uint(
@@ -218,10 +218,10 @@ test "lzw decodes early-change codes and stops at the size asked" {
     }
     v.to_byte()
   })
-  assert_eq(arr(@tiff.lzw(bytes[:], 100)), [b'a', b'b', b'a', b'b'])
-  assert_eq(arr(@tiff.lzw(bytes[:], 3)), [b'a', b'b', b'a'])
+  assert_eq(arr(@tiff.lzw(bytes, 100)), [b'a', b'b', b'a', b'b'])
+  assert_eq(arr(@tiff.lzw(bytes, 3)), [b'a', b'b', b'a'])
   let bad = try {
-    @tiff.lzw(b"\x80\x40\x80"[:], 10) |> ignore
+    @tiff.lzw(b"\x80\x40\x80", 10) |> ignore
     ""
   } catch {
     e => e.message()
@@ -231,10 +231,10 @@ test "lzw decodes early-change codes and stops at the size asked" {
 
 ///|
 test "packbits decodes literal and repeated runs, -128 doing nothing" {
-  assert_eq(arr(@tiff.packbits(b"\x02abc\xfdz\x80\x00q"[:], 100)), [
+  assert_eq(arr(@tiff.packbits(b"\x02abc\xfdz\x80\x00q", 100)), [
     b'a', b'b', b'c', b'z', b'z', b'z', b'z', b'q',
   ])
-  assert_eq(arr(@tiff.packbits(b"\xfdz"[:], 2)), [b'z', b'z'])
+  assert_eq(arr(@tiff.packbits(b"\xfdz", 2)), [b'z', b'z'])
 }
 
 ///|

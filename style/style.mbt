@@ -573,7 +573,7 @@ fn parse_layer(
     raise Invalid(path~, "line-progress is only allowed in line-gradient")
   }
   // And `elevation` in `color-relief-color` only (`others[0]`).
-  let elevation_free = if kind is ColorRelief { others[1:] } else { others[:] }
+  let elevation_free = if kind is ColorRelief { others[1:] } else { others }
   if elevation_free.iter().any(e => e.reads_elevation()) ||
     layer.gradient.map_or(false, e => e.reads_elevation()) {
     raise Invalid(path~, "elevation is only allowed in color-relief-color")

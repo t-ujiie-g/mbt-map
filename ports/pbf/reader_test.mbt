@@ -1,6 +1,6 @@
 ///|
 fn reader(bytes : Bytes) -> @pbf.Reader {
-  @pbf.Reader::new(bytes[:])
+  @pbf.Reader::new(bytes)
 }
 
 ///|
@@ -96,7 +96,7 @@ test "fixed-width, float, double and bool fields" {
 test "strings decode UTF-8 and replace invalid sequences" {
   let w = @pbf.Writer::new()
   w.write_string("東京駅")
-  w.write_bytes(([0x61, 0xff, 0x62] : Bytes)[:])
+  w.write_bytes(([0x61, 0xff, 0x62] : Bytes))
   let r = reader(w.to_bytes())
   assert_eq(r.read_string(), "東京駅")
   assert_eq(r.read_string(), "a\u{FFFD}b")
@@ -111,9 +111,9 @@ fn nested() -> Bytes {
   inner.write_varint(43UL)
   let outer = @pbf.Writer::new()
   outer.write_tag(3, @pbf.WIRE_LEN)
-  outer.write_bytes(inner.to_bytes()[:])
+  outer.write_bytes(inner.to_bytes())
   outer.write_tag(4, @pbf.WIRE_LEN)
-  outer.write_bytes(([7, 8, 9] : Bytes)[:])
+  outer.write_bytes(([7, 8, 9] : Bytes))
   outer.to_bytes()
 }
 
@@ -211,8 +211,8 @@ test "read_string replaces each malformed subpart as @utf8.decode_lossy does" {
   ]
   for bytes in cases {
     let w = @pbf.Writer::new()
-    w.write_bytes(bytes[:])
-    let r = @pbf.Reader::new(w.to_bytes()[:])
-    assert_eq(r.read_string(), @utf8.decode_lossy(bytes[:]))
+    w.write_bytes(bytes)
+    let r = @pbf.Reader::new(w.to_bytes())
+    assert_eq(r.read_string(), @utf8.decode_lossy(bytes))
   }
 }

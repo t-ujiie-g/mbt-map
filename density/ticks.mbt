@@ -2,9 +2,6 @@
 // 2010-2023 Mike Bostock). See NOTICE.
 
 ///|
-using @core {type Trig}
-
-///|
 /// Most ticks `contour_density` turns a threshold count into; d3 makes
 /// `new Array(n)` of any length.
 const MAX_TICKS : Int32 = 16384
@@ -12,7 +9,7 @@ const MAX_TICKS : Int32 = 16384
 ///|
 /// JavaScript's `Math.log10` as V8 computes it (fdlibm's e_log10.c over
 /// `Math.log`), with `trig.ln` for the logarithm.
-fn log10(x : Double, trig : Trig) -> Double {
+fn log10(x : Double, trig : @core.Trig) -> Double {
   let two54 = 1.80143985094819840000e+16
   let ivln10 = 4.34294481903251816668e-01
   let log10_2hi = 3.01029995663611771306e-01
@@ -54,7 +51,7 @@ fn tick_spec(
   start : Double,
   stop : Double,
   count : Double,
-  trig : Trig,
+  trig : @core.Trig,
 ) -> (Double, Double, Double) {
   let step = (stop - start) / (if count > 0.0 { count } else { 0.0 })
   let power = log10(step, trig).floor()
@@ -106,7 +103,7 @@ fn ticks(
   start : Double,
   stop : Double,
   count : Double,
-  trig : Trig,
+  trig : @core.Trig,
 ) -> Array[Double]? {
   if !(count > 0.0) {
     return Some([])

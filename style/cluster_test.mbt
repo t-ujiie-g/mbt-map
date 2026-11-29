@@ -46,9 +46,9 @@ test "cluster properties compile an operator's name as a reduce over accumulated
   // Elsewhere `accumulated` is null.
   assert_eq(@style.Accumulated.eval(0.0, @style.NoFeature::{ }), Null)
   let bytes = @style.write_cluster_properties(props)
-  assert_eq(@style.read_cluster_properties(bytes[:]), Some(props))
+  assert_eq(@style.read_cluster_properties(bytes), Some(props))
   assert_eq(@style.read_cluster_properties(bytes[:bytes.length() - 1]), None)
-  assert_eq(@style.read_cluster_properties(b"\x01\x00\x00\x00"[:]), None)
+  assert_eq(@style.read_cluster_properties(b"\x01\x00\x00\x00"), None)
 }
 
 ///|

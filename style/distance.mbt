@@ -322,7 +322,7 @@ fn point_to_polygon(
     if dist == 0.0 {
       return dist
     }
-    dist = js_min(dist, ruler.to_line(p, ring[:]))
+    dist = js_min(dist, ruler.to_line(p, ring))
     if dist == 0.0 {
       return dist
     }

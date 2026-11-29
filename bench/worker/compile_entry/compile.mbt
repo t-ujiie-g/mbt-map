@@ -16,9 +16,9 @@ pub fn output_addr() -> Int32 {
 #export_name("compile_style")
 pub fn compile_style() -> Int32 {
   let input = @wasmio.input_bytes()
-  try @style.Style::from_json(@core.parse_json(input[:]), strict=false) catch {
+  try @style.Style::from_json(@core.parse_json(input), strict=false) catch {
     e => @wasmio.fail_with(e.to_string())
   } noraise {
-    s => @wasmio.write_bytes(s.to_compiled()[:])
+    s => @wasmio.write_bytes(s.to_compiled())
   }
 }

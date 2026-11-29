@@ -146,7 +146,7 @@ test "cluster tiles encode as columnar tiles" {
   let t = points(three)
   let c = @tiler.ClusterIndex::new(t)
   let r = @core.ByteReader::new(
-    @tiler.encode_cluster_tile(c.tile(0, 0, 0).unwrap(), t)[:],
+    @tiler.encode_cluster_tile(c.tile(0, 0, 0).unwrap(), t),
   )
   assert_eq([r.u32(), r.u32(), r.u32(), r.u32()], [1, 1, 1, 4])
   assert_eq(r.u8(), 1)
@@ -165,7 +165,7 @@ test "cluster tiles encode as columnar tiles" {
     Some(Num(18.0)),
   ])
   let near = c.tile(16, 32768, 32767).unwrap()
-  let r = @core.ByteReader::new(@tiler.encode_cluster_tile(near, t)[:])
+  let r = @core.ByteReader::new(@tiler.encode_cluster_tile(near, t))
   let n = near.length()
   assert_eq([r.u32(), r.u32(), r.u32(), r.u32()], [n, n, n, 1])
 }
@@ -175,7 +175,7 @@ test "cluster features encode with their properties and ids" {
   let t = points(three)
   let c = @tiler.ClusterIndex::new(t)
   let fs = c.leaves(18, limit=1).unwrap()
-  let r = @core.ByteReader::new(@tiler.encode_cluster_features(fs, t)[:])
+  let r = @core.ByteReader::new(@tiler.encode_cluster_features(fs, t))
   assert_eq(r.u32(), 1)
   r.f64() |> ignore
   r.f64() |> ignore
@@ -189,7 +189,7 @@ test "cluster features encode with their properties and ids" {
     (id, i) is (Some(Str("p2")), Some(Num(2.0))),
   )
   let r = @core.ByteReader::new(
-    @tiler.encode_cluster_features(c.tile(0, 0, 0).unwrap(), t)[:],
+    @tiler.encode_cluster_features(c.tile(0, 0, 0).unwrap(), t),
   )
   assert_eq(r.u32(), 1)
   r.f64() |> ignore

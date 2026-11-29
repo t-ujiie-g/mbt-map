@@ -1,7 +1,7 @@
 ///|
 /// Ticks as JavaScript prints them, None as "throws".
 fn ticks_text(start : Double, stop : Double, count : Double) -> String {
-  match ticks(start, stop, count, Trig::moonbit()) {
+  match ticks(start, stop, count, @core.Trig::moonbit()) {
     Some(t) if t.length() > 12 =>
       "\{t.length()} \{t[0].to_string()} \{t[t.length() - 1].to_string()}"
     Some(t) => t.map(x => x.to_string()).join(" ")
@@ -31,7 +31,7 @@ test "ticks as d3-array gives them" {
 
 ///|
 test "log10 as V8's Math.log10" {
-  let trig = Trig::moonbit()
+  let trig = @core.Trig::moonbit()
   assert_eq(log10(1.0e23, trig), 23.0)
   assert_eq(log10(9.999999999999999e22, trig), 23.0)
   assert_eq(log10(0.001, trig), -3.0)

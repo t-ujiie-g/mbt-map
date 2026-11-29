@@ -4,12 +4,7 @@ test "a square building gets four walls facing out and a roof" {
   let coords = [100, 100, 200, 100, 200, 200, 100, 200]
   let out = @tess.ExtrusionBuffers::new()
   let heights : FixedArray[Double] = [0.0, 0.0, 30.0, 31.0]
-  @tess.ExtrusionTessellator::new().add_polygons(
-    coords[:],
-    [4][:],
-    heights,
-    out,
-  )
+  @tess.ExtrusionTessellator::new().add_polygons(coords, [4], heights, out)
   let s = @tess.EXTRUSION_VERTEX_STRIDE
   // 4 walls of 4 vertices and 2 triangles, then the roof's 4 and 2.
   assert_eq((out.num_vertices(), out.indices.length()), (20, 30))
@@ -48,8 +43,8 @@ test "walls along the tile's cut lines and rings off the tile are skipped" {
   ]
   let out = @tess.ExtrusionBuffers::new()
   @tess.ExtrusionTessellator::new().add_polygons(
-    coords[:],
-    [4, 7][:],
+    coords,
+    [4, 7],
     [0.0, 0.0, 10.0, 10.0],
     out,
   )
@@ -63,8 +58,8 @@ test "closed rings add no zero-length wall and count their first point once" {
   let coords = [100, 100, 200, 100, 200, 200, 100, 200, 100, 100]
   let out = @tess.ExtrusionBuffers::new()
   @tess.ExtrusionTessellator::new().add_polygons(
-    coords[:],
-    [5][:],
+    coords,
+    [5],
     [0.0, 0.0, 10.0, 10.0],
     out,
   )
@@ -77,8 +72,8 @@ test "wall distances are rounded in 8192 units whatever the source extent" {
   // A 1-by-3 triangle in a 512-unit tile: edges of 1, 3 and sqrt(10) units.
   let out = @tess.ExtrusionBuffers::new()
   @tess.ExtrusionTessellator::new().add_polygons(
-    [100, 100, 101, 100, 101, 103][:],
-    [3][:],
+    [100, 100, 101, 100, 101, 103],
+    [3],
     [0.0, 0.0, 10.0, 10.0],
     out,
     extent=512,
@@ -96,18 +91,13 @@ test "cleared buffers take the next polygon as new ones do" {
   let t = @tess.ExtrusionTessellator::new()
   let heights : FixedArray[Double] = [0.0, 0.0, 30.0, 31.0]
   let reused = @tess.ExtrusionBuffers::new()
-  t.add_polygons([0, 0, 50, 0, 50, 50, 0, 50][:], [4][:], heights, reused)
+  t.add_polygons([0, 0, 50, 0, 50, 50, 0, 50], [4], heights, reused)
   reused.clear()
   assert_eq((reused.num_vertices(), reused.indices.length()), (0, 0))
   let coords = [100, 100, 200, 100, 200, 200, 100, 200]
-  t.add_polygons(coords[:], [4][:], heights, reused)
+  t.add_polygons(coords, [4], heights, reused)
   let fresh = @tess.ExtrusionBuffers::new()
-  @tess.ExtrusionTessellator::new().add_polygons(
-    coords[:],
-    [4][:],
-    heights,
-    fresh,
-  )
+  @tess.ExtrusionTessellator::new().add_polygons(coords, [4], heights, fresh)
   assert_eq(reused.vertices, fresh.vertices)
   assert_eq(reused.heights, fresh.heights)
   assert_eq(reused.indices, fresh.indices)

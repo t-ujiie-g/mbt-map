@@ -1,6 +1,6 @@
 ///|
 fn read(text : String) -> @geom.Table raise {
-  @formats.read_geojson(@utf8.encode(text)[:])
+  @formats.read_geojson(@utf8.encode(text))
 }
 
 ///|
@@ -182,16 +182,16 @@ test "long numbers go to slow_number with their offsets; NaN rejects them" {
   let text = "{\"type\": \"Point\", \"coordinates\": [139.76712345678901, 1.5]}"
   let bytes = @utf8.encode(text)
   let seen = []
-  let t = @formats.read_geojson(bytes[:], slow_number=(s, e) => {
+  let t = @formats.read_geojson(bytes, slow_number=(s, e) => {
     seen.push(@utf8.decode_lossy(bytes[s:e]))
     @core.strconv_number(bytes[s:e])
   })
   assert_eq(seen, ["139.76712345678901"])
   assert_eq(t.coords, [139.76712345678901, 1.5])
   try
-    @formats.read_geojson(bytes[:], slow_number=(_, _) => @double.not_a_number)
+    @formats.read_geojson(bytes, slow_number=(_, _) => @double.not_a_number)
   catch {
-    @formats.Malformed(pos~, m) => assert_eq((pos, m), (34, "invalid number"))
+    Malformed(pos~, m) => assert_eq((pos, m), (34, "invalid number"))
   } noraise {
     _ => fail("expected NaN to reject the number")
   }
@@ -242,7 +242,7 @@ test "nesting past MAX_GEOJSON_DEPTH is rejected in coordinates and features" {
 
 ///|
 fn geojson_error(s : String) -> String {
-  try @formats.read_geojson(@utf8.encode(s)[:]) catch {
+  try @formats.read_geojson(@utf8.encode(s)) catch {
     e => e.message()
   } noraise {
     _ => "read"
@@ -280,7 +280,7 @@ test "read_geojson_features ends each feature after its rows" {
     #| {"type": "Feature", "geometry": {"type": "GeometryCollection", "geometries": []}},
     #| {"type": "Feature", "geometry": null}
     #|]}
-  let (t, ends) = @formats.read_geojson_features(@utf8.encode(text)[:], (_, _) => {
+  let (t, ends) = @formats.read_geojson_features(@utf8.encode(text), (_, _) => {
     @double.not_a_number
   })
   assert_eq(t.kinds, [Point, Point, LineString, NoGeometry, NoGeometry])

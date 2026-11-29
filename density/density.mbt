@@ -29,7 +29,7 @@ pub fn contour_density(
   cell_size : Int32,
   bandwidth : Double,
   thresholds : Int32,
-  trig~ : Trig = Trig::moonbit(),
+  trig~ : @core.Trig = @core.Trig::moonbit(),
 ) -> Array[Contour]? {
   let count = xs.length()
   guard ys.length() == count &&

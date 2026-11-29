@@ -26,7 +26,7 @@ impl @geom.TableSource for Linear with fn utf8_at(self, at, n) {
   for i in 0..<n {
     b[i] = load_u8(self.base + at + i).to_byte()
   }
-  @core.utf8_lossy(b.unsafe_reinterpret_as_bytes()[:])
+  @core.utf8_lossy(b.unsafe_reinterpret_as_bytes())
 }
 
 ///|

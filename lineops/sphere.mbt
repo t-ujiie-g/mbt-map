@@ -3,9 +3,6 @@
 // See NOTICE.
 
 ///|
-using @core {type Trig}
-
-///|
 /// Turf's factor for kilometers (`earthRadius / 1e3`).
 let km_factor : Double = @core.EARTH_RADIUS / 1000.0
 
@@ -18,7 +15,7 @@ fn degrees(radians : Double) -> Double {
 ///|
 /// `@turf/distance` in kilometers (haversine).
 fn distance(
-  trig : Trig,
+  trig : @core.Trig,
   lng1 : Double,
   lat1 : Double,
   lng2 : Double,
@@ -36,7 +33,7 @@ priv struct Vec3 {
 }
 
 ///|
-fn to_vector(trig : Trig, lng : Double, lat : Double) -> Vec3 {
+fn to_vector(trig : @core.Trig, lng : Double, lat : Double) -> Vec3 {
   let la = @core.turf_radians(lat)
   let ln = @core.turf_radians(lng)
   {
@@ -48,7 +45,7 @@ fn to_vector(trig : Trig, lng : Double, lat : Double) -> Vec3 {
 
 ///|
 /// `vectorToLngLat`: z clamped to [-1, 1] (a NaN stays NaN).
-fn to_lng_lat(trig : Trig, v : Vec3) -> (Double, Double) {
+fn to_lng_lat(trig : @core.Trig, v : Vec3) -> (Double, Double) {
   let z = if v.z > 1.0 { 1.0 } else if v.z < -1.0 { -1.0 } else { v.z }
   let lat = degrees(trig.asin(z))
   let lng = degrees(trig.atan2(v.y, v.x))
@@ -85,7 +82,7 @@ fn normalize(v : Vec3) -> Vec3 {
 /// Turf's `nearestPointOnSegment` from A to B for C: the point and whether it
 /// is B.
 fn nearest_on_segment(
-  trig : Trig,
+  trig : @core.Trig,
   ax : Double,
   ay : Double,
   bx : Double,

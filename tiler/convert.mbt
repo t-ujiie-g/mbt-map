@@ -34,7 +34,7 @@ fn convert(
   table : @geom.Table,
   sq_tolerance : Double,
   trig : Trig,
-  metrics~ : Bool = false,
+  metrics~ : Bool,
 ) -> Array[FRef] {
   let out = []
   convert_into(
@@ -61,7 +61,7 @@ fn convert_into(
   to : Int32,
   sq_tolerance : Double,
   trig : Trig,
-  metrics~ : Bool = false,
+  metrics~ : Bool,
   row_of~ : (Int32) -> Int32 = r => r,
 ) -> Unit {
   for f in from..<to {

@@ -458,7 +458,7 @@ fn Batch::inflate(self : Batch, stored : BytesView) -> BytesView {
   match lz4_frame(stored[8:], left.to_int()) {
     Some(bytes) => {
       self.inflated.val += bytes.length().to_int64()
-      bytes[:]
+      bytes
     }
     None => {
       self.fail(

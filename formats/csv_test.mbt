@@ -3,12 +3,12 @@ fn csv(
   text : String,
   options~ : @formats.CsvOptions = @formats.CsvOptions::new(),
 ) -> @geom.Table raise {
-  @formats.read_csv(@utf8.encode(text)[:], options)
+  @formats.read_csv(@utf8.encode(text), options)
 }
 
 ///|
 fn csv_error(text : String, options : @formats.CsvOptions) -> String {
-  try @formats.read_csv(@utf8.encode(text)[:], options) catch {
+  try @formats.read_csv(@utf8.encode(text), options) catch {
     e => e.message()
   } noraise {
     _ => "read"
@@ -244,15 +244,11 @@ test "CSV geometry cells give their rows' SRIDs" {
   let text = @utf8.encode(
     "geom,lat,lon\nSRID=6677;POINT (1 2),,\n0101000020110F0000000000000000F03F0000000000000040,,\nPOINT (5 6),,\n",
   )
-  let t = @formats.read_csv(text[:], @formats.CsvOptions::new(), srids~)
+  let t = @formats.read_csv(text, @formats.CsvOptions::new(), srids~)
   assert_eq(t.length(), 3)
   assert_eq(srids, [6677, 3857, 0])
   let latlon = []
-  @formats.read_csv(
-    b"lat,lon\n1,2\n"[:],
-    @formats.CsvOptions::new(),
-    srids=latlon,
-  )
+  @formats.read_csv(b"lat,lon\n1,2\n", @formats.CsvOptions::new(), srids=latlon)
   |> ignore
   assert_eq(latlon, [0])
 }

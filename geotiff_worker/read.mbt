@@ -35,7 +35,7 @@ let needed : Ref[Double] = Ref(0)
 pub fn parse() -> Int32 {
   images.clear()
   window.val = None
-  let (read, le) = @tiff.read_tiff(@wasmio.input_bytes()[:]) catch {
+  let (read, le) = @tiff.read_tiff(@wasmio.input_bytes()) catch {
     Truncated(n) => {
       needed.val = n
       return -3
@@ -105,7 +105,7 @@ pub fn parse() -> Int32 {
     }
     w.pad4()
   }
-  @wasmio.write_bytes(w.to_bytes()[:])
+  @wasmio.write_bytes(w.to_bytes())
 }
 
 ///|
@@ -132,7 +132,7 @@ pub fn start_window(
   guard image >= 0 && image < images.length() && input.length() % 4 == 0 else {
     return @wasmio.fail_with("invalid arguments")
   }
-  let r = @core.ByteReader::new(input[:])
+  let r = @core.ByteReader::new(input)
   let samples = Array::makei(input.length() / 4, _ => r.u32())
   window.val = Some(
     @tiff.Window::new(images[image], little.val, x0, y0, x1, y1, samples, fill) catch {
@@ -149,7 +149,7 @@ pub fn start_window(
 #export_name("block")
 pub fn add_block(index : Int32, decoded : Int32) -> Int32 {
   guard window.val is Some(w) else { return @wasmio.fail_with("no window") }
-  w.block(index, @wasmio.input_bytes()[:], decoded == 1) catch {
+  w.block(index, @wasmio.input_bytes(), decoded == 1) catch {
     e => return @wasmio.fail_with(e.message())
   }
   @wasmio.clear_input()
@@ -185,5 +185,5 @@ pub fn bands() -> Int32 {
   }
   window.val = None
   // Nothing else holds `out`, so the reinterpretation cannot be observed mutating.
-  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes()[:])
+  @wasmio.write_bytes(out.unsafe_reinterpret_as_bytes())
 }

@@ -1,22 +1,22 @@
 ///|
 fn same_as_core(bytes : Bytes) -> Bool {
-  @core.utf8_lossy(bytes[:]) == @utf8.decode_lossy(bytes[:])
+  @core.utf8_lossy(bytes) == @utf8.decode_lossy(bytes)
 }
 
 ///|
 test "utf8_lossy decodes text, keeps a BOM and replaces malformed subparts" {
-  assert_eq(@core.utf8_lossy(b"abc"[:]), "abc")
-  assert_eq(@core.utf8_lossy(@utf8.encode("東京駅🚉")[:]), "東京駅🚉")
-  assert_eq(@core.utf8_lossy(b"\xef\xbb\xbfa"[:]), "\u{feff}a")
+  assert_eq(@core.utf8_lossy(b"abc"), "abc")
+  assert_eq(@core.utf8_lossy(@utf8.encode("東京駅🚉")), "東京駅🚉")
+  assert_eq(@core.utf8_lossy(b"\xef\xbb\xbfa"), "\u{feff}a")
   // A truncated sequence is one U+FFFD; a bad continuation byte starts anew.
-  assert_eq(@core.utf8_lossy(b"\xe6\x9d"[:]), "\u{fffd}")
-  assert_eq(@core.utf8_lossy(b"\xe6\x41"[:]), "\u{fffd}A")
-  assert_eq(@core.utf8_lossy(b"\xed\xa0\x80"[:]), "\u{fffd}\u{fffd}\u{fffd}")
+  assert_eq(@core.utf8_lossy(b"\xe6\x9d"), "\u{fffd}")
+  assert_eq(@core.utf8_lossy(b"\xe6\x41"), "\u{fffd}A")
+  assert_eq(@core.utf8_lossy(b"\xed\xa0\x80"), "\u{fffd}\u{fffd}\u{fffd}")
   assert_eq(
-    @core.utf8_lossy(b"\xf4\x90\x80\x80"[:]),
+    @core.utf8_lossy(b"\xf4\x90\x80\x80"),
     "\u{fffd}\u{fffd}\u{fffd}\u{fffd}",
   )
-  assert_eq(@core.utf8_lossy(b""[:]), "")
+  assert_eq(@core.utf8_lossy(b""), "")
 }
 
 ///|
