@@ -35,10 +35,19 @@ const cleanup = () => {
   if (work) execFileSync("git", ["worktree", "remove", "--force", work], { cwd: ROOT, stdio: "ignore" });
   work = null;
 };
-process.on("SIGINT", () => {
-  cleanup();
-  process.exit(130);
-});
+let child = null;
+const stopChild = () => {
+  try {
+    if (child) process.kill(-child.pid, "SIGKILL");
+  } catch {}
+};
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) {
+  process.on(signal, () => {
+    stopChild();
+    cleanup();
+    process.exit(code);
+  });
+}
 
 /** Runs `moon` in the worktree; a run past `timeout` ms is killed with its children. */
 function moon(args, timeout) {
@@ -48,14 +57,14 @@ function moon(args, timeout) {
     let timedOut = false;
     p.stdout.on("data", (d) => (out += d));
     p.stderr.on("data", (d) => (out += d));
+    child = p;
     const timer = setTimeout(() => {
       timedOut = true;
-      try {
-        process.kill(-p.pid, "SIGKILL");
-      } catch {}
+      stopChild();
     }, timeout);
     p.on("close", (code) => {
       clearTimeout(timer);
+      child = null;
       resolve({ code, out, timedOut });
     });
   });
