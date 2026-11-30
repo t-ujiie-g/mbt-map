@@ -6,8 +6,8 @@ version = "0.0.1"
 
 import {
   "moonbit-community/rabbita@0.16.7",
-  "t-ujiie-g/mbtmap@0.2.1",
-  "t-ujiie-g/mbtmap_rabbita@0.2.1",
+  "t-ujiie-g/mbtmap@0.2.2",
+  "t-ujiie-g/mbtmap_rabbita@0.2.2",
 }
 
 supported_targets = "js"

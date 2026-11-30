@@ -2,11 +2,13 @@
 
 All notable changes to the npm package `mbt-map` and the MoonBit modules `t-ujiie-g/mbtmap` and `t-ujiie-g/mbtmap_rabbita`. They share one version.
 
-## Unreleased
+## 0.2.2
 
 - `mbt-map/data`: a GeoTIFF tag stored as SLONG8 (BigTIFF's signed 64-bit type) with a negative value is read as that value. Small negative values were read as 0.
 - `mbt-map/geodesic`: `densify` counts the point of a zero-length edge (a repeated vertex) against its limit of 1,000,000 points.
 - CRSs: the Bonne projection with a southern standard parallel (`+proj=bonne +lat_1=-30`) converts back to longitude and latitude, as PROJ does. It gave no result.
+- Styles: JSON nested up to 128 levels deep is read (the limit was 64).
+- Built with MoonBit 1.0 RC.
 
 ## 0.2.1
 

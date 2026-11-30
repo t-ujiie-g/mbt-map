@@ -2,7 +2,7 @@
 
 name = "t-ujiie-g/geodesic"
 
-version = "0.1.0"
+version = "0.1.1"
 
 import {
   "t-ujiie-g/trig@0.1.0",
