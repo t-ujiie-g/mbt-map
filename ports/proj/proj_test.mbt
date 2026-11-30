@@ -247,3 +247,38 @@ test "projections refuse what they cannot reach" {
   bonne.lat1 = 45.0 * D2R
   assert_true(@proj.Crs::new(bonne) is Some(_))
 }
+
+///|
+/// PROJ 9.9.0's values (`proj [-I] +proj=bonne +lat_1=-30 +lon_0=0 …`): proj4js 2.22.0
+/// has no inverse south of the equator.
+test "Bonne with a southern standard parallel, both ways, as PROJ" {
+  let wgs = epsg(4326)
+  let d = @proj.Definition::new(Bonne, 6378137.0, 6356752.314245179)
+  d.towgs84 = [0.0, 0.0, 0.0]
+  d.datum_wgs84 = true
+  d.lat1 = -30.0 * D2R
+  d.long0 = 0.0
+  let ellipsoid = @proj.Crs::new(d).unwrap()
+  let d = @proj.Definition::new(Bonne, 6371000.0, 6371000.0)
+  d.lat1 = -30.0 * D2R
+  d.long0 = 0.0
+  let sphere = @proj.Crs::new(d).unwrap()
+  let cases = [
+    (ellipsoid, (20.0, -40.0), (1699498.264377, -1255673.659863)),
+    (ellipsoid, (9.6037111758, -20.5992957127), (1000000.0, 1000000.0)),
+    (ellipsoid, (-9.6037111758, -20.5992957127), (-1000000.0, 1000000.0)),
+    (ellipsoid, (0.0, -30.0), (0.0, 0.0)),
+    (sphere, (20.0, 10.0), (2182815.917331, 4293153.424044)),
+    (sphere, (9.6206740222, -20.6337958056), (1000000.0, 1000000.0)),
+    (sphere, (0.0, -30.0), (0.0, 0.0)),
+  ]
+  for c in cases {
+    let (crs, lnglat, xy) = c
+    assert_true(
+      near(@proj.transform(wgs, crs, lnglat.0, lnglat.1).unwrap(), xy, 1.0e-3),
+    )
+    assert_true(
+      near(@proj.transform(crs, wgs, xy.0, xy.1).unwrap(), lnglat, 1.0e-9),
+    )
+  }
+}

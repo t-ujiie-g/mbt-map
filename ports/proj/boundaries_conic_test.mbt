@@ -371,7 +371,7 @@ test "Bonne: the standard parallel, the poles and the far side, on the ellipsoid
       ((0.0, -30.0), Some((0.0, 1.4146461779773745e-9))),
       ((20.0, 10.0), Some((2182815.9173305626, 4293153.424044377))),
     ],
-    inverse=[((0.0, 0.0), None), ((1000000.0, 1000000.0), None)],
+    inverse=[],
   )
   check(
     "+proj=bonne +lat_1=90 +lon_0=0 +x_0=0 +y_0=0 +R=6371000",

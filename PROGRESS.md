@@ -15,7 +15,7 @@ Where things stand, decisions and open issues. The development history before th
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
 - **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
-- **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。`proj` の Bonne（南の標準緯線）の逆変換は未決。
+- **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -130,16 +130,22 @@ padding の段階が足したもの（`core`・`globe`・`map`・`bundle/main`�
 | `ports/clipper` | 2726 | 抜き取り 300（種 1） | 129 検出・166 生存（43.7%） | 229 検出・66 生存（77.6%） | 8 → 84 |
 
 - **見つかった不具合 1 件（直した）**：`ports/geodesic/path.mbt` の `densify`。長さ 0 の辺（同じ頂点の繰り返し）は分割数が 0 か NaN になり、その辺が足す 1 点を `max_points` に数えていなかった（`[0,0, 10,0, 10,0]` を 600 km 刻み・上限 3 点で 4 点返した）。分割数を 1 以上にしてから数えるようにした。ワーカーの上限は 100 万点で、超えるのは繰り返した頂点の数だけ。出力は変わらない（`geodesic:golden` は全部一致）。geodesic のワーカーは 12,025 → 12,027 B。
-- **見つかった不具合 1 件（直していない、判断待ち）**：`ports/proj/conic.mbt:307`・`:320` の Bonne。標準緯線が南（`+lat_1` が負）のとき逆変換が `None` になる。PROJ は `copysign(hypot, phi1)` で、移植と proj4js は符号の無い `hypot`。proj4js 2.22.0 は例外を投げ、PROJ 9.9 は点を返す。参照（proj4js）とは一致している。
+- **見つかった不具合 1 件（次の PR で直した、下）**：`ports/proj/conic.mbt:307`・`:320` の Bonne。標準緯線が南（`+lat_1` が負）のとき逆変換が `None` になる。PROJ は `copysign(hypot, phi1)` で、移植と proj4js は符号の無い `hypot`。proj4js 2.22.0 は例外を投げ、PROJ 9.9 は点を返す。参照（proj4js）とは一致している。
 - **参照との違い（proj、どれも PROJ の側に寄せたもの。前からあり、今回テストで固定した）**：`+gamma` だけで `+alpha` の無い omerc（`oblique.mbt:30`・`:75`）、測地系の変換で地球の中心に落ちる点（`datum.mbt:151-154`）、UTM のゾーンの端（`crs.mbt:221-227`）。
 - **消した・直したテスト**：`lepcc` は `kinds_wbtest` の拒否 2 つを消した（`check_blob` を直接見るテストに置き換え）。`meshopt` 2 つ、`geodesic` 1 つ、`clipper` 3 つ（どれも新しいテストに同じ確かめがある）。`clipper` の「collinear points are kept…」は点の数と面積だけだったのを、経路そのものの比較に直した。`proj` は消したものなし。
 - **足したテストの期待値の出どころ**：`proj` は proj4js 2.22.0（`bench/proj/gen-boundaries.mjs` が `bench/proj/boundary-cases.mjs` から `ports/proj/boundaries*_test.mbt` を書く。再生成しても差分が出ないことを確かめた）、`geodesic` は geographiclib-geodesic 2.2.0、`clipper` の黒箱は clipper2-wasm 0.4.0（Bevel の継ぎ、`preserve_collinear`・`reverse_solution` は clipper2-wasm が出していないので手計算か移植の出力）、`meshopt` と `lepcc` は形式から手で組んだバイト列。`clipper` はほかに、使い捨ての突き合わせで clipper2-wasm と 0 件の違い（奇妙な引数のオフセット 9,150 件、退化・接触する形のブール演算 40,608 件）。
 - **残った生存**：`clipper` 66 件はスイープの内部 42（水平辺、継ぎ、出力の環の組み立てなど。単体の入力では狙えず `clipper:golden` が見る）、等価 17、死んだコード 1、残した穴 6（`libcxx_sort` の深さ制限の代替 4 と 5 要素の場合 1、`core.mbt:478`）。`geodesic` は Newton 法と二分法の反復の中の約 35 件が許容差では見えない。`lepcc` の穴は 1 つ（`xyz.mbt:42`、ちょうど上限の点数）。`meshopt` と `proj` は読んで等価か死んだコードと判断したものが主。
 - **死んだコード（直していない。上と同じ判断で残す）**：`lepcc`…`common.mbt:80`（`FlagBytes => 3`）と `file_keys` の 4 つ目。`meshopt`…`decode.mbt:96`・`:98`、`index.mbt:71-73`・`:233-235`、`vertex.mbt:215-217`（前の検査に含まれる）。`geodesic`…`polygon.mbt:114`・`:119`、`geodesic.mbt:399`。`proj`…`datum.mbt:100-102`、`pseudocylindrical.mbt:227-228`、`crs.mbt:329`・`:410`。`clipper`…`core.mbt:247-269`（`segments_intersect` の `inclusive`）、`solution.mbt:47-49`、`offset.mbt` の `group_delta` と `radius <= 0.0` の検査、`outrec.mbt:70` と `execute` の `None`。`MAX_COORD` は公開の定数だがどこも使っていない（座標の範囲の検査は無い）。
-- **そのほか分かったこと**：`geodesic` の `circle` は `n < -1` で落ちる（ワーカーは `n >= 1` を確かめてから呼ぶ）。`meshopt` は npm の MeshoptDecoder が通す配置の一部を断る（ソースの注記どおり、わざと）。
+- **そのほか分かったこと**：`geodesic` の `circle` は `n < -1` で落ちる（ワーカーは `n >= 1` を確かめてから呼ぶ。次の PR で直した、下）。`meshopt` は npm の MeshoptDecoder が通す配置の一部を断る（ソースの注記どおり、わざと）。
 - **道具**：`bench/mutation/run.mjs` は、止められたとき（SIGINT・SIGTERM）に走らせている `moon` を子ごと止めるようにした。止まらない変異の途中で中断すると `moonrun` が残り、CPU を使い続けていた。止まらない変異はテストを 1 つずつ回して検出したテストを求めるので、テストが多いパッケージでは 1 件に数分かかる（`clipper` は約 15 件）。
 - 限界：`clipper` の死んだ分岐や `check_join_left`／`right` の 0.25・0.35 が参照どおりかは、Clipper2 の C++ のソースと突き合わせていない（パッケージは wasm だけ）。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1511、wasm-gc 1524、js 1571、native 1511）、npm のテスト 479 と大きさ、bench のテスト 30、`geodesic:golden`・`proj:golden`・`clipper:golden`・`meshopt:golden`・`lepcc:golden`。
+
+**見つけた 2 件の修正（2026-11-30、ユーザー判断）**
+
+- **Bonne の逆変換（`ports/proj/conic.mbt`）**：標準緯線が南のとき、PROJ と同じく半径に標準緯線の符号を付け、方位もその符号で取る。北は式が同じで結果も変わらない（`proj:golden` は前と同じ最大差 4.66e-9 m）。期待値は PROJ 9.9.0 の `proj` コマンド（楕円体と球、順と逆、7 点。`ports/proj/proj_test.mbt`）。proj4js から作っていた境界テストの「逆は `None`」2 点は外した（`bench/proj/boundary-cases.mjs`）。proj4js と違う箇所として `docs/dev/ARCHITECTURE-MODULES.md` に足した。
+- **`circle` の負の `n`（`ports/geodesic/path.mbt`）**：空の配列を返す（前は `n < -1` で落ちた）。0 以上は前のまま。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1512、wasm-gc 1525、js 1572、native 1512）、npm のテスト 479 と大きさ、bench のテスト 30、`proj:golden`・`geodesic:golden`・`reproject:golden`・`data:golden`。
 
 ## MoonBit 1.0 RC（2026-11-29〜、Mac）
 

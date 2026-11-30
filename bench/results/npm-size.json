@@ -186,7 +186,7 @@
     },
     {
       "name": "coordinate systems (loaded by the analysis and data workers on first use)",
-      "bytes": 21668,
+      "bytes": 21677,
       "budget": 25000
     },
     {
@@ -196,7 +196,7 @@
     },
     {
       "name": "geodesic worker",
-      "bytes": 12027,
+      "bytes": 12034,
       "budget": 15000
     },
     {

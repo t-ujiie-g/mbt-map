@@ -300,15 +300,20 @@ fn Bonne::forward(self : Bonne, lon : Double, lat : Double) -> (Double, Double) 
 fn Bonne::inverse(self : Bonne, x : Double, y : Double) -> (Double, Double) {
   let m = self.p.m
   let p = self.p
+  // PROJ's `copysign(hypot, phi1)`: proj4js has no inverse for a southern standard parallel.
+  let south = if self.phi1 < 0.0 { -1.0 } else { 1.0 }
   let x = (x - p.x0) / p.a
   let y = (y - p.y0) / p.a
   if p.es != 0.0 {
     let y = self.am1 - y
-    let rh = hypot(x, y)
+    let rh = south * hypot(x, y)
     let phi = pj_inv_mlfn(m, self.am1 + self.m1 - rh, p.es, self.en)
     let lam = if phi.abs() < HALF_PI {
       let s = m.sin(phi)
-      rh * m.atan2(x, y) * (1.0 - p.es * s * s).sqrt() / m.cos(phi)
+      rh *
+      m.atan2(south * x, south * y) *
+      (1.0 - p.es * s * s).sqrt() /
+      m.cos(phi)
     } else if (phi.abs() - HALF_PI).abs() <= EPSLN {
       0.0
     } else {
@@ -317,13 +322,13 @@ fn Bonne::inverse(self : Bonne, x : Double, y : Double) -> (Double, Double) {
     (adjust_lon(lam + p.long0), adjust_lat(phi))
   } else {
     let y = self.cphi1 - y
-    let rh = hypot(x, y)
+    let rh = south * hypot(x, y)
     let phi = self.cphi1 + self.phi1 - rh
     guard phi.abs() <= HALF_PI else { return nan2 }
     let lam = if (phi.abs() - HALF_PI).abs() <= EPSLN {
       0.0
     } else {
-      rh * m.atan2(x, y) / m.cos(phi)
+      rh * m.atan2(south * x, south * y) / m.cos(phi)
     }
     (adjust_lon(lam + p.long0), adjust_lat(phi))
   }

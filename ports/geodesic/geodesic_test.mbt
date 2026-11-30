@@ -231,4 +231,6 @@ test "circle places points at the radius, closed back to the first" {
     assert_true(near((r.azi1 + 360.0) % 360.0, 45.0 * i.to_double(), 1.0e-9))
   }
   assert_eq(g.circle(0, 0, 10, 0).length(), 2)
+  assert_eq(g.circle(0, 0, 10, -1).length(), 0)
+  assert_eq(g.circle(0, 0, 10, -5).length(), 0)
 }

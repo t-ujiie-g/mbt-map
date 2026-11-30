@@ -67,6 +67,7 @@ pub fn Geodesic::densify(
 ///|
 /// A circle of `radius` meters around (`lng`, `lat`): `n` points at equal
 /// azimuths clockwise from north, then the first again, as lng, lat pairs.
+/// Nothing for a negative `n`.
 pub fn Geodesic::circle(
   self : Geodesic,
   lng : Double,
@@ -74,6 +75,7 @@ pub fn Geodesic::circle(
   radius : Double,
   n : Int32,
 ) -> FixedArray[Double] {
+  guard n >= 0 else { return [] }
   let out = FixedArray::make((n + 1) * 2, 0.0)
   for i in 0..<n {
     let p = self.direct(lat, lng, 360.0 * i.to_double() / n.to_double(), radius)
