@@ -25,6 +25,12 @@ const inView = (r) => r.finite && r.pixels.every(([x, y]) => x >= -1.5 && x <= 8
 
 export async function overviewChecks(page) {
   const flat = await page.evaluate(new Function(`const map = window.__map; ${READ}`));
+  // The overview draws its frame again first: WebKit on Linux shows a canvas one frame late (pixels.mjs).
+  await page.evaluate(() => {
+    const drawn = window.__small.once("render");
+    window.__small.triggerRepaint();
+    return drawn.then(() => new Promise((done) => requestAnimationFrame(() => done())));
+  });
   const drawn = await pixel(page, 100, 75);
   const outside = await pixel(page, 10, 10);
   const tilted = await step(page, "tilt to the horizon", `map.jumpTo({ pitch: 85, bearing: 30 }); ${READ}`);
