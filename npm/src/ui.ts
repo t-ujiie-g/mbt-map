@@ -20,3 +20,5 @@ export { createFieldEditor, type CalculateOptions, type FieldEditor, type FieldE
 export { cellText } from "./ui/table-rows";
 export { applyTimeFilter, createTimeSlider, type TimeFields, type TimeSlider, type TimeSliderOptions, type TimeSliderState } from "./ui/time-slider";
 export { timeExtent, timeFilter, timeStops, type TimeMode, type TimeStops } from "./ui/time";
+export { syncMaps } from "./ui/sync";
+export { createSwipe, swipeClip, swipePosition, type Swipe, type SwipeBox, type SwipeKey, type SwipeOptions, type SwipeOrientation, type SwipeState } from "./ui/swipe";

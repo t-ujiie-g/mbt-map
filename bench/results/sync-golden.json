@@ -1,0 +1,21 @@
+{
+  "env": {
+    "reference": "@mapbox/mapbox-gl-sync-move 0.4.0",
+    "node": "v22.23.4"
+  },
+  "differ": 0,
+  "results": {
+    "2 maps": {
+      "calls": 2008,
+      "ok": true
+    },
+    "3 maps": {
+      "calls": 2610,
+      "ok": true
+    },
+    "5 maps": {
+      "calls": 3814,
+      "ok": true
+    }
+  }
+}

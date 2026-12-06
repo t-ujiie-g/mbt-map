@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two maps with a swipe</title>
+<meta name="description" content="Two maps stacked and kept on one camera with syncMaps, each clipped to its side of a divider from mbt-map/ui's headless swipe: drag it, or move it with the arrow keys.">
+<link rel="stylesheet" href="../sample.css">
+<style>
+  #maps { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; }
+  #map, #photo { position: absolute; inset: 0; }
+  #divider { position: absolute; z-index: 1; background: #18202d; touch-action: none; }
+  #divider[aria-orientation="vertical"] { top: 0; bottom: 0; width: 6px; margin-left: -3px; cursor: ew-resize; }
+  #divider[aria-orientation="horizontal"] { left: 0; right: 0; height: 6px; margin-top: -3px; cursor: ns-resize; }
+  #divider:focus-visible { outline: 3px solid #2f5bd0; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "mbt-map": "../node_modules/mbt-map/dist/index.js",
+      "mbt-map/ui": "../node_modules/mbt-map/dist/ui.js"
+    }
+  }
+</script>
+<div id="maps">
+  <div id="map"></div>
+  <div id="photo"></div>
+  <div id="divider" role="separator" tabindex="0" aria-label="Divider between the map and the photo" aria-controls="map photo" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+<div class="panel">
+  <h1>Map and aerial photo</h1>
+  <p>Drag the divider, or focus it and use the arrow keys.</p>
+  <div class="row"><button id="turn">Top and bottom</button></div>
+</div>
+<script type="module" src="./main.js"></script>
+</html>

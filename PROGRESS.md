@@ -17,7 +17,7 @@ Where things stand, decisions and open issues. The development history before th
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
-- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.1 まで済み（下の節）。
+- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.2 まで済み（下の節）。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -59,6 +59,17 @@ Where things stand, decisions and open issues. The development history before th
 
   描いた地物の数は両方で一致した。フィルタの書き換えで 1 秒に 5〜10 ステップの再生は足りるので、描画時の範囲フィルタ（エンジンの変更）はこの段階では入れない。
 - 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 9.9 → 11.1KB（予算 14KB）、`createTimeSlider` だけで 1.5KB（予算 2KB）。
+
+**21.2：比較（カメラの同期とスワイプ、2026-12-06、Mac）**
+
+- `syncMaps(maps)`（`npm/src/ui/sync.ts`）：@mapbox/mapbox-gl-sync-move 0.4.0 のとおり。どれかの地図の `move` で全部のリスナーを外し、ほかの地図へ `jumpTo`（center・zoom・bearing・pitch）して、付け直す。返す関数で止める。始めたときには揃えない（参照と同じ）。padding・投影・地形は写さない。
+- `createSwipe(options)`（`npm/src/ui/swipe.ts`）：地図を取らないコントローラ。状態は `position`（0〜1）・`orientation`・`dragging`・`clip`（2 つの入れ物に当てる CSS の `clip-path`）・`valueNow`。操作は `setPosition`・`setOrientation`・`step`・`key`（区切りの軸の矢印、Page Up / Page Down、Home / End。IME の合成中のキーは触らない）・`dragStart` / `dragTo` / `dragEnd`。方式は 2 つの地図を重ねて CSS で切る形で、エンジンは変えていない（1 つの地図の中でレイヤーを切るシザーは入れていない）。
+- 参照との比較（`npm run sync:golden`、新設、`bench/results/sync-golden.json`）：`jumpTo` がすぐ `move` を出す偽の地図で、2・3・5 個の地図に 200 回ずつの乱数の移動と解除の後まで、呼び出し（`on`・`off`・カメラの読み出し・`jumpTo` とその引数）の列が一致（2,008・2,610・3,814 件、0 differ）。
+- 依存を 1 つ足した：`@mapbox/mapbox-gl-sync-move` 0.4.0（bench の devDependency、配布しない）。AGENTS.md §8.1 の確認：Mapbox の公開、ISC、中身は `index.js` 1 つ（69 行）、依存なし、install スクリプトなし、`npm audit` 0 件。版は固定。写した作りの分は NOTICE に足した。
+- 1 ページに 2 つの地図を置く最初のテスト（pack test の `compare`、`bench/npm/pages/compare`：赤と青の背景だけの地図を重ねたページ）：左右の画素がそれぞれの地図の色、区切りを矢印キーで 5 回（0.6）とドラッグ（0.25）で動かした後の画素、`jumpTo` の後と 400 ms の `flyTo` の後（途中で止まらず目的のカメラに着く）で 2 つのカメラが一致、左右それぞれの側でのドラッグが両方の地図を動かす（切られた部分はポインタを受けない）、解除の後は写さない。
+- `npm/test/ui-compare.test.ts` 8 件。サンプル `examples/samples/compare`（淡色地図と写真、縦横の切り替え）。
+- 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 11.1 → 11.8KB（予算 14KB）、`createSwipe` だけで 1.0KB。
+- 見送ったもの：`resize` イベント（ページの `ResizeObserver` で足りる。`clip-path` は割合なので大きさが変わっても取り直しが要らない）、`webglcontextlost` の処理、ワーカーの共有。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 
