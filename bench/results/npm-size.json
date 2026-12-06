@@ -66,7 +66,7 @@
     },
     {
       "name": "mbt-map/ui (every controller)",
-      "bytes": 11770,
+      "bytes": 13262,
       "budget": 14000
     },
     {
@@ -351,7 +351,7 @@
     },
     {
       "name": "mbt-map/ui createAttributeTable alone",
-      "bytes": 2145,
+      "bytes": 2146,
       "budget": 2200
     },
     {
@@ -367,6 +367,16 @@
     {
       "name": "mbt-map/ui createSwipe alone",
       "bytes": 993,
+      "budget": 2000
+    },
+    {
+      "name": "mbt-map/ui createOverview alone",
+      "bytes": 1109,
+      "budget": 2000
+    },
+    {
+      "name": "mbt-map/ui createBookmarks alone",
+      "bytes": 1405,
       "budget": 2000
     }
   ]

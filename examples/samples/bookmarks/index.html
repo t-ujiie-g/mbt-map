@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks</title>
+<meta name="description" content="Named views to fly back to, from mbt-map/ui's headless bookmarks controller: add the current view, rename, remove, and keep the list in localStorage as JSON that is checked when it is read back.">
+<link rel="stylesheet" href="../sample.css">
+<style>
+  #list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  #list li { display: flex; gap: 4px; }
+  #list .go { flex: 1; text-align: left; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "mbt-map": "../node_modules/mbt-map/dist/index.js",
+      "mbt-map/ui": "../node_modules/mbt-map/dist/ui.js"
+    }
+  }
+</script>
+<div id="map"></div>
+<div class="panel">
+  <h1>Bookmarks</h1>
+  <ul id="list"></ul>
+  <div class="row"><button id="add">Bookmark this view</button></div>
+</div>
+<script type="module" src="./main.js"></script>
+</html>

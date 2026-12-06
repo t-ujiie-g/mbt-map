@@ -1,6 +1,6 @@
 # UI controllers (`mbt-map/ui`)
 
-`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table, field editor, time slider, and comparing two maps (synchronized cameras and a swipe). A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
+`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table, field editor, time slider, comparing two maps (synchronized cameras and a swipe), overview map and bookmarks. A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
 
 ```js
 import { createNavigation, createScale } from "mbt-map/ui";
@@ -531,4 +531,62 @@ divider.onpointerdown = (e) => {
 };
 divider.onpointermove = (e) => swipe.dragTo(e.clientX, e.clientY, maps.getBoundingClientRect());
 divider.onpointerup = divider.onpointercancel = () => swipe.dragEnd();
+```
+
+## Overview map: `createOverview(map, overviewMap, options)`
+
+Keeps a second, small map on the main map's center a few zoom levels out, and gives the ground the main map shows as a ring to draw on it. You create the overview map yourself (`interactive: false`, `workerCount: 1`) with any style; the controller moves it with `jumpTo`.
+
+| Option | Description |
+|---|---|
+| `zoomOffset` | The overview's zoom from the main map's. Default -4. The overview's zoom is never below 0. |
+| `followBearing` | Turn the overview with the main map instead of keeping north up. Default false. |
+| `samples` | Points per side of the footprint. Default 8. |
+
+State: `footprint` (a closed ring of `[lng, lat]`) and `zoom` (the overview's). Operations: `moveTo(center, animate?)`, which moves the main map's center (jumps, or eases with `animate`), and `setZoomOffset(zoomOffset)`.
+
+The footprint is the main map's view, also when it is tilted or turned, and on the globe: points of the canvas's edge that see no ground (above the horizon, off the globe) are pulled toward the center until they do, and the ring stays inside `getBounds()`. Longitudes are within half a turn of the center's, so they can pass ±180. A view of the globe that holds a pole has no such ring. `viewFootprint(map, samples?)` computes the ring alone.
+
+```js
+import { createOverview } from "mbt-map/ui";
+
+const small = new Map({ container: "overview", style, interactive: false, workerCount: 1, attributionControl: false });
+await Promise.all([map.once("load"), small.once("load")]);
+
+const overview = createOverview(map, small);
+const polygon = (ring) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } });
+small.addSource("footprint", { type: "geojson", data: polygon(overview.state.footprint) });
+small.addLayer({ id: "footprint", type: "line", source: "footprint", paint: { "line-color": "#e4572e", "line-width": 2 } });
+overview.subscribe((s) => small.getSource("footprint").setData(polygon(s.footprint)));
+small.on("click", (e) => overview.moveTo(e.lngLat, true));
+```
+
+## Bookmarks: `createBookmarks(map, options)`
+
+Named cameras to go back to. The controller holds the list; your app keeps it (`toJSON`) and gives it back (`load`).
+
+| Option | Description |
+|---|---|
+| `bookmarks` | The first list: what `toJSON` gave, or its JSON text. Checked as `load` checks it. |
+| `limit` | The most bookmarks held. Default 1000. |
+| `animate` | How `goTo` moves: `"fly"` (default), `"ease"` or `"jump"`. |
+
+State: `bookmarks` (`{ id, name, center: [lng, lat], zoom, bearing, pitch }[]`) and `active` (the id of the bookmark whose camera the map is on, or null). Operations: `add(name?)` (bookmarks the camera now and returns the id), `remove(id)`, `rename(id, name)`, `move(id, index)`, `update(id)` (gives it the camera now), `goTo(id)`, `toJSON()` and `load(json)`.
+
+`toJSON()` gives `{ name, center, zoom, bearing, pitch }[]`, so `JSON.stringify(bookmarks)` is the text to store. Ids are the controller's own and are new after each `load`.
+
+A stored list can come from anywhere, so `load` checks it and copies it key by key: an array of at most `limit` entries, each with a name of at most 200 characters, a center of two finite numbers with a latitude within ±90, and finite zoom, bearing and pitch. It throws on anything else and keeps the list it had; nothing is corrected silently. `parseBookmarks(json, limit?)` is the check alone. Names are plain strings: put them on the page with `textContent`.
+
+```js
+import { createBookmarks } from "mbt-map/ui";
+
+let stored = null;
+try {
+  stored = localStorage.getItem("bookmarks");
+} catch {}
+const bookmarks = createBookmarks(map, { bookmarks: stored ?? [] });
+bookmarks.subscribe(() => localStorage.setItem("bookmarks", JSON.stringify(bookmarks)));
+
+addButton.onclick = () => bookmarks.add(nameInput.value || undefined);
+list.onclick = (e) => bookmarks.goTo(e.target.dataset.id);
 ```

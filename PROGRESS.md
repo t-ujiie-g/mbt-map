@@ -17,7 +17,7 @@ Where things stand, decisions and open issues. The development history before th
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
-- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.2 まで済み（下の節）。
+- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.3 まで済み（下の節）。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -70,6 +70,17 @@ Where things stand, decisions and open issues. The development history before th
 - `npm/test/ui-compare.test.ts` 8 件。サンプル `examples/samples/compare`（淡色地図と写真、縦横の切り替え）。
 - 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 11.1 → 11.8KB（予算 14KB）、`createSwipe` だけで 1.0KB。
 - 見送ったもの：`resize` イベント（ページの `ResizeObserver` で足りる。`clip-path` は割合なので大きさが変わっても取り直しが要らない）、`webglcontextlost` の処理、ワーカーの共有。
+
+**21.3：概観図とブックマーク（2026-12-06、Mac）**
+
+- `createOverview(map, overviewMap, options)`（`npm/src/ui/overview.ts`）：ページが作った 2 つ目の地図を、本図の `move` のたびに `jumpTo`（同じ中心、ズームは `zoomOffset`（既定 -4）だけずらして 0 以上、北を上、傾きなし。`followBearing` で回転を追う）で動かし、本図の表示範囲の輪（`footprint`）を状態で渡す。描くのはページ（概観図の GeoJSON レイヤー）。`moveTo(center, animate?)` で概観図のクリックやドラッグから本図を動かす。
+- 表示範囲 `viewFootprint(map, samples?)`：キャンバスの縁を 1 辺 8 点ずつ `unproject` する。`unproject` は地面が見えない画素にも答える（地平線より上はカメラの後ろの地面、globe の外は縁の点）ので、点を `project` で戻して 1 px 以内に重なり、かつ `getBounds` の箱の中にあるものだけを地面とし、そうでない点は中心の画素へ向けて二分して寄せる。最初は箱で切っておらず、ピッチ 85° で輪が経度 538° まで伸びたので足した。globe の経度は中心から半回転以内に取り直す（箱で切る前に取り直さないと、180° をまたぐ側の点が全部外れて輪が偏った）。極を含む globe の表示は輪にならない（文書に書いた）。
+- `createBookmarks(map, options)`（`npm/src/ui/bookmarks.ts`）：名前つきのカメラ（center・zoom・bearing・pitch）の列。`add`・`remove`・`rename`・`move`・`update`・`goTo`（`fly`・`ease`・`jump`）・`toJSON`・`load`。`active` は `moveend` のたびにカメラを比べて決める。保存はページ側（VISION §5）。id はコントローラのもので、`load` のたびに振り直す。padding・投影・時間の範囲は持たない。
+- 読み込みの検証 `parseBookmarks(json, limit?)`（AGENTS.md §8.2）：配列、件数（既定 1000）、名前は 200 文字までの文字列、数値はすべて有限、緯度は ±90。知っているキーだけを新しいオブジェクトへ写す（`__proto__` を持ち込まない）。合わないものは Error で拒み、黙って直さない。`load` が拒んだときは前の列のまま。
+- 確かめ方：`npm/test/ui-overview.test.ts` 13 件（輪：全面が地面・地平線・箱の外・巻き戻し・始まる前の地図、概観図の追従、ブックマークの操作、拒む入力 19 通り、往復）。pack test の `overview`（新設、`bench/npm/pages/overview`）：平らな表示で輪の箱が `getBounds` と 1e-9 で一致、ピッチ 85°・回転 30° と globe（ズーム 3）で輪の全部の点が有限でキャンバスの中に投影され、箱が `getBounds` と 0.5° 以内、概観図のカメラと画素（輪の赤と地の青）、概観図のクリックで本図の中心がその経緯度になる、ブックマークの `goTo`（flyTo）でカメラが戻って `active` になる、JSON の往復、緯度 91 の拒否。
+- 表示範囲を MapLibre と比べるゴールデンは作らなかった：輪は `unproject`・`project`・`getBounds` の組み合わせで、その 3 つは `camera:golden` と `globe:golden` が MapLibre と比べている。
+- サンプル `examples/samples/overview` と `examples/samples/bookmarks`（localStorage に保存）。
+- 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 11.8 → 13.3KB（予算 14KB、残り 0.7KB）、`createOverview` だけで 1.1KB、`createBookmarks` だけで 1.4KB。印刷のコントローラ（21.4）は `mbt-map/ui` に入りきらない見込みなので、入口を分けるかを 21.4 の確認で聞く。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 

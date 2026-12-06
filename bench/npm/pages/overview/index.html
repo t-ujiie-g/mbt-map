@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mbt-map: an overview map and bookmarks</title>
+<style>
+  html, body { margin: 0; }
+  #map { width: 800px; height: 600px; }
+  #overview { position: absolute; left: 0; top: 0; width: 200px; height: 150px; }
+</style>
+<!-- `npm --prefix bench run npm:pack` installs the packed tarball into ./node_modules. -->
+<script type="importmap">
+  { "imports": { "mbt-map": "./node_modules/mbt-map/dist/index.js", "mbt-map/ui": "./node_modules/mbt-map/dist/ui.js" } }
+</script>
+<div id="map"></div>
+<div id="overview"></div>
+<script type="module" src="./main.js"></script>
