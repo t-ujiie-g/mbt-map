@@ -33,7 +33,7 @@ const ENTRIES = [
   { name: "services worker (ArcGIS f=json and f=pbf; loaded by mbt-map/services on the first such read)", files: ["services-worker.js", "services.wasm"], budget: 21_000, references: [] },
   { name: "mbt-map/draw", files: ["draw.js"], budget: 10_000, references: [] },
   { name: "mbt-map/print", files: ["print.js"], budget: 5_000, references: ["./print-pdf.js"] },
-  { name: "PDF (loaded by mbt-map/print with the first toPDF)", files: ["print-pdf.js", "print-worker.js", "print.wasm"], budget: 15_000, references: [] },
+  { name: "PDF (loaded by mbt-map/print with the first toPDF)", files: ["print-pdf.js", "print-worker.js", "print.wasm"], budget: 15_000, references: ["./print-worker.js", "./print.wasm"] },
   { name: "display worker", files: ["worker.js", "mbt-map.wasm"], budget: 100_000, references: ["./worker-labels.js", "./worker-pmtiles.js", "./worker-query.js"] },
   { name: "labels (loaded by the display worker with the first tile that has them)", files: ["worker-labels.js"], budget: 10_000, references: [] },
   { name: "PMTiles tiles (loaded by the display worker with the first pmtiles:// tile)", files: ["worker-pmtiles.js"], budget: 3_000, references: [] },
