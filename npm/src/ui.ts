@@ -18,3 +18,5 @@ export { createProfile, type Elevation, type Profile, type ProfileOptions, type 
 export { createAttributeTable, type AttributeTable, type AttributeTableOptions, type AttributeTableState, type FeatureId, type TableRow } from "./ui/attribute-table";
 export { createFieldEditor, type CalculateOptions, type FieldEditor, type FieldEditorOptions } from "./ui/field-editor";
 export { cellText } from "./ui/table-rows";
+export { applyTimeFilter, createTimeSlider, type TimeFields, type TimeSlider, type TimeSliderOptions, type TimeSliderState } from "./ui/time-slider";
+export { timeExtent, timeFilter, timeStops, type TimeMode, type TimeStops } from "./ui/time";

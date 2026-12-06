@@ -58,6 +58,12 @@ Part of the architecture reference ([index](ARCHITECTURE.md)). The entry points 
 - `createFieldEditor` (`ui/field-editor.ts`; `ui/table-fields.ts` is the pure part) edits a GeoJSON source's columns, read with `getData` and written with `updateData` (only the changed features' properties; `setData` when ids are missing, repeated or edited), values by style expression (`Map.evaluateExpression` → `@map.evaluate_expression`: the style's compiler and `Expr::eval` on the main thread, through `JsProps` with `$id` and `$type`; `npm run fields:golden` against style-spec) or by a function of the row, and keeps a table's columns with its `setColumns`.
 - The facade fires `sourcedata` (`{ sourceId, dataType: "source" }`, after `styledata`, for each source whose spec object changed; unlike MapLibre, not on tile loads); `getSource` gives `promoteId`, and GeoJSON sources have `getData()` (a copy, or the URL fetched through `transformRequest` as `"Source"`).
 
+### Time slider
+
+- `createTimeSlider` (`ui/time-slider.ts`; `ui/time.ts` is the pure part: stops, a mode's extent, the filter) takes no map. Playing is a `setTimeout` chain that awaits the page's `settle` between steps; a run counter drops a step that was settling when `pause` or `play` came.
+- `applyTimeFilter` sets `["all", <the layer's own filter>, timeFilter(extent)]` with `setFilter` on each change of `extent` (kept the same object while its times are), so every step rebuilds the source's tiles (`same_tiles`, ARCHITECTURE-RENDERING.md "Runtime style changes"). `npm run time:step` measures a step.
+- The sample `examples/samples/time-slider` is driven by the pack test (`bench/npm/checks/time-slider.mjs`, from the `samples` check).
+
 ## `mbt-map/search`
 
 - `mbt-map/search` (`npm/src/search.ts`, `dist/search.js`): GeoSearch with `mbt-map/ui`'s `Store` (bundled into its own file).

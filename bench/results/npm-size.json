@@ -66,8 +66,8 @@
     },
     {
       "name": "mbt-map/ui (every controller)",
-      "bytes": 9906,
-      "budget": 10000
+      "bytes": 11101,
+      "budget": 14000
     },
     {
       "name": "mbt-map/search",
@@ -316,7 +316,7 @@
     },
     {
       "name": "mbt-map/ui createBasemaps alone",
-      "bytes": 713,
+      "bytes": 714,
       "budget": 2000
     },
     {
@@ -351,12 +351,17 @@
     },
     {
       "name": "mbt-map/ui createAttributeTable alone",
-      "bytes": 2146,
+      "bytes": 2145,
       "budget": 2200
     },
     {
       "name": "mbt-map/ui createFieldEditor alone",
       "bytes": 1361,
+      "budget": 2000
+    },
+    {
+      "name": "mbt-map/ui createTimeSlider alone",
+      "bytes": 1476,
       "budget": 2000
     }
   ]

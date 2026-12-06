@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time slider</title>
+<meta name="description" content="mbt-map/ui's headless time slider drawn as a range input with play and step buttons: stations filtered by the year they opened, as an instant, a window or everything up to a year.">
+<link rel="stylesheet" href="../sample.css">
+<style>
+  #slider { width: 100%; margin: 0; }
+  .panel .row { align-items: center; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "mbt-map": "../node_modules/mbt-map/dist/index.js",
+      "mbt-map/ui": "../node_modules/mbt-map/dist/ui.js"
+    }
+  }
+</script>
+<div id="map"></div>
+<div class="panel">
+  <h1>Stations by opening year</h1>
+  <input id="slider" type="range" min="0" step="1" aria-label="Year">
+  <div class="row">
+    <button id="previous" aria-label="Previous year">◀</button>
+    <button id="play" aria-pressed="false">Play</button>
+    <button id="next" aria-label="Next year">▶</button>
+    <select id="mode" aria-label="What shows">
+      <option value="cumulative-from-start">Opened by</option>
+      <option value="window">Opened in the 30 years from</option>
+      <option value="instant">Opened in</option>
+    </select>
+  </div>
+  <output id="shown"></output>
+</div>
+<script type="module" src="./main.js"></script>
+</html>
