@@ -1,6 +1,6 @@
 # UI controllers (`mbt-map/ui`)
 
-`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table, field editor and time slider. A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
+`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table, field editor, time slider, and comparing two maps (synchronized cameras and a swipe). A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
 
 ```js
 import { createNavigation, createScale } from "mbt-map/ui";
@@ -475,4 +475,60 @@ render(slider.state);
 slider.subscribe(render);
 range.oninput = () => slider.setIndex(range.valueAsNumber);
 play.onclick = () => slider.toggle();
+```
+
+## Comparing two maps: `syncMaps(maps)` and `createSwipe(options)`
+
+Two maps are compared as two `Map`s on one page: side by side, or one over the other with a swipe. `syncMaps` keeps their cameras the same, and `createSwipe` holds the divider of a swipe.
+
+`syncMaps(maps)` gives a move of any of the maps to the others (center, zoom, bearing and pitch, with `jumpTo`) and returns the function that stops it. It follows @mapbox/mapbox-gl-sync-move: while the others are moved it does not listen, so a flight or an inertial drag of one map runs to its end. The maps are not made the same when it starts, so create them with one camera. Padding, projection and terrain stay each map's own. The maps should have the same size and limits (`minZoom`, `maxBounds`, …): a map that cannot take the camera it is given ends up apart from the others.
+
+Each map has its own WebGL context and workers. For a small second map, `workerCount: 1` is enough.
+
+`createSwipe(options)` takes no map and touches no DOM: it gives each side's clip as a CSS `clip-path` value, and you put them on the two map containers, stacked in one box. The clipped part of the upper map takes no pointer, so each side pans its own map.
+
+| Option | Description |
+|---|---|
+| `position` | Where the divider starts, from 0 to 1. Default 0.5. |
+| `orientation` | `"vertical"` (a vertical divider, the first map left of it; the default) or `"horizontal"` (the first map above it). |
+| `keyStep` | How far an arrow key moves the divider. Default 0.02. |
+| `pageStep` | How far Page Up and Page Down move it. Default 0.1. |
+
+State: `position`, `orientation`, `dragging`, `clip` (`{ before, after }`: the `clip-path` of the first map's container and of the second's) and `valueNow` (the position as a whole percentage, for `aria-valuenow`). Operations: `setPosition(position)` (clamped), `setOrientation(orientation)`, `step(delta)`, `key(event)`, `dragStart()`, `dragTo(clientX, clientY, box)` and `dragEnd()`.
+
+`key(event)` handles the arrow keys along the divider's axis, Page Up, Page Down, Home and End, prevents their default and returns true; it leaves the keys of an IME composition alone. `dragTo` moves the divider under the pointer while dragging; `box` is the bounding box of the element holding the maps. `swipeClip(orientation, position)` and `swipePosition(orientation, x, y, box)` are the same arithmetic as plain functions.
+
+```html
+<div id="maps" style="position: relative">
+  <div id="before" style="position: absolute; inset: 0"></div>
+  <div id="after" style="position: absolute; inset: 0"></div>
+  <div id="divider" role="separator" tabindex="0" aria-label="Divider" aria-controls="before after" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+```
+
+```js
+import { createSwipe, syncMaps } from "mbt-map/ui";
+
+const before = new Map({ container: "before", style: styleA, center, zoom });
+const after = new Map({ container: "after", style: styleB, center, zoom });
+const stop = syncMaps([before, after]);
+
+const swipe = createSwipe();
+function render(s) {
+  before.getContainer().style.clipPath = s.clip.before;
+  after.getContainer().style.clipPath = s.clip.after;
+  divider.style.left = `${s.position * 100}%`;
+  divider.setAttribute("aria-orientation", s.orientation);
+  divider.setAttribute("aria-valuenow", s.valueNow);
+}
+render(swipe.state);
+swipe.subscribe(render);
+
+divider.onkeydown = (e) => swipe.key(e);
+divider.onpointerdown = (e) => {
+  divider.setPointerCapture(e.pointerId);
+  swipe.dragStart();
+};
+divider.onpointermove = (e) => swipe.dragTo(e.clientX, e.clientY, maps.getBoundingClientRect());
+divider.onpointerup = divider.onpointercancel = () => swipe.dragEnd();
 ```

@@ -400,6 +400,12 @@ under the Apache License 2.0 are under the terms in LICENSE.
     Copyright (c) 2024, Mapbox
     License: ISC License (text in section 2).
 
+- npm/src/ui/sync.ts: follows @mapbox/mapbox-gl-sync-move 0.4.0 (index.js)
+  https://github.com/mapbox/mapbox-gl-sync-move — ISC License:
+
+    Copyright (c) 2016, Mapbox
+    License: ISC License (text in section 2).
+
 - tiler/kdbush.mbt: port of kdbush 4.1.0 (index.js)
   https://github.com/mourner/kdbush — ISC License:
 

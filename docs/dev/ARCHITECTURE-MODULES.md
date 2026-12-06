@@ -64,6 +64,12 @@ Part of the architecture reference ([index](ARCHITECTURE.md)). The entry points 
 - `applyTimeFilter` sets `["all", <the layer's own filter>, timeFilter(extent)]` with `setFilter` on each change of `extent` (kept the same object while its times are), so every step rebuilds the source's tiles (`same_tiles`, ARCHITECTURE-RENDERING.md "Runtime style changes"). `npm run time:step` measures a step.
 - The sample `examples/samples/time-slider` is driven by the pack test (`bench/npm/checks/time-slider.mjs`, from the `samples` check).
 
+### Comparing two maps
+
+- `syncMaps` (`ui/sync.ts`) follows @mapbox/mapbox-gl-sync-move: on a map's `move` it removes every map's listener, gives the others the camera with `jumpTo` (which fires `move` at once) and listens again, so moves do not come back and a flight is not halted. `npm run sync:golden` compares the calls.
+- `createSwipe` (`ui/swipe.ts`) takes no map: the page stacks two map containers and sets `clip.before` / `clip.after` (`inset(...)`) as their `clip-path`. The engine has no clip of a layer or of the canvas to a screen rectangle; a clipped part of an element takes no pointer, so each side pans its own map.
+- Two `Map`s on a page share nothing (a WebGL2 context and display workers each). The pack test's `compare` check (`bench/npm/pages/compare`) is the test of that: each side's pixels, the divider by key and by drag, and the cameras after `jumpTo`, a flight and a drag on each side.
+
 ## `mbt-map/search`
 
 - `mbt-map/search` (`npm/src/search.ts`, `dist/search.js`): GeoSearch with `mbt-map/ui`'s `Store` (bundled into its own file).

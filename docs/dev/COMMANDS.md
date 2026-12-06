@@ -90,6 +90,7 @@ Run from `bench/` (Node + Playwright), after `npm ci && npx playwright install c
 ### UI and drawing
 
 - `npm run ui:golden`: mbt-map/ui controllers vs MapLibre 6.16's controls: scale bars, zoom buttons, attributions, geolocation (fake Geolocation), legend colors.
+- `npm run sync:golden`: mbt-map/ui's syncMaps vs @mapbox/mapbox-gl-sync-move 0.4.0 in Node on mocked maps: every call each makes (on, off, the camera read, jumpTo and its camera), in order, for 200 random moves on 2, 3 and 5 maps and after stopping (must stay 0 differ).
 - `npm run time:step`: a time slider's step (`setFilter` with the next extent until `idle`) in mbt-map and MapLibre 6.16, on GeoJSON points (1,000 to 100,000) and the z14 vector tile fixtures; a measurement, on the dev machine alone (bench/results/time-step.json).
 - `npm run draw:golden`: mbt-map/draw vs terra-draw 1.37 on MapLibre: the same clicks in each mode, shapes compared.
 - `npm run draw:many`: pointer moves while drawing over 2000 shapes with mbt-map/draw (frames until on screen).

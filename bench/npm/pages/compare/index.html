@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mbt-map: two maps compared with a swipe</title>
+<style>
+  html, body { margin: 0; }
+  #maps { position: relative; width: 800px; height: 600px; }
+  #a, #b { position: absolute; inset: 0; }
+  #divider { position: absolute; top: 0; bottom: 0; width: 8px; margin-left: -4px; background: #000; cursor: ew-resize; touch-action: none; }
+</style>
+<!-- `npm --prefix bench run npm:pack` installs the packed tarball into ./node_modules. -->
+<script type="importmap">
+  { "imports": { "mbt-map": "./node_modules/mbt-map/dist/index.js", "mbt-map/ui": "./node_modules/mbt-map/dist/ui.js" } }
+</script>
+<div id="maps">
+  <div id="a"></div>
+  <div id="b"></div>
+  <div id="divider" role="separator" tabindex="0" aria-label="Divider" aria-controls="a b" aria-valuemin="0" aria-valuemax="100"></div>
+</div>
+<script type="module" src="./main.js"></script>
