@@ -1,0 +1,78 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "t-ujiie-g/mbtmap_engine/pdf"
+
+// Values
+pub const MAX_FILE_BYTES : Int64 = 9_999_999_999
+
+pub const MAX_IMAGES : Int32 = 4096
+
+pub const MAX_IMAGE_SIDE : Int32 = 1048576
+
+pub const MAX_NUMBER : Double = 1.0e7
+
+pub const MAX_PAGE_MM : Double = 5080.0
+
+pub const MAX_SAVES : Int32 = 24
+
+pub const MAX_TITLE : Int32 = 1000
+
+pub const OP_CLIP : Int32 = 11
+
+pub const OP_CLOSE : Int32 = 4
+
+pub const OP_CURVE : Int32 = 3
+
+pub const OP_FILL : Int32 = 6
+
+pub const OP_IMAGE : Int32 = 8
+
+pub const OP_LINE : Int32 = 2
+
+pub const OP_MOVE : Int32 = 1
+
+pub const OP_RECT : Int32 = 5
+
+pub const OP_RESTORE : Int32 = 10
+
+pub const OP_SAVE : Int32 = 9
+
+pub const OP_STROKE : Int32 = 7
+
+pub const POINTS_PER_MM : Double = 2.83464566929
+
+pub fn content(ArrayView[Double], Double, Int32) -> Result[Content, String]
+
+pub fn document(Double, Double, Content, Int64, Bool, ArrayView[Image], title? : String, date? : String) -> Result[Frame, String]
+
+// Errors
+
+// Types and methods
+pub struct Content {
+  bytes : Bytes
+  fill_alphas : Array[Int32]
+  stroke_alphas : Array[Int32]
+}
+
+pub struct Frame {
+  bytes : Bytes
+  splits : Array[Int32]
+}
+
+pub(all) struct Image {
+  width : Int32
+  height : Int32
+  kind : ImageKind
+  length : Int64
+  mask : Int32
+}
+
+#derive(Eq)
+pub(all) enum ImageKind {
+  Rgb
+  Gray
+  Jpeg
+}
+
+// Type aliases
+
+// Traits

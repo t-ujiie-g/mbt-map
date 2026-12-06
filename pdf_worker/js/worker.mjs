@@ -1,0 +1,202 @@
+// The print worker: it compresses a page's images as they come and puts the PDF together around
+// the wasm-gc build of `pdf_worker`; messages are in docs/dev/FORMATS.md ("Print worker messages").
+
+import { writeInput } from "../../wasmio/js/host.mjs";
+import { MAX_PRINT_PIXELS } from "../../npm/src/print/layout.ts";
+
+/** Most pixels of an image of text. */
+const MAX_MASK_PIXELS = 16_000_000;
+/** `@pdf.ImageKind` as `document` reads it. */
+const [RGB, GRAY, JPEG] = [0, 1, 2];
+
+const decoder = new TextDecoder();
+let wasm = null;
+let ready = null;
+/** The page's images so far: `{width, height, kind, blob, mask}`. */
+let images = [];
+/** The image whose parts are arriving, or null. */
+let open = null;
+
+// The bytes an export wrote, or the error it reported (-2: out of memory, else minus a message length).
+function output(n) {
+  if (n === -2) throw new Error("out of memory");
+  const at = wasm.output_addr();
+  if (n < 0) throw new Error(decoder.decode(new Uint8Array(wasm.memory.buffer, at, -n)));
+  return new Uint8Array(wasm.memory.buffer.slice(at, at + n));
+}
+
+function check(ok) {
+  if (!ok) throw new Error("invalid arguments");
+}
+const isSize = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
+
+function deflated(bytes) {
+  return new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"))).blob();
+}
+
+// Premultiplied RGBA over white, in place: the map's canvas is premultiplied and paper is white.
+function onWhite(rgba) {
+  for (let i = 0; i < rgba.length; i += 4) {
+    const rest = 255 - rgba[i + 3];
+    rgba[i] = Math.min(255, rgba[i] + rest);
+    rgba[i + 1] = Math.min(255, rgba[i + 1] + rest);
+    rgba[i + 2] = Math.min(255, rgba[i + 2] + rest);
+    rgba[i + 3] = 255;
+  }
+}
+
+const OPS = {
+  begin() {
+    open?.abort();
+    open = null;
+    images = [];
+  },
+
+  // Starts an image whose parts follow; its place among the page's images.
+  image({ width, height, format, quality }) {
+    check(!open && isSize(width, 1 << 20) && isSize(height, 1 << 20) && width * height <= MAX_PRINT_PIXELS);
+    check(format === "flate" || format === "jpeg");
+    check(quality === undefined || (typeof quality === "number" && quality >= 0 && quality <= 1));
+    const state = { width, height, x: 0, y: 0, rows: 0, band: null };
+    if (format === "jpeg") {
+      if (typeof OffscreenCanvas === "undefined") throw new Error("JPEG needs OffscreenCanvas in a worker");
+      const canvas = new OffscreenCanvas(width, height);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error(`no canvas for a ${width} x ${height} JPEG`);
+      open = {
+        ...state,
+        put: (rgba, x, y, w, h) => ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), w, h), x, y),
+        row: () => {},
+        async close() {
+          const blob = await canvas.convertToBlob({ type: "image/jpeg", quality });
+          const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+          if (blob.type !== "image/jpeg" || head[0] !== 0xff || head[1] !== 0xd8) throw new Error("the browser made no JPEG");
+          return { kind: JPEG, blob };
+        },
+        abort() {},
+      };
+    } else {
+      const stream = new CompressionStream("deflate");
+      const writer = stream.writable.getWriter();
+      const blob = new Response(stream.readable).blob();
+      blob.catch(() => {});
+      open = {
+        ...state,
+        put(rgba, x, y, w, h) {
+          if (x === 0) this.band = new Uint8Array(width * h * 3);
+          for (let row = 0; row < h; row++) {
+            let to = (row * width + x) * 3;
+            for (let i = row * w * 4, end = i + w * 4; i < end; i += 4) {
+              this.band[to++] = rgba[i];
+              this.band[to++] = rgba[i + 1];
+              this.band[to++] = rgba[i + 2];
+            }
+          }
+        },
+        // Resolves once the compressor took the rows, which keeps the page from drawing ahead of it.
+        row() {
+          return writer.write(this.band);
+        },
+        async close() {
+          await writer.close();
+          return { kind: RGB, blob: await blob };
+        },
+        abort() {
+          writer.abort().catch(() => {});
+        },
+      };
+    }
+    return images.length;
+  },
+
+  // A part of the open image as premultiplied RGBA: rows of parts from the top, left to right in a row.
+  async part({ rgba, x, y, width, height }) {
+    const im = open;
+    check(im && rgba instanceof ArrayBuffer && isSize(width, im.width) && isSize(height, im.height) && rgba.byteLength === width * height * 4);
+    check(x === im.x && y === im.y && x + width <= im.width && y + height <= im.height && (x === 0 || height === im.rows));
+    const pixels = new Uint8Array(rgba);
+    onWhite(pixels);
+    if (x === 0) im.rows = height;
+    im.put(pixels, x, y, width, height);
+    im.x = x + width;
+    if (im.x === im.width) {
+      im.x = 0;
+      im.y += height;
+      await im.row();
+    }
+  },
+
+  // Ends the open image; its stream's length in bytes.
+  async end() {
+    const im = open;
+    check(im && im.x === 0 && im.y === im.height);
+    open = null;
+    const { kind, blob } = await im.close();
+    images.push({ width: im.width, height: im.height, kind, blob, mask: -1 });
+    return blob.size;
+  },
+
+  // An image of one color whose opacity is `alpha`, a byte per pixel (text drawn by the page); its place.
+  async mask({ width, height, alpha, color }) {
+    check(!open && isSize(width, 1 << 20) && isSize(height, 1 << 20) && width * height <= MAX_MASK_PIXELS);
+    check(alpha instanceof ArrayBuffer && alpha.byteLength === width * height);
+    check(Array.isArray(color) && color.length === 3 && color.every((c) => Number.isInteger(c) && c >= 0 && c <= 255));
+    const flat = new Uint8Array(width * height * 3);
+    for (let i = 0; i < flat.length; i += 3) flat.set(color, i);
+    const [base, opacity] = await Promise.all([deflated(flat), deflated(new Uint8Array(alpha))]);
+    images.push({ width, height, kind: RGB, blob: base, mask: images.length + 1 }, { width, height, kind: GRAY, blob: opacity, mask: -1 });
+    return images.length - 2;
+  },
+
+  // The PDF of a `width` x `height` mm page drawn by `ops` (a display list) over the images so far.
+  async finish({ width, height, ops, title = "", date = "" }) {
+    check(!open && typeof width === "number" && typeof height === "number" && typeof title === "string" && typeof date === "string");
+    check(ops instanceof ArrayBuffer && ops.byteLength % 8 === 0);
+    const list = new Float64Array(ops.byteLength / 8 + 1);
+    list[0] = height;
+    list.set(new Float64Array(ops), 1);
+    writeInput(wasm, [new Uint8Array(list.buffer)], "the page");
+    const content = await deflated(output(wasm.content(images.length)));
+    const codes = (s) => [s.length, ...Array.from(s, (_, i) => s.charCodeAt(i))];
+    const numbers = [width, height, content.size, 1, images.length, ...images.flatMap((im) => [im.width, im.height, im.kind, im.blob.size, im.mask]), ...codes(title), ...codes(date)];
+    writeInput(wasm, [new Uint8Array(new Float64Array(numbers).buffer)], "the document");
+    const out = output(wasm.document());
+    const head = new DataView(out.buffer);
+    const streams = [content, ...images.map((im) => im.blob)];
+    check(head.getUint32(0, true) === streams.length);
+    const frame = out.subarray(4 + 4 * streams.length);
+    const parts = [];
+    let from = 0;
+    streams.forEach((stream, i) => {
+      const at = head.getUint32(4 + 4 * i, true);
+      parts.push(frame.subarray(from, at), stream);
+      from = at;
+    });
+    parts.push(frame.subarray(from));
+    images = [];
+    return new Blob(parts, { type: "application/pdf" });
+  },
+};
+
+// Calls are answered in the order they came: a part waits for the one before it.
+let queue = Promise.resolve();
+
+onmessage = (e) => {
+  const msg = e.data;
+  if (msg?.type === "init" && !ready && typeof msg.wasm === "string") {
+    ready = WebAssembly.instantiateStreaming(fetch(msg.wasm), {}).then(({ instance }) => {
+      wasm = instance.exports;
+    });
+  } else if (msg?.type === "call" && ready && Number.isInteger(msg.id) && Object.hasOwn(OPS, msg.op)) {
+    queue = queue.then(async () => {
+      try {
+        await ready;
+        postMessage({ type: "result", id: msg.id, value: await OPS[msg.op](msg) });
+      } catch (err) {
+        postMessage({ type: "result", id: msg.id, error: String(err?.message ?? err) });
+      }
+    });
+  } else if (msg?.type === "call" && Number.isInteger(msg.id)) {
+    postMessage({ type: "result", id: msg.id, error: "unknown call" });
+  }
+};

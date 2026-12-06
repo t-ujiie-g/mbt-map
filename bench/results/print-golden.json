@@ -1,0 +1,158 @@
+{
+  "env": {
+    "browser": "chromium 156.0.8078.4",
+    "node": "v22.23.4",
+    "pdfjs": "6.5.438",
+    "qpdf": "qpdf version 12.4.3",
+    "poppler": "pdftocairo version 26.12.0"
+  },
+  "failed": 0,
+  "results": {
+    "over white": {
+      "ok": true,
+      "clear": 28818,
+      "differ": 12,
+      "mean": 0.003
+    },
+    "worker flate": {
+      "ok": true,
+      "bytes": 969613,
+      "stream": 968245,
+      "structure": "ok",
+      "embedded": {
+        "differ": 0,
+        "mean": 0
+      },
+      "poppler": {
+        "differ": 0,
+        "mean": 0
+      },
+      "refused": [
+        "invalid arguments",
+        "operation 0: unknown or cut short"
+      ]
+    },
+    "worker jpeg": {
+      "ok": true,
+      "bytes": 33072,
+      "stream": 31708,
+      "structure": "ok",
+      "embedded": {
+        "differ": 294828,
+        "mean": 0.92
+      },
+      "poppler": {
+        "differ": 293150,
+        "mean": 0.906
+      },
+      "refused": [
+        "invalid arguments",
+        "operation 0: unknown or cut short"
+      ]
+    },
+    "A4 150 dpi, furniture": {
+      "ok": true,
+      "bytes": 1502330,
+      "ms": 395,
+      "structure": "ok",
+      "page": [
+        210,
+        297
+      ],
+      "map": [
+        1122,
+        1528
+      ],
+      "images": 8,
+      "paths": 16,
+      "againstRenderMap": {
+        "differ": 202,
+        "mean": 0
+      },
+      "seen": {
+        "border": [
+          0,
+          0,
+          0
+        ],
+        "park": [
+          46,
+          125,
+          50
+        ],
+        "road": [
+          211,
+          47,
+          47
+        ],
+        "station": [
+          25,
+          118,
+          210
+        ],
+        "legendPaper": [
+          255,
+          255,
+          255
+        ],
+        "barFirst": [
+          0,
+          0,
+          0
+        ],
+        "barSecond": [
+          255,
+          255,
+          255
+        ],
+        "margin": [
+          255,
+          255,
+          255
+        ]
+      },
+      "title": "東京駅 Tokyo Station",
+      "created": "D:20261206093000Z"
+    },
+    "A3 300 dpi": {
+      "ok": true,
+      "bytes": 7139286,
+      "ms": 1061,
+      "structure": "ok",
+      "page": [
+        297,
+        420
+      ],
+      "map": [
+        3272,
+        4725
+      ],
+      "images": 2,
+      "paths": 7,
+      "againstRenderMap": {
+        "differ": 590,
+        "mean": 0
+      }
+    },
+    "A3 300 dpi, JPEG": {
+      "ok": true,
+      "bytes": 3611623,
+      "ms": 631,
+      "structure": "ok",
+      "page": [
+        297,
+        420
+      ],
+      "map": [
+        3272,
+        4725
+      ],
+      "images": 2,
+      "paths": 7,
+      "againstRenderMap": {
+        "differ": 0,
+        "mean": 2.997
+      }
+    }
+  }
+}

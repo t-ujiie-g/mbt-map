@@ -1,0 +1,14 @@
+// The print module: `@pdf` over linear memory, for the worker `mbt-map/print` starts.
+
+import {
+  "t-ujiie-g/mbtmap_engine/pdf",
+  "t-ujiie-g/mbtmap_engine/wasmio",
+}
+
+supported_targets = "+wasm-gc"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "wasm-gc": { "export-memory-name": "memory" } },
+)

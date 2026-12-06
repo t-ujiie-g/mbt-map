@@ -1,6 +1,5 @@
-// bench/npm/pages/print: the page's map drawn by `renderMap` (a second map made for the print) is the screen's
-// map drawn by `toBlob` when the page is the screen's size; a fixed scale gives the zoom and a frame of the
-// page's width on the ground; the print leaves no map behind and refuses a second one meanwhile.
+// bench/npm/pages/print: a page of the screen's size drawn by `renderMap` against the screen's `toBlob`, parts
+// against the whole, a fixed scale's zoom and frame, the print left clean, and `toPDF` lossless and as JPEG.
 export async function printChecks(page) {
   const r = await page.evaluate(async () => {
     const map = window.__map;
@@ -28,7 +27,19 @@ export async function printChecks(page) {
     } catch (e) {
       refused = e.message;
     }
+
+    // The page as a PDF, written by the print worker: A4 at 96 dpi with a title, a scale bar and a legend.
+    print.setPage({ title: { text: "東京 Tokyo" }, legend: { items: [{ label: "Park", color: "#2e7d32" }] } });
+    const making = window.__pdf({ date: null });
+    let busy = "";
+    await print.toPDF().catch((e) => (busy = e.message));
+    const pdf = await making;
+    const jpeg = await window.__pdf({ image: "jpeg", title: "" });
+    let wrong = "";
+    await print.toPDF({ image: "png" }).catch((e) => (wrong = e.message));
+    const afterWrong = await window.__pdf({ border: 0 });
     return {
+      pdf, jpeg, busy, wrong, afterWrong: afterWrong.objects,
       first, bounds, second, size: image.size, parts: image.parts.length, printingInParts: image.progress.every(Boolean), pixels, differ, split, wholeParts: whole.parts.length,
       scaled, smallSize: small.size, refused, kept: print.state.page.paper,
       after: { printing: print.state.printing, progress: print.state.progress, canvases: document.querySelectorAll("canvas").length },
@@ -47,7 +58,12 @@ export async function printChecks(page) {
     r.scaled.bar.meters === 1000 && near(r.scaled.bar.width, 40, 1e-9) &&
     r.smallSize.width === r.scaled.layout.pixels.width && r.smallSize.height === r.scaled.layout.pixels.height &&
     /over 80000000 pixels/.test(r.refused) && r.kept === "A4" &&
-    r.after.printing === false && r.after.progress === 1 && r.after.canvases === 1;
-  const { first, scaled, bounds, ...rest } = r;
-  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar }];
+    r.after.printing === false && r.after.progress === 1 && r.after.canvases === 1 &&
+    // The map, then the title, the bar's label and the legend's label, each an image of a color and one of its opacity.
+    r.pdf.type === "application/pdf" && r.pdf.head === "%PDF-1.4" && r.pdf.tail === "%%EOF\n" && r.pdf.objects === 12 && r.pdf.box === "0 0 595.275591 841.889764" &&
+    r.pdf.images.length === 7 && r.pdf.images[0] === "/Width 718 /Height 1002 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode" && r.pdf.images.filter((im) => im.includes("Gray")).length === 3 &&
+    r.pdf.title && !r.pdf.dated && r.jpeg.images[0].endsWith("/DCTDecode") && !r.jpeg.title && r.jpeg.dated && r.jpeg.size > 1000 &&
+    /under way/.test(r.busy) && r.wrong === "mbt-map: print: invalid arguments" && r.afterWrong === 12;
+  const { first, scaled, bounds, pdf, jpeg, ...rest } = r;
+  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]] }];
 }

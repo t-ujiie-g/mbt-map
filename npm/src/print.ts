@@ -2,10 +2,10 @@
 // resolution, scale, where the furniture goes) and draws the map for it at the page's resolution.
 import type { Map, MapOptions } from "./index";
 import { Store, type Controller } from "./ui/controller.ts";
-import { pageLayout, scaleAtZoom, scaleBar, zoomAtScale, type PageLayout, type PageSpec, type ScaleBar } from "./print/layout.ts";
+import { BAR_PAD, pageLayout, scaleAtZoom, scaleBar, zoomAtScale, type PageLayout, type PageSpec, type ScaleBar } from "./print/layout.ts";
 
 export { MAX_PRINT_PIXELS, PAPERS, pageLayout, scaleAtZoom, scaleBar, zoomAtScale } from "./print/layout.ts";
-export type { Corner, PageLayout, PageSpec, PaperName, Rect, ScaleBar } from "./print/layout.ts";
+export type { Corner, LegendItem, PageLayout, PageSpec, PaperName, Rect, ScaleBar } from "./print/layout.ts";
 export type { Controller } from "./ui/controller.ts";
 
 /**
@@ -13,7 +13,7 @@ export type { Controller } from "./ui/controller.ts";
  * at 1 : `scale` at its center, at `zoom`; `fixedScale`: the scale asked for, or null when the
  * page shows the screen's width of ground; `frame`: what prints, as a closed ring of [lng, lat]
  * to draw on the map (exact when the map is not tilted); `bar`: the scale bar, if the page has one;
- * `printing` and `progress` (0 to 1) while `renderMap` runs.
+ * `printing` while `renderMap` or `toPDF` runs, and `progress` (0 to 1) of the map's image.
  */
 export interface PrintState {
   page: PageSpec;
@@ -29,16 +29,40 @@ export interface PrintState {
 
 /**
  * A page (`PageSpec`), with `scale`: the denominator to print at (default null: the screen's width
- * of ground across the frame) and `mapOptions`: options for the map that draws the page besides
- * those the print sets (`transformRequest`, `fontFamily`, `workerCount`, …).
+ * of ground across the frame); `exclude`: ids of layers left out of the page (a preview of the
+ * frame, drawing handles); `mapOptions`: options for the map that draws the page besides those
+ * the print sets (`transformRequest`, `fontFamily`, `workerCount`, …).
  */
 export interface PrintOptions extends PageSpec {
   scale?: number | null;
+  exclude?: string[];
   mapOptions?: Partial<MapOptions>;
 }
 
 /** A part of the page's map image: RGBA rows from `y` down, `width` x `height` pixels at `x`, `y`. */
 export type PrintPart = (rgba: Uint8ClampedArray<ArrayBuffer>, x: number, y: number, width: number, height: number) => unknown;
+
+/**
+ * `image`: how the map is stored, "flate" (the default, every pixel kept) or "jpeg" (smaller,
+ * with `quality` from 0 to 1, default 0.9); `fontFamily` of the page's text (default
+ * "sans-serif"); `color` of the text, a CSS color (default black); `border`: the line around the
+ * map in mm (default 0.25, 0 for none); `title` of the document (default the page's title);
+ * `date` it is made (default now, null for none); `maxSize`: the map is drawn in parts of up to
+ * this many pixels a side (default 1024); `workerUrl` and `wasmUrl`: where the print worker and
+ * its wasm are served, by default next to this module.
+ */
+export interface PdfOptions {
+  image?: "flate" | "jpeg";
+  quality?: number;
+  fontFamily?: string;
+  color?: string;
+  border?: number;
+  title?: string;
+  date?: Date | null;
+  maxSize?: number;
+  workerUrl?: string | URL;
+  wasmUrl?: string | URL;
+}
 
 export interface Print extends Controller<PrintState> {
   /** Changes the page; throws on a page `pageLayout` refuses and keeps the one it had. */
@@ -51,17 +75,33 @@ export interface Print extends Controller<PrintState> {
    * up to `maxSize` pixels a side, rows from the top. Resolves to the image's size.
    */
   renderMap(part: PrintPart, options?: { maxSize?: number }): Promise<{ width: number; height: number }>;
+  /**
+   * The page as a PDF: the map drawn as `renderMap` draws it, the texts drawn with the page's
+   * fonts and stored as images, the frame, scale bar, north arrow and legend as shapes. The file
+   * is written in a worker of its own, started on the first call.
+   */
+  toPDF(options?: PdfOptions): Promise<Blob>;
+}
+
+/** The PDF half of the entry, loaded with the first `toPDF`. */
+let pdf: Promise<typeof import("./print/pdf.ts")> | undefined;
+
+/** Stops the print worker; a `toPDF` under way rejects. */
+export function terminate(): void {
+  void pdf?.then((m) => m.terminate());
 }
 
 class PrintStore extends Store<PrintState> implements Print {
   #map: Map;
   #mapOptions: Partial<MapOptions>;
+  #exclude: string[];
 
   constructor(map: Map, options: PrintOptions) {
-    const { scale = null, mapOptions = {}, ...page } = options;
+    const { scale = null, exclude = [], mapOptions = {}, ...page } = options;
     super({ page, layout: pageLayout(page), scale: 0, zoom: 0, fixedScale: checkScale(scale), frame: [], bar: null, printing: false, progress: 0 });
     this.#map = map;
     this.#mapOptions = mapOptions;
+    this.#exclude = exclude;
     this.listen(map, "move", () => this.#update());
     this.listen(map, "load", () => this.#update());
     this.#update();
@@ -82,7 +122,7 @@ class PrintStore extends Store<PrintState> implements Print {
       return [at.lng, at.lat];
     });
     const same = this.state.frame.length === frame.length && frame.every((p, i) => p[0] === this.state.frame[i][0] && p[1] === this.state.frame[i][1]);
-    const bar = layout.scaleBar ? scaleBar(scale, layout.scaleBar.width) : null;
+    const bar = layout.scaleBar ? scaleBar(scale, layout.scaleBar.width - 2 * BAR_PAD) : null;
     const sameBar = bar?.meters === this.state.bar?.meters && bar?.width === this.state.bar?.width;
     this.set({ page, layout, fixedScale, zoom, scale, frame: same ? this.state.frame : frame, bar: sameBar ? this.state.bar : bar });
   }
@@ -96,24 +136,35 @@ class PrintStore extends Store<PrintState> implements Print {
     this.#update(this.state.page, this.state.layout, checkScale(scale));
   }
 
-  async renderMap(part: PrintPart, options: { maxSize?: number } = {}): Promise<{ width: number; height: number }> {
+  /** Runs `job`, which draws the map as it is now through what it is given, as the one print under way. */
+  async #alone<T>(job: (render: (part: PrintPart, maxSize?: number) => Promise<{ width: number; height: number }>) => Promise<T>): Promise<T> {
     if (this.state.printing) throw new Error("mbt-map: a print is under way");
     const map = this.#map;
     const style = map.getStyle();
     if (!style) throw new Error("mbt-map: the map has no style to print");
+    style.layers = style.layers.filter((layer) => !this.#exclude.includes((layer as { id: string }).id));
     const { layout, zoom } = this.state;
+    const view = { style, center: map.getCenter(), zoom, bearing: map.getBearing(), pitch: map.getPitch() };
+    this.set({ printing: true, progress: 0 });
+    try {
+      return await job((part, maxSize) => this.#render(view, layout, part, maxSize));
+    } finally {
+      this.set({ printing: false });
+    }
+  }
+
+  /** Draws `view` on a second map the size of `layout`'s frame and gives its image to `part`. */
+  async #render(view: Pick<MapOptions, "style" | "center" | "zoom" | "bearing"> & { pitch: number }, layout: PageLayout, part: PrintPart, maxSize: number | undefined): Promise<{ width: number; height: number }> {
     const box = document.createElement("div");
     box.style.cssText = `position:fixed;left:-100000px;top:0;width:${layout.css.width}px;height:${layout.css.height}px;visibility:hidden;pointer-events:none`;
     document.body.append(box);
-    const pitch = map.getPitch();
-    const Page = map.constructor as new (options: MapOptions) => Map;
-    this.set({ printing: true, progress: 0 });
+    const Page = this.#map.constructor as new (options: MapOptions) => Map;
     let page: Map | undefined;
     try {
-      page = new Page({ ...this.#mapOptions, container: box, style, center: map.getCenter(), zoom, bearing: map.getBearing(), pitch, maxPitch: Math.max(60, pitch), interactive: false, attributionControl: false });
+      page = new Page({ ...this.#mapOptions, ...view, container: box, maxPitch: Math.max(60, view.pitch), interactive: false, attributionControl: false });
       const total = layout.pixels.width * layout.pixels.height;
       let done = 0;
-      return await page.toPixels({ pixelRatio: layout.ratio, maxSize: options.maxSize }, async (rgba, x, y, width, height) => {
+      return await page.toPixels({ pixelRatio: layout.ratio, maxSize }, async (rgba, x, y, width, height) => {
         await part(rgba, x, y, width, height);
         done += width * height;
         this.set({ progress: Math.min(1, done / total) });
@@ -121,8 +172,20 @@ class PrintStore extends Store<PrintState> implements Print {
     } finally {
       page?.remove();
       box.remove();
-      this.set({ printing: false });
     }
+  }
+
+  renderMap(part: PrintPart, options: { maxSize?: number } = {}): Promise<{ width: number; height: number }> {
+    return this.#alone((render) => render(part, options.maxSize));
+  }
+
+  toPDF(options: PdfOptions = {}): Promise<Blob> {
+    return this.#alone(async (render) => {
+      const { page, layout, bar } = this.state;
+      const bearing = this.#map.getBearing();
+      const { writePdf } = await (pdf ??= import("./print/pdf.ts"));
+      return writePdf({ page, layout, bar, bearing }, options, render);
+    });
   }
 }
 

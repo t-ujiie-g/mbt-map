@@ -1,0 +1,162 @@
+// A page's furniture as a display list for the print worker (docs/dev/FORMATS.md "Print display
+// list"): the map's image, its frame, title, attribution, scale bar, north arrow and legend.
+import { BAR_PAD, GAP, MM_PER_POINT, type PageLayout, type PageSpec, type Rect, type ScaleBar } from "./layout.ts";
+
+/** The display list's operation codes, `OP_*` of pdf/content.mbt. */
+export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11 } as const;
+
+/** Red, green, blue and opacity, each 0 to 1. */
+export type Color = [number, number, number, number];
+
+/** Text drawn as an image: its place among the page's images and its size on paper in mm. */
+export interface TextImage {
+  image: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * What a page is drawn with: `text` draws a string `size` mm high (shrunk to fit `maxWidth` mm)
+ * and gives its image; `color` reads a CSS color.
+ */
+export interface PageTools {
+  text(text: string, size: number, maxWidth: number): Promise<TextImage>;
+  color(css: string): Color;
+}
+
+/** `map`: the map image's place among the images; `bearing` of the map in degrees; `border`: the frame's line in mm, 0 for none. */
+export interface PageContent {
+  page: PageSpec;
+  layout: PageLayout;
+  bar: ScaleBar | null;
+  bearing: number;
+  map: number;
+  border: number;
+}
+
+const BLACK: Color = [0, 0, 0, 1];
+const WHITE: Color = [1, 1, 1, 1];
+const HAIRLINE = 0.2;
+const BAR_HEIGHT = 1.6;
+const BAR_TEXT = 2.6;
+/** A legend's swatch: its width, and the gap to its label, in mm. */
+const SWATCH = 6;
+const SWATCH_GAP = 2;
+/** A circle's quarter as a cubic curve: the control points' distance over the radius. */
+const KAPPA = 0.5522847498;
+
+class List {
+  ops: number[] = [];
+
+  rect(r: Rect): this {
+    this.ops.push(OP.rect, r.x, r.y, r.width, r.height);
+    return this;
+  }
+
+  polygon(points: [number, number][]): this {
+    points.forEach(([x, y], i) => this.ops.push(i ? OP.line : OP.move, x, y));
+    this.ops.push(OP.close);
+    return this;
+  }
+
+  circle(x: number, y: number, r: number): this {
+    const k = r * KAPPA;
+    this.ops.push(OP.move, x + r, y);
+    this.ops.push(OP.curve, x + r, y + k, x + k, y + r, x, y + r);
+    this.ops.push(OP.curve, x - k, y + r, x - r, y + k, x - r, y);
+    this.ops.push(OP.curve, x - r, y - k, x - k, y - r, x, y - r);
+    this.ops.push(OP.curve, x + k, y - r, x + r, y - k, x + r, y, OP.close);
+    return this;
+  }
+
+  fill(c: Color): void {
+    this.ops.push(OP.fill, ...c, 0);
+  }
+
+  stroke(c: Color, width: number): void {
+    this.ops.push(OP.stroke, ...c, width, 0, 0);
+  }
+
+  /** Paints `path` filled with `fill` and outlined with `line`, either left out when undefined. */
+  shape(path: () => unknown, fill: Color | undefined, line: Color | undefined, width = HAIRLINE): void {
+    if (fill) (path(), this.fill(fill));
+    if (line) (path(), this.stroke(line, width));
+  }
+
+  image(index: number, x: number, y: number, width: number, height: number): void {
+    this.ops.push(OP.image, index, x, y, width, height);
+  }
+}
+
+/** The display list of `content`'s page, in mm from its top-left corner. */
+export async function drawPage(content: PageContent, tools: PageTools): Promise<Float64Array<ArrayBuffer>> {
+  const { page, layout, bar } = content;
+  const list = new List();
+  const f = layout.frame;
+  list.image(content.map, f.x, f.y, f.width, f.height);
+  if (content.border > 0) (list.rect(f), list.stroke(BLACK, content.border));
+
+  // A strip's text, at its left or right end and centered in its height.
+  const strip = async (box: Rect | null, spec: { text?: string; size?: number } | null | undefined, size: number, right: boolean) => {
+    if (!box || !spec?.text) return;
+    const t = await tools.text(spec.text, (spec.size ?? size) * MM_PER_POINT, box.width);
+    list.image(t.image, right ? box.x + box.width - t.width : box.x, box.y + (box.height - t.height) / 2, t.width, t.height);
+  };
+  await strip(layout.title, page.title, 18, false);
+  await strip(layout.attribution, page.attribution, 7, true);
+
+  if (layout.scaleBar && bar) {
+    const b = layout.scaleBar;
+    const width = bar.width + 2 * BAR_PAD;
+    const x = page.scaleBar?.corner?.endsWith("right") ? b.x + b.width - width : b.x;
+    list.rect({ x, y: b.y, width, height: b.height }).fill([1, 1, 1, 0.8]);
+    const label = await tools.text(bar.label, BAR_TEXT, bar.width);
+    list.image(label.image, x + BAR_PAD, b.y + BAR_PAD, label.width, label.height);
+    const y = b.y + b.height - BAR_PAD - BAR_HEIGHT;
+    for (let i = 0; i < 4; i++) list.rect({ x: x + BAR_PAD + (i * bar.width) / 4, y, width: bar.width / 4, height: BAR_HEIGHT }).fill(i % 2 ? WHITE : BLACK);
+    list.rect({ x: x + BAR_PAD, y, width: bar.width, height: BAR_HEIGHT }).stroke(BLACK, HAIRLINE);
+  }
+
+  if (layout.northArrow) {
+    const n = layout.northArrow;
+    const s = n.width;
+    // North on the page: up, turned against the map's bearing; `v` is to its right.
+    const turn = (content.bearing * Math.PI) / 180;
+    const [ux, uy] = [-Math.sin(turn), -Math.cos(turn)];
+    const at = (along: number, across: number): [number, number] => [n.x + s / 2 + (ux * along - uy * across) * s, n.y + n.height / 2 + (uy * along + ux * across) * s];
+    const [tip, notch, left, right] = [at(0.26, 0), at(-0.2, 0), at(-0.32, -0.2), at(-0.32, 0.2)];
+    list.shape(() => list.polygon([tip, right, notch, left]), WHITE, BLACK);
+    list.polygon([tip, notch, left]).fill(BLACK);
+    const letter = await tools.text("N", 0.2 * s, 0.24 * s);
+    const [cx, cy] = at(0.39, 0);
+    list.image(letter.image, cx - letter.width / 2, cy - letter.height / 2, letter.width, letter.height);
+  }
+
+  if (layout.legend && page.legend) {
+    const g = layout.legend;
+    const rowHeight = page.legend.rowHeight ?? 5;
+    list.shape(() => list.rect(g), [1, 1, 1, 0.85], BLACK);
+    const items = page.legend.items ?? [];
+    for (let i = 0; i < items.length && GAP + (i + 1) * rowHeight <= g.height - GAP + 1e-9; i++) {
+      const item = items[i];
+      const [x, y] = [g.x + GAP, g.y + GAP + i * rowHeight];
+      const mid = y + rowHeight / 2;
+      const color = tools.color(item.color);
+      const outline = item.outline === undefined ? undefined : tools.color(item.outline);
+      if (item.shape === "line") {
+        list.ops.push(OP.move, x, mid, OP.line, x + SWATCH, mid);
+        list.stroke(color, 0.6);
+      } else if (item.shape === "circle") {
+        list.shape(() => list.circle(x + SWATCH / 2, mid, rowHeight * 0.3), color, outline);
+      } else {
+        list.shape(() => list.rect({ x, y: mid - rowHeight * 0.3, width: SWATCH, height: rowHeight * 0.6 }), color, outline);
+      }
+      const room = g.width - 2 * GAP - SWATCH - SWATCH_GAP;
+      if (item.label && room > 0) {
+        const label = await tools.text(item.label, rowHeight * 0.55, room);
+        list.image(label.image, x + SWATCH + SWATCH_GAP, mid - label.height / 2, label.width, label.height);
+      }
+    }
+  }
+  return new Float64Array(list.ops);
+}

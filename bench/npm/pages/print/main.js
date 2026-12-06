@@ -1,6 +1,6 @@
 // A map and a print controller for the pack test's print check. `__image(options)` draws the page's map
 // through `renderMap` into a canvas, part by part, and `__screen(ratio)` the screen's map through `toBlob`;
-// `__differ` counts the pixels where two such canvases are more than `levels` apart in a channel.
+// `__differ` counts the pixels where two such canvases are more than `levels` apart in a channel; `__pdf`.
 import { Map } from "mbt-map";
 import { createPrint } from "mbt-map/print";
 
@@ -36,6 +36,24 @@ window.__differ = (a, b, levels) => {
   let n = 0;
   for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) > levels || Math.abs(p[i + 1] - q[i + 1]) > levels || Math.abs(p[i + 2] - q[i + 2]) > levels) n++;
   return n;
+};
+// The page's PDF as the facts the check reads off it: its size, how it starts and ends, and its dictionaries' text.
+window.__pdf = async (options) => {
+  const blob = await print.toPDF(options);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return {
+    type: blob.type,
+    size: blob.size,
+    head: text.slice(0, 8),
+    tail: text.slice(-6),
+    objects: text.match(/\d+ 0 obj\n/g).length,
+    images: text.match(/\/Width \d+ \/Height \d+ \/ColorSpace \/Device(RGB|Gray) \/BitsPerComponent 8 \/Filter \/(Flate|DCT)Decode/g),
+    box: text.match(/\/MediaBox \[([^\]]*)\]/)[1].trim(),
+    title: /\/Title <FEFF/.test(text),
+    dated: /\/CreationDate/.test(text),
+  };
 };
 map.once("load").then(() => {
   window.__loaded = performance.now();

@@ -69,6 +69,7 @@ moon add t-ujiie-g/mbtmap_rabbita    # rabbita binding
 | `mbt-map` | `Map`, the map |
 | `mbt-map/element` | the `<mbt-map>` web component |
 | `mbt-map/ui` | headless UI controllers |
+| `mbt-map/print` | page layout and PDF output |
 | `mbt-map/search` | geographic search |
 | `mbt-map/draw` | drawing and editing |
 | `mbt-map/geodesic` | distances, areas and circles on the WGS 84 ellipsoid |
