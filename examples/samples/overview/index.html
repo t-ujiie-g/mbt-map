@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview map</title>
+<meta name="description" content="A small second map that follows the main one a few zoom levels out and draws the ground it shows, tilted and turned views included; click or drag on it to move the main map. From mbt-map/ui's headless overview controller.">
+<link rel="stylesheet" href="../sample.css">
+<style>
+  #overview { position: absolute; right: 10px; bottom: 30px; z-index: 1; width: 220px; height: 160px; border: 2px solid #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 6px #0004; cursor: pointer; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "mbt-map": "../node_modules/mbt-map/dist/index.js",
+      "mbt-map/ui": "../node_modules/mbt-map/dist/ui.js"
+    }
+  }
+</script>
+<div id="map"></div>
+<div id="overview" aria-label="Overview map"></div>
+<div class="panel">
+  <h1>Overview map</h1>
+  <p>Tilt and turn the map (right-drag, or Ctrl-drag): the red shape is the ground it shows. Click or drag in the small map to move.</p>
+</div>
+<script type="module" src="./main.js"></script>
+</html>

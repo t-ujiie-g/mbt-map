@@ -22,3 +22,5 @@ export { applyTimeFilter, createTimeSlider, type TimeFields, type TimeSlider, ty
 export { timeExtent, timeFilter, timeStops, type TimeMode, type TimeStops } from "./ui/time";
 export { syncMaps } from "./ui/sync";
 export { createSwipe, swipeClip, swipePosition, type Swipe, type SwipeBox, type SwipeKey, type SwipeOptions, type SwipeOrientation, type SwipeState } from "./ui/swipe";
+export { createOverview, viewFootprint, type FootprintMap, type Overview, type OverviewOptions, type OverviewState } from "./ui/overview";
+export { createBookmarks, parseBookmarks, type Bookmark, type BookmarkData, type Bookmarks, type BookmarksOptions, type BookmarksState } from "./ui/bookmarks";

@@ -18,6 +18,8 @@
   {"id": "ui-controls", "group": "Tools"},
   {"id": "time-slider", "group": "Tools"},
   {"id": "compare", "group": "Tools"},
+  {"id": "overview", "group": "Tools"},
+  {"id": "bookmarks", "group": "Tools"},
   {"id": "search", "group": "Tools"},
   {"id": "wmts-wms", "group": "Web services"},
   {"id": "arcgis-features", "group": "Web services"},

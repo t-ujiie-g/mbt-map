@@ -70,6 +70,12 @@ Part of the architecture reference ([index](ARCHITECTURE.md)). The entry points 
 - `createSwipe` (`ui/swipe.ts`) takes no map: the page stacks two map containers and sets `clip.before` / `clip.after` (`inset(...)`) as their `clip-path`. The engine has no clip of a layer or of the canvas to a screen rectangle; a clipped part of an element takes no pointer, so each side pans its own map.
 - Two `Map`s on a page share nothing (a WebGL2 context and display workers each). The pack test's `compare` check (`bench/npm/pages/compare`) is the test of that: each side's pixels, the divider by key and by drag, and the cameras after `jumpTo`, a flight and a drag on each side.
 
+### Overview map and bookmarks
+
+- `createOverview` (`ui/overview.ts`) moves a second map of the page's with `jumpTo` on the main map's `move` and holds `viewFootprint`'s ring. `unproject` answers for every pixel (above the horizon with the ground behind the camera, off the globe with a point of its edge), so a canvas point counts as ground only if it projects back onto itself within a pixel and lies in `getBounds`; other points are bisected toward the center's pixel. The globe's wrapped longitudes are taken within half a turn of the center's.
+- `createBookmarks` (`ui/bookmarks.ts`) holds named cameras; `parseBookmarks` checks a stored list (AGENTS.md §8.2: type, count, name length, finite numbers, latitude) and copies known keys into new objects. `active` is recomputed on `moveend` by comparing cameras.
+- The pack test's `overview` check (`bench/npm/pages/overview`): the footprint against `getBounds` flat, tilted to 85° and on the globe, every point projecting inside the canvas; the overview's camera and pixels; a click on the overview; a bookmark's round trip and a refused list.
+
 ## `mbt-map/search`
 
 - `mbt-map/search` (`npm/src/search.ts`, `dist/search.js`): GeoSearch with `mbt-map/ui`'s `Store` (bundled into its own file).
