@@ -6,7 +6,7 @@
 <meta name="description" content="Two maps stacked and kept on one camera with syncMaps, each clipped to its side of a divider from mbt-map/ui's headless swipe: drag it, or move it with the arrow keys.">
 <link rel="stylesheet" href="../sample.css">
 <style>
-  #maps { position: absolute; inset: 0; }
+  #maps { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; }
   #map, #photo { position: absolute; inset: 0; }
   #divider { position: absolute; z-index: 1; background: #18202d; touch-action: none; }
   #divider[aria-orientation="vertical"] { top: 0; bottom: 0; width: 6px; margin-left: -3px; cursor: ew-resize; }

@@ -485,7 +485,7 @@ Two maps are compared as two `Map`s on one page: side by side, or one over the o
 
 Each map has its own WebGL context and workers. For a small second map, `workerCount: 1` is enough.
 
-`createSwipe(options)` takes no map and touches no DOM: it gives each side's clip as a CSS `clip-path` value, and you put them on the two map containers, stacked in one box. The clipped part of the upper map takes no pointer, so each side pans its own map.
+`createSwipe(options)` takes no map and touches no DOM: it gives each side's clip as a CSS `clip-path` value, and you put them on the two map containers, stacked in one box. The clipped part of the upper map takes no pointer, so each side pans its own map. Give the box `user-select: none`, or dragging the divider selects the page's content in some browsers.
 
 | Option | Description |
 |---|---|
@@ -499,7 +499,7 @@ State: `position`, `orientation`, `dragging`, `clip` (`{ before, after }`: the `
 `key(event)` handles the arrow keys along the divider's axis, Page Up, Page Down, Home and End, prevents their default and returns true; it leaves the keys of an IME composition alone. `dragTo` moves the divider under the pointer while dragging; `box` is the bounding box of the element holding the maps. `swipeClip(orientation, position)` and `swipePosition(orientation, x, y, box)` are the same arithmetic as plain functions.
 
 ```html
-<div id="maps" style="position: relative">
+<div id="maps" style="position: relative; user-select: none; -webkit-user-select: none">
   <div id="before" style="position: absolute; inset: 0"></div>
   <div id="after" style="position: absolute; inset: 0"></div>
   <div id="divider" role="separator" tabindex="0" aria-label="Divider" aria-controls="before after" aria-valuemin="0" aria-valuemax="100"></div>
