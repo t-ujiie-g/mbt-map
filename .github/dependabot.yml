@@ -1,11 +1,11 @@
-# Dependency updates, batched weekly. A release must be 14 days old before it is proposed
+# Dependency updates, batched monthly. A release must be 14 days old before it is proposed
 # (the project's rule for new versions); security updates are not delayed.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 14
     groups:
@@ -14,7 +14,7 @@ updates:
   - package-ecosystem: npm
     directories: ["/npm", "/examples/react"]
     schedule:
-      interval: weekly
+      interval: monthly
     cooldown:
       default-days: 14
     versioning-strategy: increase
@@ -26,5 +26,5 @@ updates:
   - package-ecosystem: npm
     directory: /bench
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 0
