@@ -71,6 +71,7 @@ const ENTRIES = [
   ["ui.js", "npm/src/ui.ts"],
   ["search.js", "npm/src/search.ts"],
   ["draw.js", "npm/src/draw.ts"],
+  ["print.js", "npm/src/print.ts"],
   ["services.js", "npm/src/services.ts", { plugins: [separate({ "./services/gml": "./services-gml.js" })] }],
   ["services-gml.js", "npm/src/services/gml.ts"],
   ["services-worker.js", "services_worker/js/worker.mjs"],

@@ -12,6 +12,7 @@
 ## Entry points
 
 - [UI controllers](./ui.md) (`mbt-map/ui`)
+- [Printing](./print.md) (`mbt-map/print`)
 - [Search](./search.md) (`mbt-map/search`)
 - [Drawing and geodesics](./draw.md) (`mbt-map/draw`, `mbt-map/geodesic`)
 - [Web services](./services.md) (`mbt-map/services`)

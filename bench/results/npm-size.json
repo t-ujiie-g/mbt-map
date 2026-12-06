@@ -6,7 +6,7 @@
   "rows": [
     {
       "name": "mbt-map",
-      "bytes": 169896,
+      "bytes": 169996,
       "budget": 172000
     },
     {
@@ -93,6 +93,11 @@
       "name": "mbt-map/draw",
       "bytes": 4932,
       "budget": 10000
+    },
+    {
+      "name": "mbt-map/print",
+      "bytes": 2678,
+      "budget": 5000
     },
     {
       "name": "display worker",

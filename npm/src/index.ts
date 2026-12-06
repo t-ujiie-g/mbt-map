@@ -1131,15 +1131,10 @@ export class Map {
     });
   }
 
-  /**
-   * An image of the current view: once its tiles, sprite and TileJSON have loaded, drawn at
-   * `pixelRatio` offscreen (the canvas is left as it is) and encoded as `type`. Views larger than
-   * the GPU draws at once are drawn in parts and joined. Rejects if the map is removed first.
-   */
-  async toBlob(options: ToBlobOptions = {}): Promise<Blob> {
+  /** The engine once the view's tiles, sprite and TileJSON have loaded, with the pixel ratio and part size `options` ask for. */
+  async #settled(options: ToBlobOptions): Promise<{ map: engine.EngineMap; ratio: number; side: number }> {
     const ratio = options.pixelRatio ?? globalThis.devicePixelRatio ?? 1;
     if (!(ratio > 0 && Number.isFinite(ratio))) throw new Error(`mbt-map: pixelRatio must be a positive number: ${ratio}`);
-    const loading = import("./export.js");
     while (!this.#engine || !engine.map_is_idle(this.#engine) || this.#fetching > 0) {
       if (this.#removed) throw new Error("mbt-map: the map was removed");
       await new Promise<void>((resolve) => {
@@ -1147,12 +1142,38 @@ export class Map {
         this.#dom.signal.addEventListener("abort", () => resolve(), { once: true });
       });
     }
-    const { encodeImage } = await loading;
     const map = this.#engine;
-    if (!map) throw new Error("mbt-map: the map was removed");
-    const side = Math.max(1, Math.min(options.maxSize ?? Infinity, engine.map_max_region(map)));
+    return { map, ratio, side: Math.max(1, Math.min(options.maxSize ?? Infinity, engine.map_max_region(map))) };
+  }
+
+  /**
+   * An image of the current view: once its tiles, sprite and TileJSON have loaded, drawn at
+   * `pixelRatio` offscreen (the canvas is left as it is) and encoded as `type`. Views larger than
+   * the GPU draws at once are drawn in parts and joined. Rejects if the map is removed first.
+   */
+  async toBlob(options: ToBlobOptions = {}): Promise<Blob> {
+    const loading = import("./export.js");
+    const { map, ratio, side } = await this.#settled(options);
+    const { encodeImage } = await loading;
     const region = (x: number, y: number, w: number, h: number) => engine.map_render_region(map, ratio, x, y, w, h);
     return encodeImage(Math.round(this.#canvas.clientWidth * ratio), Math.round(this.#canvas.clientHeight * ratio), side, region, options.type, options.quality);
+  }
+
+  /**
+   * `toBlob`'s image as RGBA, never joined: `part` gets each part (up to `maxSize` pixels a side,
+   * rows from the top, left to right in a row) and is awaited. Resolves to the image's size.
+   */
+  async toPixels(options: Pick<ToBlobOptions, "pixelRatio" | "maxSize">, part: (rgba: Uint8ClampedArray<ArrayBuffer>, x: number, y: number, width: number, height: number) => unknown): Promise<{ width: number; height: number }> {
+    const { map, ratio, side } = await this.#settled(options);
+    const [width, height] = [Math.round(this.#canvas.clientWidth * ratio), Math.round(this.#canvas.clientHeight * ratio)];
+    for (let y = 0; y < height; y += side) {
+      for (let x = 0; x < width; x += side) {
+        if (this.#removed) throw new Error("mbt-map: the map was removed");
+        const [w, h] = [Math.min(side, width - x), Math.min(side, height - y)];
+        await part(engine.map_render_region(map, ratio, x, y, w, h), x, y, w, h);
+      }
+    }
+    return { width, height };
   }
 
   /** Whether the first view has been drawn. */
