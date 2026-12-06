@@ -6,6 +6,8 @@ import { MAX_PRINT_PIXELS } from "../../npm/src/print/layout.ts";
 
 /** Most pixels of an image of text. */
 const MAX_MASK_PIXELS = 16_000_000;
+/** Longest text looked up in the page's font at once, in UTF-16 code units. */
+const MAX_TEXT = 10_000;
 /** `@pdf.ImageKind` as `document` reads it. */
 const [RGB, GRAY, JPEG] = [0, 1, 2];
 
@@ -50,6 +52,22 @@ const OPS = {
     open?.abort();
     open = null;
     images = [];
+    wasm.no_font();
+  },
+
+  // Takes a TrueType font file as the page's font; its units per em, ascent, descent and capital height.
+  font({ font }) {
+    check(font instanceof ArrayBuffer && font.byteLength > 0);
+    writeInput(wasm, [new Uint8Array(font)], "the font");
+    const [unitsPerEm, ascent, descent, capHeight] = new Int32Array(output(wasm.font()).buffer);
+    return { unitsPerEm, ascent, descent, capHeight };
+  },
+
+  // `text` in the page's font: an Int32Array's buffer of a glyph (0: not to be drawn from the font) and an advance a character.
+  measure({ text }) {
+    check(typeof text === "string" && text.length <= MAX_TEXT);
+    writeInput(wasm, [new Uint8Array(Float64Array.from(text, (_, i) => text.charCodeAt(i)).buffer)], "the text");
+    return output(wasm.measure()).buffer;
   },
 
   // Starts an image whose parts follow; its place among the page's images.
@@ -157,12 +175,14 @@ const OPS = {
     list.set(new Float64Array(ops), 1);
     writeInput(wasm, [new Uint8Array(list.buffer)], "the page");
     const content = await deflated(output(wasm.content(images.length)));
+    const file = output(wasm.font_file());
+    const font = file.length ? await deflated(file) : null;
     const codes = (s) => [s.length, ...Array.from(s, (_, i) => s.charCodeAt(i))];
-    const numbers = [width, height, content.size, 1, images.length, ...images.flatMap((im) => [im.width, im.height, im.kind, im.blob.size, im.mask]), ...codes(title), ...codes(date)];
+    const numbers = [width, height, content.size, 1, images.length, ...images.flatMap((im) => [im.width, im.height, im.kind, im.blob.size, im.mask]), ...codes(title), ...codes(date), font ? font.size : -1];
     writeInput(wasm, [new Uint8Array(new Float64Array(numbers).buffer)], "the document");
     const out = output(wasm.document());
     const head = new DataView(out.buffer);
-    const streams = [content, ...images.map((im) => im.blob)];
+    const streams = [content, ...images.map((im) => im.blob), ...(font ? [font] : [])];
     check(head.getUint32(0, true) === streams.length);
     const frame = out.subarray(4 + 4 * streams.length);
     const parts = [];

@@ -2,6 +2,7 @@
 
 import {
   "t-ujiie-g/mbtmap_engine/pdf",
+  "t-ujiie-g/mbtmap_engine/sfnt",
   "t-ujiie-g/mbtmap_engine/wasmio",
 }
 

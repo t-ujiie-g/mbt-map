@@ -1,0 +1,16 @@
+{
+  "source": "see bench/maplibre/fetch-tiles.mjs",
+  "attribution": "Lato (Copyright 2010-2014 by tyPoland Lukasz Dziedzic) and M PLUS 1p (Copyright 2016 The M+ Project Authors), SIL Open Font License 1.1, from github.com/google/fonts",
+  "fetched": "2026-12-06",
+  "totalBytes": 2415256,
+  "tiles": {
+    "Lato-Regular.ttf": {
+      "bytes": 656568,
+      "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+    },
+    "MPLUS1p-Regular.ttf": {
+      "bytes": 1758688,
+      "sha256": "2f294ad496432b1608f070d310e3aa2adcf1de4af429f4901df97ec4bd361ed1"
+    }
+  }
+}

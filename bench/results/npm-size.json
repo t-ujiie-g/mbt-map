@@ -101,8 +101,8 @@
     },
     {
       "name": "PDF (loaded by mbt-map/print with the first toPDF)",
-      "bytes": 13672,
-      "budget": 15000
+      "bytes": 22266,
+      "budget": 24000
     },
     {
       "name": "display worker",

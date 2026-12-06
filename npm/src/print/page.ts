@@ -3,7 +3,7 @@
 import { BAR_PAD, GAP, MM_PER_POINT, type PageLayout, type PageSpec, type Rect, type ScaleBar } from "./layout.ts";
 
 /** The display list's operation codes, `OP_*` of pdf/content.mbt. */
-export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11 } as const;
+export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11, text: 12 } as const;
 
 /** Red, green, blue and opacity, each 0 to 1. */
 export type Color = [number, number, number, number];
@@ -16,13 +16,29 @@ export interface TextImage {
 }
 
 /**
+ * The page's font. `ascent` and `descent` (negative) are fractions of its size, `color` its ink.
+ * `run` gives a string's glyphs and its width as a fraction of the size, or null for a string the
+ * font cannot draw.
+ */
+export interface PageFont {
+  ascent: number;
+  descent: number;
+  color: Color;
+  run(text: string): Promise<{ glyphs: ArrayLike<number>; width: number } | null>;
+}
+
+/**
  * What a page is drawn with: `text` draws a string `size` mm high (shrunk to fit `maxWidth` mm)
- * and gives its image; `color` reads a CSS color.
+ * and gives its image, for the strings `font` (if any) cannot draw; `color` reads a CSS color.
  */
 export interface PageTools {
   text(text: string, size: number, maxWidth: number): Promise<TextImage>;
   color(css: string): Color;
+  font?: PageFont;
 }
+
+/** A line of text's height over its size, with the text in the middle. */
+export const LINE_HEIGHT = 1.3;
 
 /** `map`: the map image's place among the images; `bearing` of the map in degrees; `border`: the frame's line in mm, 0 for none. */
 export interface PageContent {
@@ -96,11 +112,25 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
   list.image(content.map, f.x, f.y, f.width, f.height);
   if (content.border > 0) (list.rect(f), list.stroke(BLACK, content.border));
 
+  // A string `size` mm high, shrunk to fit `maxWidth`: its size on paper and `at`, which draws it from a top-left corner.
+  const label = async (string: string, size: number, maxWidth: number) => {
+    const font = tools.font;
+    const run = await font?.run(string);
+    if (font && run) {
+      const s = Math.min(size, maxWidth / run.width);
+      const height = s * LINE_HEIGHT;
+      const drop = height / 2 + (s * (font.ascent + font.descent)) / 2;
+      return { width: run.width * s, height, at: (x: number, y: number) => void list.ops.push(OP.text, s, x, y + drop, ...font.color, run.glyphs.length, ...Array.from(run.glyphs)) };
+    }
+    const t = await tools.text(string, size, maxWidth);
+    return { width: t.width, height: t.height, at: (x: number, y: number) => list.image(t.image, x, y, t.width, t.height) };
+  };
+
   // A strip's text, at its left or right end and centered in its height.
   const strip = async (box: Rect | null, spec: { text?: string; size?: number } | null | undefined, size: number, right: boolean) => {
     if (!box || !spec?.text) return;
-    const t = await tools.text(spec.text, (spec.size ?? size) * MM_PER_POINT, box.width);
-    list.image(t.image, right ? box.x + box.width - t.width : box.x, box.y + (box.height - t.height) / 2, t.width, t.height);
+    const t = await label(spec.text, (spec.size ?? size) * MM_PER_POINT, box.width);
+    t.at(right ? box.x + box.width - t.width : box.x, box.y + (box.height - t.height) / 2);
   };
   await strip(layout.title, page.title, 18, false);
   await strip(layout.attribution, page.attribution, 7, true);
@@ -110,8 +140,7 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
     const width = bar.width + 2 * BAR_PAD;
     const x = page.scaleBar?.corner?.endsWith("right") ? b.x + b.width - width : b.x;
     list.rect({ x, y: b.y, width, height: b.height }).fill([1, 1, 1, 0.8]);
-    const label = await tools.text(bar.label, BAR_TEXT, bar.width);
-    list.image(label.image, x + BAR_PAD, b.y + BAR_PAD, label.width, label.height);
+    (await label(bar.label, BAR_TEXT, bar.width)).at(x + BAR_PAD, b.y + BAR_PAD);
     const y = b.y + b.height - BAR_PAD - BAR_HEIGHT;
     for (let i = 0; i < 4; i++) list.rect({ x: x + BAR_PAD + (i * bar.width) / 4, y, width: bar.width / 4, height: BAR_HEIGHT }).fill(i % 2 ? WHITE : BLACK);
     list.rect({ x: x + BAR_PAD, y, width: bar.width, height: BAR_HEIGHT }).stroke(BLACK, HAIRLINE);
@@ -127,9 +156,9 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
     const [tip, notch, left, right] = [at(0.26, 0), at(-0.2, 0), at(-0.32, -0.2), at(-0.32, 0.2)];
     list.shape(() => list.polygon([tip, right, notch, left]), WHITE, BLACK);
     list.polygon([tip, notch, left]).fill(BLACK);
-    const letter = await tools.text("N", 0.2 * s, 0.24 * s);
+    const letter = await label("N", 0.2 * s, 0.24 * s);
     const [cx, cy] = at(0.39, 0);
-    list.image(letter.image, cx - letter.width / 2, cy - letter.height / 2, letter.width, letter.height);
+    letter.at(cx - letter.width / 2, cy - letter.height / 2);
   }
 
   if (layout.legend && page.legend) {
@@ -153,8 +182,8 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
       }
       const room = g.width - 2 * GAP - SWATCH - SWATCH_GAP;
       if (item.label && room > 0) {
-        const label = await tools.text(item.label, rowHeight * 0.55, room);
-        list.image(label.image, x + SWATCH + SWATCH_GAP, mid - label.height / 2, label.width, label.height);
+        const t = await label(item.label, rowHeight * 0.55, room);
+        t.at(x + SWATCH + SWATCH_GAP, mid - t.height / 2);
       }
     }
   }

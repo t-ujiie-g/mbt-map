@@ -1,8 +1,9 @@
 // A map and a print controller for the pack test's print check. `__image(options)` draws the page's map
 // through `renderMap` into a canvas, part by part, and `__screen(ratio)` the screen's map through `toBlob`;
-// `__differ` counts the pixels where two such canvases are more than `levels` apart in a channel; `__pdf`.
+// `__differ` counts the pixels where two such canvases are more than `levels` apart in a channel; `__pdf` (with `tiny`, the text in bench/print/tiny-font.mjs).
 import { Map } from "mbt-map";
 import { createPrint } from "mbt-map/print";
+import { tinyFont } from "../../../print/tiny-font.mjs";
 
 const map = new Map({ container: "map", style: "/bench/pages/basic/style.json", center: [139.7671, 35.6812], zoom: 14.5, bearing: 20 });
 map.on("error", (e) => console.error(e.error));
@@ -38,8 +39,8 @@ window.__differ = (a, b, levels) => {
   return n;
 };
 // The page's PDF as the facts the check reads off it: its size, how it starts and ends, and its dictionaries' text.
-window.__pdf = async (options) => {
-  const blob = await print.toPDF(options);
+window.__pdf = async ({ tiny, ...options }) => {
+  const blob = await print.toPDF(tiny ? { ...options, font: tinyFont() } : options);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let text = "";
   for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -51,6 +52,9 @@ window.__pdf = async (options) => {
     objects: text.match(/\d+ 0 obj\n/g).length,
     images: text.match(/\/Width \d+ \/Height \d+ \/ColorSpace \/Device(RGB|Gray) \/BitsPerComponent 8 \/Filter \/(Flate|DCT)Decode/g),
     box: text.match(/\/MediaBox \[([^\]]*)\]/)[1].trim(),
+    fonts: text.match(/\/BaseFont \/[A-Z]{6}\+[A-Za-z0-9-]+/g),
+    widths: text.match(/\/W \[0 \[([^\]]*)\]\]/)?.[1].trim(),
+    characters: text.match(/<[0-9A-F]{4}> <[0-9A-F]{4,8}>(?=\n(?!endcodespacerange))/g)?.map((m) => String.fromCharCode(parseInt(m.slice(8, 12), 16))).join(""),
     title: /\/Title <FEFF/.test(text),
     dated: /\/CreationDate/.test(text),
   };

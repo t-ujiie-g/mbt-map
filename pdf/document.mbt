@@ -78,15 +78,6 @@ fn Writer::stream(self : Writer, length : Int64) -> Unit {
 }
 
 ///|
-fn hex(v : Int32) -> Byte {
-  if v < 10 {
-    v.to_byte() + b'0'
-  } else {
-    (v - 10).to_byte() + b'A'
-  }
-}
-
-///|
 /// `D:` and fourteen digits, then `Z`: a date in UTC as ISO 32000-1 7.9.4 writes it.
 fn is_date(s : String) -> Bool {
   guard s.length() == 17 else { return false }
@@ -127,8 +118,8 @@ fn image_error(images : ArrayView[Image]) -> String? {
 
 ///|
 /// A one-page PDF 1.4 file around streams the caller has: a `width` x `height` mm page drawn by
-/// `content`, whose stream is `content_length` bytes (zlib if `deflated`), with `images`, and a
-/// `title` and creation `date` (`D:`, fourteen digits, `Z`) unless empty.
+/// `content` (`content_length` bytes, zlib if `deflated`) with `images`, a `title`, a creation
+/// `date` (`D:`, fourteen digits, `Z`) and the `font` of its text. `Frame.splits` are in that order.
 pub fn document(
   width : Double,
   height : Double,
@@ -138,6 +129,7 @@ pub fn document(
   images : ArrayView[Image],
   title~ : String = "",
   date~ : String = "",
+  font? : EmbeddedFont,
 ) -> Result[Frame, String] {
   let side = (v : Double) => v == v && v >= 1.0 && v <= MAX_PAGE_MM
   guard side(width) && side(height) else { return Err("invalid page size") }
@@ -149,6 +141,13 @@ pub fn document(
   if image_error(images) is Some(message) {
     return Err(message)
   }
+  guard font is Some(_) || !content.text else {
+    return Err("text without a font")
+  }
+  if font is Some(f) && font_error(f) is Some(message) {
+    return Err(message)
+  }
+  let first_font = FIRST_IMAGE_OBJECT + images.length()
   let out = Out::new()
   let w : Writer = { out, offsets: [], splits: [], streamed: 0L, }
   // Four bytes over 127 tell tools the file is binary (ISO 32000-1 7.5.2).
@@ -197,6 +196,11 @@ pub fn document(
     }
     out.text(">> ")
   }
+  if font is Some(_) {
+    out.text("/Font << /T0 ")
+    out.int(first_font.to_int64())
+    out.text(" 0 R >> ")
+  }
   out.text(">> >>\nendobj\n")
   w.object(4)
   out.text(if deflated { "<< /Filter /FlateDecode " } else { "<< " })
@@ -207,10 +211,7 @@ pub fn document(
     // UTF-16BE after its byte order mark, in hexadecimal.
     out.text("/Title <FEFF")
     for i in 0..<title.length() {
-      let unit = title.code_unit_at(i).to_int()
-      for shift in [12, 8, 4, 0] {
-        out.buf.push(hex((unit >> shift) & 15))
-      }
+      out.hex16(title.code_unit_at(i).to_int())
     }
     out.text("> ")
   }
@@ -242,6 +243,9 @@ pub fn document(
       out.text(" 0 R ")
     }
     w.stream(image.length)
+  }
+  if font is Some(f) {
+    w.font(f, first_font)
   }
   let table = out.buf.length().to_int64() + w.streamed
   guard table <= MAX_FILE_BYTES else { return Err("file too large") }

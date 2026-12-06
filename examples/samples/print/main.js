@@ -66,7 +66,9 @@ $("make").onclick = async () => {
   $("download").hidden = true;
   const started = performance.now();
   try {
-    const pdf = await print.toPDF({ image: $("image").value });
+    // With a TrueType font, the page's text can be selected and searched in the file.
+    const font = await $("font").files[0]?.arrayBuffer();
+    const pdf = await print.toPDF({ image: $("image").value, font });
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(pdf);
     Object.assign($("download"), { href: url, download: "map.pdf", hidden: false });

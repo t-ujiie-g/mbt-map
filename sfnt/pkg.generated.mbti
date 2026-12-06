@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "t-ujiie-g/mbtmap_engine/sfnt"
+
+// Values
+pub const MAX_FONT_BYTES : Int32 = 67108864
+
+pub fn needs_shaping(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+pub struct Description {
+  name : String
+  flags : Int32
+  bbox : (Int32, Int32, Int32, Int32)
+  italic_angle : Double
+  ascent : Int32
+  descent : Int32
+  cap_height : Int32
+}
+
+pub struct Font {
+  units_per_em : Int32
+  glyphs : Int32
+  // private fields
+}
+pub fn Font::advance(Self, Int32) -> Int32
+pub fn Font::description(Self) -> Description
+pub fn Font::glyph(Self, Int32) -> Int32
+pub fn Font::parse(Bytes) -> Result[Self, String]
+pub fn Font::subset(Self, ArrayView[Int32]) -> Result[Subset, String]
+
+pub struct Subset {
+  bytes : Bytes
+  glyphs : Array[Int32]
+}
+
+// Type aliases
+
+// Traits

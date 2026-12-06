@@ -1,0 +1,2 @@
+// TrueType fonts (glyf outlines) for embedding in a PDF: metrics, character lookup, and a subset
+// of the glyphs used, ported from typst/subsetter. Pure MoonBit, tested on every backend.

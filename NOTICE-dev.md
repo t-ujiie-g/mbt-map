@@ -88,6 +88,13 @@ licenses and are not redistributed. Those whose terms ask for a notice where the
   compares mbt-map/ui's syncMaps with. ISC, Copyright (c) 2016, Mapbox.
 - PDF.js 6.5.438 (bench devDependency `pdfjs-dist`, not shipped): reads back the PDFs of
   bench/print/golden.mjs. Apache-2.0, © Mozilla Foundation.
+- harfbuzzjs 1.6.4 (bench devDependency, not shipped): HarfBuzz and hb-subset as WebAssembly, the
+  reference bench/print/fonts-golden.mjs and golden.mjs compare the print module's font reading and
+  subsetting with. MIT, © the HarfBuzz project authors.
+- Lato (Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic, Reserved Font Name "Lato") and
+  M PLUS 1p (Copyright 2016 The M+ Project Authors), from github.com/google/fonts: the fonts of
+  the print goldens (bench/fixtures/fonts, fetched, not in the repository and not shipped).
+  SIL Open Font License 1.1.
 - Arquero 8.0.3 (bench devDependency `arquero`, not shipped): the tables bench/table/golden.mjs
   compares table.wasm with. BSD-3-Clause, © 2020-2024 UW Interactive Data Lab.
 - @protomaps/basemaps 5.7.2 (bench devDependency, not shipped): builds the Protomaps
