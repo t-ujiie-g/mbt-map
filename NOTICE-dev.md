@@ -86,6 +86,8 @@ licenses and are not redistributed. Those whose terms ask for a notice where the
   bench/npm/pages/data/stations.feather was written by pyarrow 23.0.1 (bench/data/feather-fixture.py).
 - @mapbox/mapbox-gl-sync-move 0.4.0 (bench devDependency, not shipped): the reference bench/ui/sync-golden.mjs
   compares mbt-map/ui's syncMaps with. ISC, Copyright (c) 2016, Mapbox.
+- PDF.js 6.5.438 (bench devDependency `pdfjs-dist`, not shipped): reads back the PDFs of
+  bench/print/golden.mjs. Apache-2.0, © Mozilla Foundation.
 - Arquero 8.0.3 (bench devDependency `arquero`, not shipped): the tables bench/table/golden.mjs
   compares table.wasm with. BSD-3-Clause, © 2020-2024 UW Interactive Data Lab.
 - @protomaps/basemaps 5.7.2 (bench devDependency, not shipped): builds the Protomaps

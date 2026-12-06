@@ -614,6 +614,60 @@ with `op` and its arguments, positions as `[lng, lat]`:
 
 Out: `{type: "result", id, value}` or `{type: "result", id, error}`.
 
+## Print display list (`pdf/content.mbt`, written by `npm/src/print/page.ts`)
+
+A page's drawing as f64s: each operation is its code followed by its numbers. Lengths are millimeters
+from the page's top-left corner, y down; colors and opacities run from 0 to 1.
+
+| Code | Operation | Numbers |
+|---|---|---|
+| 1 | move to | x, y |
+| 2 | line to | x, y |
+| 3 | cubic curve to | x1, y1, x2, y2, x, y |
+| 4 | close the subpath | |
+| 5 | rectangle | x, y, width, height |
+| 6 | fill the path | red, green, blue, opacity, rule (0 nonzero, 1 even-odd) |
+| 7 | stroke the path | red, green, blue, opacity, width, cap, join (0 to 2, as PDF's `J` and `j`) |
+| 8 | image | its place among the page's images, x, y, width, height |
+| 9 | save the graphics state | |
+| 10 | restore it | |
+| 11 | clip to the path | rule |
+
+A fill, a stroke or a clip ends the path; a line, curve or close needs a point before it; an image,
+save or restore comes between paths; saves nest up to 24 deep and are all restored by the end.
+Numbers are finite and at most 1e7 in magnitude. `content` refuses a list that breaks a rule, naming
+the operation by its place in the list.
+
+## Print document (`pdf_worker/pdf.mbt` `document`)
+
+The input of `document()` as f64s: the page's width and height in mm, the content stream's length
+in bytes, 1 if it is compressed with zlib, the count of images, then for each image its width and
+height in pixels, kind (0 RGB and 1 gray, both 8 bits a sample compressed with zlib, 2 a JPEG of
+three components), stream length and soft mask (the place of a gray image, or -1); then the title
+(a count and that many UTF-16 code units, up to 1000) and the creation date (the same; empty, or
+`D:` with fourteen digits and `Z`). The output: a u32 count of streams, a u32 for each (the content's,
+then the images' in order) saying where its bytes go in the file's frame, then the frame: the file
+without its streams' bytes.
+
+## Print worker messages (`pdf_worker/js/worker.mjs`)
+
+In: `{type: "init", wasm}` (print.wasm), then `{type: "call", id, op, ...}`, answered in order:
+
+- `begin`: forgets the images of the page before.
+- `image` (`width`, `height` up to 80 million pixels in all, `format` "flate" or "jpeg", `quality`
+  0 to 1 for JPEG): starts an image whose parts follow; the answer is its place among the images.
+- `part` (`rgba` an ArrayBuffer of premultiplied RGBA, `x`, `y`, `width`, `height`): the next part,
+  rows of parts from the top and left to right in a row, the parts of a row equally high. Blended
+  over white. Answered once the compressor has taken a finished row.
+- `end`: ends the image; the answer is its stream's length.
+- `mask` (`width`, `height` up to 16 million pixels, `alpha` an ArrayBuffer of a byte per pixel,
+  `color` three integers 0 to 255): an image of one color with that opacity; the answer is its place
+  (its soft mask is the image after it).
+- `finish` (`width`, `height` of the page in mm, `ops` an ArrayBuffer of a print display list,
+  `title`, `date`): the PDF as a `Blob`.
+
+Out: `{type: "result", id, value}` or `{type: "result", id, error}`.
+
 ## Model worker messages (`model_worker/js/worker.mjs`)
 
 In: `{type: "init", wasm, proj?, prj?}` (3d.wasm, instantiated on the first load; `proj` the URL of

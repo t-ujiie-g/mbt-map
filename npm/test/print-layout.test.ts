@@ -44,6 +44,13 @@ test("pageLayout: the scale bar, north arrow and legend sit in corners of the fr
   assert.deepEqual(moved.legend, { x: 13, y: 13, width: 184, height: 271 });
 });
 
+test("pageLayout: a legend has a row for each item unless told its rows", () => {
+  const items = [{ label: "a", color: "red" }, { label: "b", color: "blue" }];
+  assert.equal(pageLayout({ paper: "A4", legend: { items } }).legend!.height, 16);
+  assert.equal(pageLayout({ paper: "A4", legend: { items, rows: 5 } }).legend!.height, 31);
+  assert.equal(pageLayout({ paper: "A4", legend: {} }).legend!.height, 6);
+});
+
 test("pageLayout: refuses pages with no map, bad numbers and images too large", () => {
   const bad: object[] = [
     { paper: "A9" },

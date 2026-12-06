@@ -1,0 +1,2 @@
+// A minimal PDF 1.4 writer: one page of paths and images, with the streams' bytes left to the
+// caller. Written from the specification (ISO 32000-1); pure MoonBit, tested on every backend.

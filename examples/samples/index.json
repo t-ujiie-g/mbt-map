@@ -20,6 +20,7 @@
   {"id": "compare", "group": "Tools"},
   {"id": "overview", "group": "Tools"},
   {"id": "bookmarks", "group": "Tools"},
+  {"id": "print", "group": "Tools"},
   {"id": "search", "group": "Tools"},
   {"id": "wmts-wms", "group": "Web services"},
   {"id": "arcgis-features", "group": "Web services"},

@@ -41,7 +41,7 @@ MoonBit で書いた、**サーバーに頼らない WebGIS の実行基盤**（
 | `mbt-map/ui` | 全部入りで 14KB（Phase 21 のコントローラの分、2026-12-06 ユーザー判断）、コントローラ 1 つ 2KB |
 | `mbt-map/search` | 5KB |
 | `mbt-map/draw` | 10KB |
-| `mbt-map/print` | 5KB、ワーカーと Wasm は 12KB（案。実測してから決める） |
+| `mbt-map/print` | 5KB。PDF の部分（最初の `toPDF` で読む `print-pdf.js`、ワーカー、Wasm）は 15KB（フォントの埋め込みとベクトル出力を足す段階で、実測してから見直す） |
 | `mbt-map/services`、`mbt-map/table`、`mbt-map/analysis`、`mbt-map/data`、`mbt-map/geodesic`、`mbt-map/3d` | 12KB、9KB、6KB、2KB、2KB、10KB（それぞれの Worker と Wasm は別の行。table・analysis・data が共有するワーカー接続 `clients.js` は 2KB） |
 
 - **表示しか使わない利用者のバンドルは、ほかの入口を足しても 1 バイトも増えない**こと。

@@ -23,23 +23,32 @@ export interface Rect {
   height: number;
 }
 
+/** A row of a legend: a `shape` (default "fill") in `color` with an `outline`, both CSS colors, and its `label`. */
+export interface LegendItem {
+  label: string;
+  shape?: "fill" | "line" | "circle";
+  color: string;
+  outline?: string;
+}
+
 /**
  * `paper`: a name or [width, height] in mm, upright; `margin` in mm (default 10); `dpi` (default
- * 300); `title`: a strip above the map of `size` points of text (default 18); `attribution`: one
- * below it (default 7); `scaleBar`, `northArrow`, `legend`: boxes in a `corner` of the map frame,
- * the bar up to `maxWidth` mm (default 50), the arrow `size` mm (default 12), the legend `width`
- * mm (default 50) with `rows` rows of `rowHeight` mm (default 5).
+ * 300); `title`: a strip above the map for `text` of `size` points (default 18); `attribution`:
+ * one below it (default 7); `scaleBar`, `northArrow`, `legend`: boxes in a `corner` of the map
+ * frame, the bar's up to `maxWidth` mm (default 50), the arrow's `size` mm (default 12), the
+ * legend's `width` mm (default 50) with a row of `rowHeight` mm (default 5) for each of `items`
+ * (or `rows` rows).
  */
 export interface PageSpec {
   paper: PaperName | [number, number];
   orientation?: "portrait" | "landscape";
   margin?: number;
   dpi?: number;
-  title?: { size?: number } | null;
-  attribution?: { size?: number } | null;
+  title?: { text?: string; size?: number } | null;
+  attribution?: { text?: string; size?: number } | null;
   scaleBar?: { corner?: Corner; maxWidth?: number } | null;
   northArrow?: { corner?: Corner; size?: number } | null;
-  legend?: { corner?: Corner; width?: number; rows: number; rowHeight?: number } | null;
+  legend?: { corner?: Corner; width?: number; rows?: number; rowHeight?: number; items?: LegendItem[] } | null;
 }
 
 /**
@@ -64,12 +73,14 @@ export interface PageLayout {
 /** No image is larger: 80 million pixels are 320 MB of RGBA (A1 at 300 dpi is 70 million). */
 export const MAX_PRINT_PIXELS = 80_000_000;
 
-const MM_PER_INCH = 25.4;
-const MM_PER_POINT = MM_PER_INCH / 72;
+export const MM_PER_INCH = 25.4;
 const CSS_DPI = 96;
-/** The gap between the map and a strip of text, and between the frame's edge and a box in its corner, in mm. */
-const GAP = 3;
+/** The gap between the map and a strip of text, between the frame's edge and a box in its corner, and inside a legend's box, in mm. */
+export const GAP = 3;
+export const MM_PER_POINT = MM_PER_INCH / 72;
 const SCALE_BAR_HEIGHT = 8;
+/** The space around a scale bar in its box, in mm. */
+export const BAR_PAD = 1;
 
 function fail(what: string): never {
   throw new Error(`mbt-map: ${what}`);
@@ -127,7 +138,8 @@ export function pageLayout(spec: PageSpec): PageLayout {
   const arrow = spec.northArrow;
   const legend = spec.legend;
   const arrowSize = arrow ? positive(arrow.size ?? 12, "a north arrow's size in mm", 500) : 0;
-  if (legend && !(Number.isInteger(legend.rows) && legend.rows >= 0)) fail(`a legend's rows must be a whole number: ${legend.rows}`);
+  const rows = legend ? (legend.rows ?? legend.items?.length ?? 0) : 0;
+  if (!(Number.isInteger(rows) && rows >= 0)) fail(`a legend's rows must be a whole number: ${rows}`);
   return {
     page,
     dpi,
@@ -137,7 +149,7 @@ export function pageLayout(spec: PageSpec): PageLayout {
     scaleBar: bar ? inCorner(frame, corner(bar.corner, "bottom-left"), positive(bar.maxWidth ?? 50, "a scale bar's width in mm", 5000), SCALE_BAR_HEIGHT) : null,
     northArrow: arrow ? inCorner(frame, corner(arrow.corner, "top-right"), arrowSize, arrowSize) : null,
     legend: legend
-      ? inCorner(frame, corner(legend.corner, "bottom-right"), positive(legend.width ?? 50, "a legend's width in mm", 5000), legend.rows * positive(legend.rowHeight ?? 5, "a legend's row height in mm", 500) + 2 * GAP)
+      ? inCorner(frame, corner(legend.corner, "bottom-right"), positive(legend.width ?? 50, "a legend's width in mm", 5000), rows * positive(legend.rowHeight ?? 5, "a legend's row height in mm", 500) + 2 * GAP)
       : null,
     css,
     pixels,

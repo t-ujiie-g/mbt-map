@@ -87,7 +87,7 @@ Feature queries (`queryRenderedFeatures`, `querySourceFeatures`) return Promises
 
 - **Web component**: `import "mbt-map/element"` and write `<mbt-map style-url="…" center="139.77,35.68" zoom="14">`. It works in plain HTML and in frameworks such as React. See [Web component](./web-component.md).
 - **MoonBit**: `t-ujiie-g/mbtmap` is a typed MoonBit API over the npm package, and `t-ujiie-g/mbtmap_rabbita` puts the map in rabbita apps. See [MoonBit](./moonbit.md).
-- **More entry points**: `mbt-map/ui`, `mbt-map/search`, `mbt-map/draw`, `mbt-map/geodesic`, `mbt-map/table`, `mbt-map/data`, `mbt-map/analysis`, `mbt-map/services` and `mbt-map/3d` are separate modules; a page that never imports one never downloads its code. Each has a guide in the [documentation index](./README.md).
+- **More entry points**: `mbt-map/ui`, `mbt-map/print`, `mbt-map/search`, `mbt-map/draw`, `mbt-map/geodesic`, `mbt-map/table`, `mbt-map/data`, `mbt-map/analysis`, `mbt-map/services` and `mbt-map/3d` are separate modules; a page that never imports one never downloads its code. Each has a guide in the [documentation index](./README.md).
 
 ## How files are loaded
 
@@ -101,6 +101,7 @@ Every module names its workers, their wasm and the parts the workers import late
 | `analysis-worker.js`, `analysis.wasm`, then `geometry.wasm`, `relate.wasm`, `shapes.wasm`, `surface.wasm`, `route.wasm`, `viewshed.wasm`, `proj.wasm`, `table.wasm` | the first operation on a table or `mbt-map/analysis` call, then the first call of each group |
 | `data-worker.js`, `data.wasm`, then `xml.wasm`, `geotiff.wasm`, `proj.wasm` | the first `mbt-map/table` read or `mbt-map/data` call, then the first KML/GPX, raster or reprojection |
 | `geodesic-worker.js`, `geodesic.wasm` | the first `mbt-map/geodesic` call |
+| `print-pdf.js`, `print-worker.js`, `print.wasm` | the first `toPDF` of `mbt-map/print` |
 | `3d-worker.js`, `3d.wasm`, `3d-tiles.js`, `3d-i3s.js` | the first `mbt-map/3d` layer of each kind |
 
 So the rule is: **keep the files of `dist/` together**. Serving `dist/` as it is (an import map, a CDN, a static copy) needs no configuration. Browsers start no worker script from another origin, so when the library itself comes from another origin (a CDN), its workers start through a small same-origin `blob:` script that imports them from there.

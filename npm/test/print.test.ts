@@ -55,6 +55,11 @@ test("createPrint: a fixed scale sets the zoom; the frame and the bar follow the
   c.setScale(null);
   assert.deepEqual([c.state.fixedScale, c.state.zoom], [null, 10 + Math.log2(c.state.layout.css.width / 800)]);
   c.setScale(25000);
+  assert.deepEqual(c.state.bar, { meters: 1000, width: 40, label: "1 km" });
+  // The bar's box holds a millimeter of paper each side of it.
+  c.setPage({ scaleBar: { maxWidth: 41.9 } });
+  assert.equal(c.state.bar!.meters, 500);
+  c.setPage({ scaleBar: { maxWidth: 42 } });
   assert.equal(c.state.bar!.meters, 1000);
   c.destroy();
   map.center = { lng: 5, lat: 5 };

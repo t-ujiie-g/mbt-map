@@ -1,0 +1,83 @@
+// `toPDF` of `mbt-map/print`, loaded with its first call: it sends the map's image and the page's
+// texts to the print worker and has it write the file (docs/dev/FORMATS.md "Print worker messages").
+import type { PdfOptions, PrintPart } from "../print.ts";
+import { MM_PER_INCH, type PageLayout, type PageSpec, type ScaleBar } from "./layout.ts";
+import { drawPage, type Color, type TextImage } from "./page.ts";
+import { wasmUrl } from "../urls.ts";
+import { WorkerClient } from "../worker-client.ts";
+
+const client = new WorkerClient("print");
+/** Most UTF-16 code units of a document's title (`MAX_TITLE` of pdf/document.mbt). */
+const MAX_TITLE = 1000;
+/** Text is drawn at the page's resolution, within these. */
+const [MIN_TEXT_DPI, MAX_TEXT_DPI] = [300, 600];
+
+export function terminate(): void {
+  client.terminate();
+}
+
+/** A CSS color's red, green, blue and opacity, each 0 to 1, as a 2D canvas reads it (see-through colors to a level or two). */
+function cssColor(ctx: CanvasRenderingContext2D, css: string): Color {
+  ctx.canvas.width = ctx.canvas.height = 1;
+  ctx.fillStyle = "#000";
+  ctx.fillStyle = css;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r / 255, g / 255, b / 255, a / 255];
+}
+
+/** The PDF of a page, its map drawn by `render` in parts of up to a given size. */
+export async function writePdf(
+  content: { page: PageSpec; layout: PageLayout; bar: ScaleBar | null; bearing: number },
+  options: PdfOptions,
+  render: (part: PrintPart, maxSize: number) => Promise<unknown>,
+): Promise<Blob> {
+  const { page, layout } = content;
+  const { image = "flate", quality = 0.9, fontFamily = "sans-serif", border = 0.25, date = new Date() } = options;
+  client.start(options.workerUrl, new URL("./print-worker.js", import.meta.url), (base) => ({
+    wasm: wasmUrl(options.wasmUrl ?? new URL("./print.wasm", import.meta.url), base),
+  }));
+  await client.call("begin", {});
+  const map = await client.call<number>("image", { ...layout.pixels, format: image, quality });
+  await render((rgba, x, y, width, height) => client.call("part", { rgba: rgba.buffer, x, y, width, height }, [rgba.buffer]), options.maxSize ?? 1024);
+  await client.call("end", {});
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("mbt-map: no 2D canvas for the page's text");
+  const ink = cssColor(ctx, options.color ?? "#000").slice(0, 3).map((c) => Math.round(c * 255));
+  const perMm = Math.min(MAX_TEXT_DPI, Math.max(MIN_TEXT_DPI, layout.dpi)) / MM_PER_INCH;
+  // A string `size` mm high as an image of its opacity, shrunk to fit `maxWidth` mm.
+  const text = async (string: string, size: number, maxWidth: number): Promise<TextImage> => {
+    let px = Math.max(1, size * perMm);
+    const font = () => `${px}px ${fontFamily}`;
+    await document.fonts.load(font(), string).catch(() => {});
+    ctx.font = font();
+    const wide = ctx.measureText(string).width;
+    if (wide > maxWidth * perMm) px *= (maxWidth * perMm) / wide;
+    ctx.font = font();
+    canvas.width = Math.max(1, Math.min(Math.ceil(maxWidth * perMm), Math.ceil(ctx.measureText(string).width)));
+    canvas.height = Math.max(1, Math.ceil(px * 1.3));
+    ctx.font = font();
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#000";
+    ctx.fillText(string, 0, canvas.height / 2);
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const alpha = new Uint8Array(rgba.length / 4);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+    const at = await client.call<number>("mask", { width: canvas.width, height: canvas.height, alpha: alpha.buffer, color: ink }, [alpha.buffer]);
+    return { image: at, width: canvas.width / perMm, height: canvas.height / perMm };
+  };
+  const ops = await drawPage({ ...content, map, border }, { text, color: (css) => cssColor(ctx, css) });
+  return client.call<Blob>(
+    "finish",
+    {
+      width: layout.page.width,
+      height: layout.page.height,
+      ops: ops.buffer,
+      title: (options.title ?? page.title?.text ?? "").slice(0, MAX_TITLE),
+      date: date ? `D:${date.toISOString().replace(/[-:T]|\..*/g, "")}Z` : "",
+    },
+    [ops.buffer],
+  );
+}
