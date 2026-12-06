@@ -1,0 +1,109 @@
+{
+  "env": {
+    "maplibre": "6.16.0",
+    "browser": "chromium 156.0.8078.4",
+    "viewport": "1280x800",
+    "zoom": 14,
+    "steps": 30,
+    "gpu": "--use-angle=metal",
+    "note": "frames are vsync-capped: a step takes at least one frame"
+  },
+  "results": {
+    "points-1000": {
+      "mbtmap": {
+        "medianMs": 32.6,
+        "minMs": 30.8,
+        "maxMs": 33.6,
+        "drawn": [
+          1,
+          265,
+          147,
+          40
+        ]
+      },
+      "maplibre": {
+        "medianMs": 32.6,
+        "minMs": 29.9,
+        "maxMs": 33.5,
+        "drawn": [
+          1,
+          265,
+          147,
+          40
+        ]
+      }
+    },
+    "points-10000": {
+      "mbtmap": {
+        "medianMs": 32.6,
+        "minMs": 22,
+        "maxMs": 33.3,
+        "drawn": [
+          39,
+          2700,
+          1556,
+          421
+        ]
+      },
+      "maplibre": {
+        "medianMs": 32.7,
+        "minMs": 15.6,
+        "maxMs": 33.9,
+        "drawn": [
+          39,
+          2700,
+          1556,
+          421
+        ]
+      }
+    },
+    "points-100000": {
+      "mbtmap": {
+        "medianMs": 32.5,
+        "minMs": 19.2,
+        "maxMs": 49.8,
+        "drawn": [
+          416,
+          27677,
+          15973,
+          4274
+        ]
+      },
+      "maplibre": {
+        "medianMs": 82.2,
+        "minMs": 39.9,
+        "maxMs": 239.4,
+        "drawn": [
+          416,
+          27677,
+          15973,
+          4274
+        ]
+      }
+    },
+    "tiles": {
+      "mbtmap": {
+        "medianMs": 66.1,
+        "minMs": 54.1,
+        "maxMs": 131.6,
+        "drawn": [
+          416,
+          10363,
+          416,
+          10363
+        ]
+      },
+      "maplibre": {
+        "medianMs": 223.2,
+        "minMs": 207,
+        "maxMs": 334.2,
+        "drawn": [
+          416,
+          10363,
+          416,
+          10363
+        ]
+      }
+    }
+  }
+}

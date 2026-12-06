@@ -45,6 +45,7 @@
     "track:golden": "npm --prefix ../npm run build && node track/golden.mjs",
     "export:golden": "npm --prefix ../npm run build && node export/golden.mjs",
     "ui:golden": "npm --prefix ../npm run build && node ui/golden.mjs",
+    "time:step": "npm --prefix ../npm run build && node time/run.mjs",
     "camera:golden": "npm run build:moon && node lib/run-bundled.mjs bench/camera/golden.mjs",
     "globe:golden": "npm run build:moon && node lib/run-bundled.mjs bench/camera/globe-golden.mjs",
     "proj:golden": "npm run build:moon && node proj/golden.mjs",

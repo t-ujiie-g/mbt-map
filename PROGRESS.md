@@ -17,6 +17,7 @@ Where things stand, decisions and open issues. The development history before th
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
+- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.1 まで済み（下の節）。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -28,6 +29,36 @@ Where things stand, decisions and open issues. The development history before th
   - 地形の上では `background-pattern` を描かない（色の背景は地形のテクスチャに順番どおり入る）。地形つきの背景の順は MapLibre とのピクセル比較に入っていない（`style:golden` の環境で MapLibre 側が地形の上の hillshade を描かず、比べる絵にならなかった）。
   - @maplibre/geojson-vt の `applyPropertyUpdates` は 6.3.1 と main でも `removeAllProperties` のとき足す属性を捨てる（上流へは未報告）。
 - **文書の置き場所**：毎回読む決まりは AGENTS.md、仕組みの詳しい説明は docs/dev/ARCHITECTURE.md とその分冊、コマンドの一覧は docs/dev/COMMANDS.md、ツールチェーンと計測で分かったことは docs/dev/TOOLCHAIN.md（AGENTS.md を 130KB から分けた）。
+
+## Phase 21：時間・比較・印刷（2026-12-06〜）
+
+範囲・段階・完了条件は 2026-12-06 にユーザーと確認した（VISION §8）：21.1 タイムスライダー、21.2 比較（カメラの同期とスワイプ）、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像で貼る）、21.6 3 つのショーケースと文書、点検。完了条件は A3・300dpi の PDF を作る example。線と面のベクトル出力とフォントの埋め込みは、下の調査を見てから続きの段階に入れるかを決める。`mbt-map/ui` の予算は 10KB から 14KB に上げた（2026-12-06 ユーザー判断。4 つのコントローラで 3〜4KB 増える見込みで、残りが 94 B だった）。
+
+**始める前の調査（2026-12-06、読み取りだけの 2 本）**
+
+- 時間の当て方：`setFilter` は描画時の絞り込みではなく、そのソースの見えているタイルを作り直す（`same_tiles` がフィルタを比べる。データ駆動の paint と `setGlobalStateProperty` も同じ）。feature-state は地物ごとの呼び出しで、数千の地物を毎ステップ変える用途に向かない。描画時の数値範囲フィルタ（deck.gl の DataFilterExtension に当たるもの）はエンジンと表示ワーカーの変更になる。21.1 はフィルタの書き換えにして、1 ステップの時間を測った（下）。
+- 比較：レイヤーや画面の矩形で切る仕組みはエンジンにない（`gl.scissor` は影のパスだけ）。2 つの地図を重ねて上の入れ物を CSS の `clip-path` で切る形なら、いまの API でできる。カメラの同期の参照は `@mapbox/mapbox-gl-sync-move` 0.4.0（ISC、69 行：`move` で全部のリスナーを外し、ほかの地図へ `jumpTo`（center・zoom・bearing・pitch）して戻す）。1 ページに 2 つの地図を置くテストはまだない（モジュール単位の可変の状態は見当たらない。地図ごとに WebGL2 のコンテキスト 1 つと表示ワーカー 1〜4 本）。`resize` イベントと `webglcontextlost` の処理はない。
+- 概観図：`getBounds`（地平線まで）と 4 隅の `unproject` で表示範囲の形を作れる。地平線より上と globe の外の点で `unproject` が返すものは着手のときに確かめる。
+- PDF：mooncakes の `moonbitlang/pdflite` は 14MB で `@json`・`@math` を使い、そのサブセッタだけでも wasm-gc で gzip 89KB（計測）。core の `@zlib.compress` は gzip 17KB（計測）。勧めは、仕様から書く最小のライター（MoonBit、専用のワーカー）と、圧縮はホストの `CompressionStream("deflate")`（PDF の FlateDecode がそのまま読む）。JPEG はブラウザが作ったものを DCTDecode でそのまま埋め込める。コンテナは一致させる参照実装がないので、構造（qpdf）、読み戻し（pdf.js）、画素の比較で確かめる形になる（21.5 の前にユーザーと確認する）。
+- 印刷の画像：いまの `toBlob` は画像の大きさがキャンバスの大きさ × `pixelRatio` で決まり、読み込み済みのタイルで描き、最後に 1 枚のキャンバスへつなぐ。用紙と縮尺から大きさを決める入口が要る（21.4 の設計の要点）。A3・300dpi は 3508 × 4961 px（RGB で 49.8 MiB）。
+- フォント：ラベルはブラウザのフォントから TinySDF で作っていて、実行時にアウトラインのフォントはない。ベクトルのラベルはページがフォントのバイト列を渡すときだけ成り立つ（glyf のサブセットで gzip 7〜10KB の見積り、CFF はその数倍）。代わりの案は、ラベルを透明な画像にして線と面の上に重ねる。
+
+**21.1：タイムスライダー（2026-12-06、Mac）**
+
+- `createTimeSlider(options)`（`npm/src/ui/time-slider.ts`、計算は import のない `ui/time.ts`）：地図を取らないコントローラ。止まる位置は `{ extent, count }`・`{ extent, interval }`・`{ values }`、モードは `instant`・`window`・`cumulative-from-start`・`cumulative-from-end`（ArcGIS の TimeSlider の 4 つと同じ分け方。コードは見ていない）。状態は `stops`・`mode`・`index`・`lastIndex`・`extent`・`playing`・`rate`・`loop`・`canNext`・`canPrevious`。再生は `setTimeout` の連なりで、`settle()`（たとえば `() => map.once("idle")`）を待ってから次の時間を計る（Leaflet.TimeDimension の「読めてから進める」に当たる）。
+- `applyTimeFilter(map, layers, slider, fields)`：レイヤーの元のフィルタを覚えて `["all", 元, 時間の条件]` を `setFilter` し、返す関数で戻す。条件は `timeFilter(extent, start, end?)`（両端を含む。`end` があれば区間が重なる地物）。
+- 確かめ方：`npm/test/ui-time.test.ts` 17 件（止まる位置、モードごとの範囲、拒む入力、偽のタイマーでの再生・ループ・`settle`・取り消し、フィルタの付け外し）。サンプル `examples/samples/time-slider`（駅の開業年）を足し、pack test の `samples` がその操作部品を動かして、各ステップ・各モード・再生の終わりで地図が描く駅の数を見る（`bench/npm/checks/time-slider.mjs`）。3 つのショーケースへは 21.6 で入れる。
+- 1 ステップの時間（`npm run time:step`、新設、`bench/results/time-step.json`、`setFilter` から `idle` まで、30 ステップの中央値、1280×800・ズーム 14、フレームは vsync で区切られる）：
+
+  | 場面 | mbt-map | MapLibre 6.16 |
+  |---|---|---|
+  | GeoJSON の点 1,000 | 32.6 ms | 32.6 ms |
+  | GeoJSON の点 10,000 | 32.6 ms | 32.7 ms |
+  | GeoJSON の点 100,000 | 32.5 ms（最大 49.8） | 82.2 ms（最大 239.4） |
+  | ベクトルタイル（z14 のフィクスチャ、道路を `rdCtg` で） | 66.1 ms（最大 131.6） | 223.2 ms（最大 334.2） |
+
+  描いた地物の数は両方で一致した。フィルタの書き換えで 1 秒に 5〜10 ステップの再生は足りるので、描画時の範囲フィルタ（エンジンの変更）はこの段階では入れない。
+- 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 9.9 → 11.1KB（予算 14KB）、`createTimeSlider` だけで 1.5KB（予算 2KB）。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 

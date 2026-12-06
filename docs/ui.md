@@ -1,6 +1,6 @@
 # UI controllers (`mbt-map/ui`)
 
-`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table and field editor. A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
+`mbt-map/ui` is a set of headless controllers for the usual map controls: zoom buttons and compass, scale bar, attribution, geolocation, full screen, coordinate readout, feature identification, legend, layer list, basemap switcher, measurement, elevation profile, attribute table, field editor and time slider. A controller creates no DOM. It holds a `state` value, offers operations as methods, and tells you when the state changes; you draw the control however you like, in plain DOM, React or anything else. Each controller lives in its own module, so a bundle contains only the controllers it imports. The controllers use only the public API of [`Map`](./map.md).
 
 ```js
 import { createNavigation, createScale } from "mbt-map/ui";
@@ -432,4 +432,47 @@ A column name must be a non-empty string other than `__proto__`. Values computed
 const editor = createFieldEditor(map, { source: "parks", table });
 await editor.calculate("label", ["concat", ["get", "name"], " (", ["get", "ward"], ")"]);
 await editor.addColumn("checked", false, { only: "selected" });
+```
+
+## Time slider: `createTimeSlider(options)`
+
+Steps through time and tells which extent of it shows. It takes no map: `applyTimeFilter` gives its extent to layers, and you can use the extent for anything else (a request's time parameter, a chart).
+
+| Option | Description |
+|---|---|
+| `stops` | Where the slider stops. `{ extent: [start, end], count }` for `count` equal steps, `{ extent, interval }` for a stop every `interval` from the start (and one at the end), or `{ values }` for your own. Times are numbers in the unit of your data (years, epoch milliseconds). At most 100,000 stops. |
+| `mode` | What shows at a stop: `"instant"` (that time alone, the default), `"window"` (from it to `window` stops later), `"cumulative-from-start"` (everything up to it) or `"cumulative-from-end"` (everything from it). |
+| `window` | The stops a `"window"` spans. Default 1. |
+| `index` | The stop to start on. Default 0. |
+| `rate` | Milliseconds a stop shows while playing. Default 1000. |
+| `loop` | Play again from the first stop after the last, and let `next` and `previous` wrap. Default false. |
+| `settle()` | Awaited after each step of playing, before the next one is timed. `() => map.once("idle")` lets the map draw every step. |
+
+State: `stops`, `mode`, `index` (the stop the slider stands on, 0 to `lastIndex`), `lastIndex`, `extent` (`[from, to]`, both ends included), `playing`, `rate`, `loop`, `canNext`, `canPrevious`. Operations: `setIndex(index)` (rounded and clamped), `next()`, `previous()`, `play()` (from the first stop when standing on the last), `pause()`, `toggle()`, `setMode(mode)`, `setRate(rate)`, `setLoop(loop)`. Stops that are not two or more finite times, an unknown mode, and a window or rate out of range throw.
+
+`applyTimeFilter(map, layers, slider, fields)` keeps the layers filtered to the slider's extent and returns the function that gives their filters back. `fields.start` names the property holding a feature's time; with `fields.end`, a feature shows wherever its span from `start` to `end` meets the extent. A layer's own filter still applies; it must be an expression, not a legacy filter. `timeFilter(extent, start, end?)` returns the filter expression alone, and `timeStops`, `timeExtent` the stops and the extent of a mode at a stop.
+
+Each step sets the layers' filters, so the tiles of their source are built again: a step is drawn a few frames later, not in the same frame.
+
+```js
+import { applyTimeFilter, createTimeSlider } from "mbt-map/ui";
+
+const slider = createTimeSlider({
+  stops: { extent: [1870, 2020], interval: 10 },
+  mode: "cumulative-from-start",
+  rate: 600,
+  settle: () => map.once("idle"),
+});
+const remove = applyTimeFilter(map, ["stations"], slider, { start: "opened" });
+
+function render(s) {
+  range.max = s.lastIndex;
+  range.value = s.index;
+  range.setAttribute("aria-valuetext", s.extent.join("–"));
+  play.textContent = s.playing ? "Pause" : "Play";
+}
+render(slider.state);
+slider.subscribe(render);
+range.oninput = () => slider.setIndex(range.valueAsNumber);
+play.onclick = () => slider.toggle();
 ```

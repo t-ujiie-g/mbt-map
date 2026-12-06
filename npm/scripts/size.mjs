@@ -26,7 +26,7 @@ const ENTRIES = [
   { name: "TileJSON merging (loaded by mbt-map with the first source given by url)", files: ["tilejson-merge.js"], budget: 1_000, references: [] },
   { name: "mbt-map/element (on top of mbt-map)", files: ["element.js"], budget: 5_000, references: ["./index.js"] },
   { name: "mbt-map/moonbit (the MoonBit API's entry, on top of mbt-map)", files: ["moonbit.js"], budget: 500, references: ["./index.js"] },
-  { name: "mbt-map/ui (every controller)", files: ["ui.js"], budget: 10_000, references: [] },
+  { name: "mbt-map/ui (every controller)", files: ["ui.js"], budget: 14_000, references: [] },
   { name: "mbt-map/search", files: ["search.js"], budget: 5_000, references: [] },
   { name: "mbt-map/services", files: ["services.js"], budget: 12_000, references: ["./services-gml.js", "./services-worker.js", "./services.wasm"] },
   { name: "WFS GML (loaded by mbt-map/services with the first GML answer)", files: ["services-gml.js"], budget: 2_500, references: [] },
