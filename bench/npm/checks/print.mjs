@@ -1,5 +1,5 @@
 // bench/npm/pages/print: a page of the screen's size drawn by `renderMap` against the screen's `toBlob`, parts
-// against the whole, a fixed scale's zoom and frame, the print left clean, and `toPDF` lossless and as JPEG.
+// against the whole, a fixed scale's zoom and frame, the print left clean, and `toPDF` lossless, as JPEG and with a font.
 export async function printChecks(page) {
   const r = await page.evaluate(async () => {
     const map = window.__map;
@@ -38,10 +38,15 @@ export async function printChecks(page) {
     let wrong = "";
     await print.toPDF({ image: "png" }).catch((e) => (wrong = e.message));
     const afterWrong = await window.__pdf({ border: 0 });
+    // With a font, the strings it has every character of are its glyphs; the title, half Japanese, stays an image.
+    const lettered = await window.__pdf({ tiny: true });
+    let notFont = "";
+    await print.toPDF({ font: new Uint8Array(64) }).catch((e) => (notFont = e.message));
+    const afterNotFont = await window.__pdf({});
     return {
-      pdf, jpeg, busy, wrong, afterWrong: afterWrong.objects,
+      pdf, jpeg, busy, wrong, afterWrong: afterWrong.objects, lettered, notFont, afterNotFont: [afterNotFont.objects, afterNotFont.fonts],
       first, bounds, second, size: image.size, parts: image.parts.length, printingInParts: image.progress.every(Boolean), pixels, differ, split, wholeParts: whole.parts.length,
-      scaled, smallSize: small.size, refused, kept: print.state.page.paper,
+      scaled, smallSize: small.size, refused, kept: print.state.page.paper, label: print.state.bar.label,
       after: { printing: print.state.printing, progress: print.state.progress, canvases: document.querySelectorAll("canvas").length },
     };
   });
@@ -63,7 +68,11 @@ export async function printChecks(page) {
     r.pdf.type === "application/pdf" && r.pdf.head === "%PDF-1.4" && r.pdf.tail === "%%EOF\n" && r.pdf.objects === 12 && r.pdf.box === "0 0 595.275591 841.889764" &&
     r.pdf.images.length === 7 && r.pdf.images[0] === "/Width 718 /Height 1002 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode" && r.pdf.images.filter((im) => im.includes("Gray")).length === 3 &&
     r.pdf.title && !r.pdf.dated && r.jpeg.images[0].endsWith("/DCTDecode") && !r.jpeg.title && r.jpeg.dated && r.jpeg.size > 1000 &&
-    /under way/.test(r.busy) && r.wrong === "mbt-map: print: invalid arguments" && r.afterWrong === 12;
-  const { first, scaled, bounds, pdf, jpeg, ...rest } = r;
-  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]] }];
+    /under way/.test(r.busy) && r.wrong === "mbt-map: print: invalid arguments" && r.afterWrong === 12 &&
+    // The map and the title's two images, then the font's five objects: its file holds glyph 0 and the labels' characters.
+    r.lettered.objects === 13 && r.lettered.images.length === 3 && r.lettered.fonts?.length === 2 && r.lettered.fonts.every((f) => f === r.lettered.fonts[0] && f.endsWith("+TinyBox-")) &&
+    [...r.lettered.characters].sort().join("") === [...new Set(r.label + "Park")].sort().join("") && r.lettered.widths.split(" ").length === new Set(r.label + "Park").size + 1 &&
+    r.notFont === "mbt-map: print: not a TrueType font" && r.afterNotFont[0] === 12 && r.afterNotFont[1] === null;
+  const { first, scaled, bounds, pdf, jpeg, lettered, ...rest } = r;
+  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]], lettered: [lettered.objects, lettered.fonts?.[0], lettered.characters, lettered.widths] }];
 }

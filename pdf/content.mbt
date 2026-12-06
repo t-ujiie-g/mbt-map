@@ -34,6 +34,15 @@ pub const OP_RESTORE : Int32 = 10
 pub const OP_CLIP : Int32 = 11
 
 ///|
+/// Glyphs of the page's font: a size, where the first one starts on its baseline, a color, an
+/// opacity, a count, then as many glyph ids.
+pub const OP_TEXT : Int32 = 12
+
+///|
+/// Most glyphs of one `OP_TEXT`.
+pub const MAX_TEXT_GLYPHS : Int32 = 4096
+
+///|
 /// Deepest nesting of `OP_SAVE`: readers stop at 28 (ISO 32000-1 annex C), the page's own `q` included.
 pub const MAX_SAVES : Int32 = 24
 
@@ -42,12 +51,13 @@ pub const MAX_SAVES : Int32 = 24
 pub const POINTS_PER_MM : Double = 72.0 / 25.4
 
 ///|
-/// A page's content stream, not compressed, and the opacities (0 to 255) its fills and strokes
-/// use, which `document` declares.
+/// A page's content stream, not compressed, the opacities (0 to 255) its fills and strokes
+/// use, which `document` declares, and whether it has `text`, which needs a font.
 pub struct Content {
   bytes : Bytes
   fill_alphas : Array[Int32]
   stroke_alphas : Array[Int32]
+  text : Bool
 }
 
 ///|
@@ -60,6 +70,7 @@ fn arity(op : Int32) -> Int32 {
     OP_FILL | OP_IMAGE => 5
     OP_STROKE => 7
     OP_CLIP => 1
+    OP_TEXT => 8
     _ => 0
   }
 }
@@ -106,13 +117,14 @@ fn unit(v : Double) -> Bool {
 }
 
 ///|
-/// The content stream drawing `ops` on a page `page_height` millimeters high with `images`
-/// images to place. Lengths are millimeters from the page's top-left corner, y down; colors and
-/// opacities run from 0 to 1. An error says which operation (by its place in `ops`) is wrong.
+/// The content stream of the display list `ops` (docs/dev/FORMATS.md "Print display list") for a
+/// page `page_height` mm high with `images` images. `glyph` gives the id a glyph of a text is
+/// written with (-1: not in the font). An error names the wrong operation by its place in `ops`.
 pub fn content(
   ops : ArrayView[Double],
   page_height : Double,
   images : Int32,
+  glyph~ : (Int32) -> Int32 = g => g,
 ) -> Result[Content, String] {
   guard usable(page_height) && page_height > 0.0 else {
     return Err("invalid page height")
@@ -135,10 +147,11 @@ pub fn content(
   let mut saves = 0
   let mut has_point = false
   let mut has_path = false
+  let mut text = false
   while i < ops.length() {
     let code = ops[i]
     let op = if code >= 1.0 &&
-      code <= OP_CLIP.to_double() &&
+      code <= OP_TEXT.to_double() &&
       code == code.floor() {
       code.to_int()
     } else {
@@ -257,11 +270,49 @@ pub fn content(
         p.fill_alpha = -1
         p.stroke_alpha = -1
       }
-      _ => {
+      OP_CLIP => {
         guard has_path && (a[0] == 0.0 || a[0] == 1.0) else { return wrong() }
         out.text(if a[0] == 0.0 { "W\nn\n" } else { "W*\nn\n" })
         has_point = false
         has_path = false
+      }
+      _ => {
+        let count = a[7]
+        guard !has_path &&
+          a[0] > 0.0 &&
+          unit(a[3]) &&
+          unit(a[4]) &&
+          unit(a[5]) &&
+          unit(a[6]) &&
+          count >= 1.0 &&
+          count <= MAX_TEXT_GLYPHS.to_double() &&
+          count == count.floor() &&
+          i + n + count.to_int() < ops.length() else {
+          return wrong()
+        }
+        p.fill_opacity((a[6] * 255.0).round().to_int())
+        out.number(a[3])
+        out.number(a[4])
+        out.number(a[5])
+        out.text("rg\nBT\n/T0 ")
+        length(a[0])
+        // The page runs down, so the text is turned back up.
+        out.text("Tf\n1 0 0 -1 ")
+        length(a[1])
+        length(a[2])
+        out.text("Tm\n<")
+        for v in ops[i + 1 + n:i + 1 + n + count.to_int()] {
+          let id = if v >= 0.0 && v <= 65535.0 && v == v.floor() {
+            glyph(v.to_int())
+          } else {
+            -1
+          }
+          guard id >= 0 && id <= 0xFFFF else { return wrong() }
+          out.hex16(id)
+        }
+        out.text("> Tj\nET\n")
+        text = true
+        i += count.to_int()
       }
     }
     i += 1 + n
@@ -273,5 +324,38 @@ pub fn content(
     bytes: Bytes::from_array(out.buf),
     fill_alphas: p.fill_alphas,
     stroke_alphas: p.stroke_alphas,
+    text,
   })
+}
+
+///|
+/// The glyph ids of every `OP_TEXT` of `ops`, in order and as often as they come; a list
+/// `content` refuses gives those before what it refuses.
+pub fn text_glyphs(ops : ArrayView[Double]) -> Array[Int32] {
+  let glyphs : Array[Int32] = []
+  let mut i = 0
+  while i < ops.length() {
+    let code = ops[i]
+    guard code >= 1.0 && code <= OP_TEXT.to_double() && code == code.floor() else {
+      break
+    }
+    let n = arity(code.to_int())
+    guard i + n < ops.length() else { break }
+    i += 1 + n
+    if code.to_int() == OP_TEXT {
+      let count = ops[i - 1]
+      guard count >= 1.0 &&
+        count <= MAX_TEXT_GLYPHS.to_double() &&
+        i + count.to_int() <= ops.length() else {
+        break
+      }
+      for v in ops[i:i + count.to_int()] {
+        if v >= 0.0 && v <= 65535.0 {
+          glyphs.push(v.to_int())
+        }
+      }
+      i += count.to_int()
+    }
+  }
+  glyphs
 }

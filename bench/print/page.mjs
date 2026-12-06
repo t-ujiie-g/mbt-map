@@ -1,4 +1,4 @@
-// The page of bench/print/golden.mjs: a map, `__pdf` (a page's PDF through `createPrint`), `__pixels` (the same
+// The page of bench/print/golden.mjs: a map, `__pdf` (a page's PDF through `createPrint`, its text in the font at `fontUrl` if any), `__pixels` (the same
 // page's map through `renderMap`, over white), `__worker` (bench/print/pattern.mjs through the print worker
 // alone) and `__globe` (a globe on screen and its pixels).
 import { Map } from "/npm/dist/index.js";
@@ -14,7 +14,8 @@ const base64 = (bytes) => {
   return btoa(s);
 };
 
-window.__pdf = async (pageOptions, pdfOptions) => {
+window.__pdf = async (pageOptions, { fontUrl, ...pdfOptions }) => {
+  if (fontUrl) pdfOptions.font = await (await fetch(fontUrl)).arrayBuffer();
   const print = createPrint(map, pageOptions);
   const started = performance.now();
   const blob = await print.toPDF(pdfOptions);

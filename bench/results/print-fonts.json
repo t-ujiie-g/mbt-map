@@ -1,0 +1,183 @@
+{
+  "harfbuzzjs": "1.6.4",
+  "fonts": [
+    {
+      "file": "Lato-Regular.ttf",
+      "bytes": 656568,
+      "unitsPerEm": 2000,
+      "metrics": true,
+      "lookup": {
+        "characters": 2167,
+        "differ": 0,
+        "withheld": 136
+      },
+      "damaged": {
+        "files": 400,
+        "refused": 85,
+        "read": 315,
+        "trapped": 0
+      },
+      "subsets": {
+        "N": {
+          "glyphs": 2,
+          "bytes": 4100,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 2,
+          "extra": [],
+          "checksums": true
+        },
+        "Tokyo Station 1:25,000": {
+          "glyphs": 18,
+          "bytes": 6532,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 9,
+          "extra": [],
+          "checksums": true
+        },
+        "Ünïcödé Ångström ffi © OpenStreetMap": {
+          "glyphs": 33,
+          "bytes": 9424,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 16,
+          "extra": [],
+          "checksums": true
+        },
+        "every character": {
+          "glyphs": 2116,
+          "bytes": 312820,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 941,
+          "extra": [],
+          "checksums": true
+        }
+      }
+    },
+    {
+      "file": "MPLUS1p-Regular.ttf",
+      "bytes": 1758688,
+      "unitsPerEm": 1000,
+      "metrics": true,
+      "lookup": {
+        "characters": 8334,
+        "differ": 0,
+        "withheld": 173
+      },
+      "damaged": {
+        "files": 400,
+        "refused": 113,
+        "read": 287,
+        "trapped": 0
+      },
+      "subsets": {
+        "東京駅周辺の地図": {
+          "glyphs": 9,
+          "bytes": 2400,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "glyf": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "loca": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 0,
+          "extra": [],
+          "checksums": true
+        },
+        "縮尺 1:10,000 出典：国土地理院ベクトルタイル": {
+          "glyphs": 22,
+          "bytes": 3228,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "glyf": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "loca": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 0,
+          "extra": [],
+          "checksums": true
+        },
+        "every character": {
+          "glyphs": 8159,
+          "bytes": 1481408,
+          "tables": {
+            "glyphs": 0,
+            "cvt": 0,
+            "fpgm": 0,
+            "glyf": 0,
+            "head": 0,
+            "hhea": 0,
+            "hmtx": 0,
+            "loca": 0,
+            "maxp": 0,
+            "post": 0,
+            "prep": 0
+          },
+          "differ": 0,
+          "padded": 0,
+          "extra": [],
+          "checksums": true
+        }
+      }
+    }
+  ],
+  "ok": true
+}

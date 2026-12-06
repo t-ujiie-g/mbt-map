@@ -632,9 +632,10 @@ from the page's top-left corner, y down; colors and opacities run from 0 to 1.
 | 9 | save the graphics state | |
 | 10 | restore it | |
 | 11 | clip to the path | rule |
+| 12 | text | size, x and y of the first glyph's origin on the baseline, red, green, blue, opacity, count, then that many glyph ids of the page's font |
 
 A fill, a stroke or a clip ends the path; a line, curve or close needs a point before it; an image,
-save or restore comes between paths; saves nest up to 24 deep and are all restored by the end.
+text, save or restore comes between paths; a text has 1 to 4096 glyphs, each one the font holds; saves nest up to 24 deep and are all restored by the end.
 Numbers are finite and at most 1e7 in magnitude. `content` refuses a list that breaks a rule, naming
 the operation by its place in the list.
 
@@ -644,16 +645,27 @@ The input of `document()` as f64s: the page's width and height in mm, the conten
 in bytes, 1 if it is compressed with zlib, the count of images, then for each image its width and
 height in pixels, kind (0 RGB and 1 gray, both 8 bits a sample compressed with zlib, 2 a JPEG of
 three components), stream length and soft mask (the place of a gray image, or -1); then the title
-(a count and that many UTF-16 code units, up to 1000) and the creation date (the same; empty, or
-`D:` with fourteen digits and `Z`). The output: a u32 count of streams, a u32 for each (the content's,
-then the images' in order) saying where its bytes go in the file's frame, then the frame: the file
-without its streams' bytes.
+(a count and that many UTF-16 code units, up to 1000), the creation date (the same; empty, or
+`D:` with fourteen digits and `Z`) and the length of the font file's stream compressed with zlib
+(-1 for a content without text). The output: a u32 count of streams, a u32 for each (the content's,
+the images' in order, then the font file's) saying where its bytes go in the file's frame, then the
+frame: the file without its streams' bytes.
+
+The font's exports, before `content()`: `font()` takes the input, a TrueType file, as the page's font
+and writes four i32s (units per em, ascent, descent, capital height); `measure()` takes UTF-16 code
+units as f64s and writes two i32s a character, its glyph (0: lacking, or of a script that needs
+shaping) and advance in font units; `font_file()`, after `content()`, writes the font of the glyphs
+the content used (0 bytes without text); `no_font()` forgets the font.
 
 ## Print worker messages (`pdf_worker/js/worker.mjs`)
 
 In: `{type: "init", wasm}` (print.wasm), then `{type: "call", id, op, ...}`, answered in order:
 
-- `begin`: forgets the images of the page before.
+- `begin`: forgets the images and the font of the page before.
+- `font` (`font` an ArrayBuffer of a TrueType file): the page's font; the answer is `{unitsPerEm,
+  ascent, descent, capHeight}`. Refused with what the file is when it cannot be embedded.
+- `measure` (`text` up to 10,000 code units): the answer is an Int32Array's buffer of a glyph and an
+  advance a character, as `measure()` writes them.
 - `image` (`width`, `height` up to 80 million pixels in all, `format` "flate" or "jpeg", `quality`
   0 to 1 for JPEG): starts an image whose parts follow; the answer is its place among the images.
 - `part` (`rgba` an ArrayBuffer of premultiplied RGBA, `x`, `y`, `width`, `height`): the next part,

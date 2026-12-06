@@ -69,3 +69,12 @@ fn Out::number(self : Out, v : Double) -> Unit {
 fn usable(v : Double) -> Bool {
   v == v && v.abs() <= MAX_NUMBER
 }
+
+///|
+fn hex(v : Int32) -> Byte {
+  if v < 10 {
+    v.to_byte() + b'0'
+  } else {
+    (v - 10).to_byte() + b'A'
+  }
+}

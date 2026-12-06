@@ -33,7 +33,7 @@ core ← viewshed ← viewshed_worker
 geom ← route ← route_worker
 proj ← proj_worker
 core ← geodesic ← geodesic_worker
-pdf ← pdf_worker
+(pdf, sfnt) ← pdf_worker
 core ← globe ← render_webgl2 ← map ← bundle/main ← (npm, element) ← moonbit/mbtmap ← moonbit/mbtmap_rabbita
 (meshopt, draco, lepcc) ← model_worker
 wasmio ← (geojson_tiles, *_worker entries)            (wasm-gc only)

@@ -532,6 +532,14 @@ under the Apache License 2.0 are under the terms in LICENSE.
 
     License: MIT License (text in section 2).
 
+- sfnt/subset.mbt: ported from subsetter 0.2.6 (src/lib.rs, src/glyf.rs, src/hmtx.rs,
+  src/head.rs, src/maxp.rs) https://github.com/typst/subsetter — MIT License
+  (chosen of MIT OR Apache-2.0):
+
+    Copyright (c) Laurenz Mädje and Laurenz Stampfl (the subsetter authors)
+
+    License: MIT License (text in section 2).
+
 - tableops/rollup.mbt, tableops/join.mbt: the aggregates and the joined rows' order follow
   Arquero 8.0.3 (src/op/aggregate-functions.js, src/util/quantile.js, src/verbs/join.js)
 - tableops/orderby.mbt: the order of two values follows Arquero 8.0.3's comparator

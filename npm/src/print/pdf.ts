@@ -2,13 +2,15 @@
 // texts to the print worker and has it write the file (docs/dev/FORMATS.md "Print worker messages").
 import type { PdfOptions, PrintPart } from "../print.ts";
 import { MM_PER_INCH, type PageLayout, type PageSpec, type ScaleBar } from "./layout.ts";
-import { drawPage, type Color, type TextImage } from "./page.ts";
+import { drawPage, LINE_HEIGHT, type Color, type PageFont, type TextImage } from "./page.ts";
 import { wasmUrl } from "../urls.ts";
 import { WorkerClient } from "../worker-client.ts";
 
 const client = new WorkerClient("print");
 /** Most UTF-16 code units of a document's title (`MAX_TITLE` of pdf/document.mbt). */
 const MAX_TITLE = 1000;
+/** Most glyphs of one text (`MAX_TEXT_GLYPHS` of pdf/content.mbt). */
+const MAX_TEXT_GLYPHS = 4096;
 /** Text is drawn at the page's resolution, within these. */
 const [MIN_TEXT_DPI, MAX_TEXT_DPI] = [300, 600];
 
@@ -38,6 +40,13 @@ export async function writePdf(
     wasm: wasmUrl(options.wasmUrl ?? new URL("./print.wasm", import.meta.url), base),
   }));
   await client.call("begin", {});
+  let face: { unitsPerEm: number; ascent: number; descent: number } | null = null;
+  if (options.font) {
+    // A copy goes to the worker: the caller keeps its bytes.
+    const f = options.font;
+    const bytes = (ArrayBuffer.isView(f) ? new Uint8Array(f.buffer, f.byteOffset, f.byteLength) : new Uint8Array(f)).slice().buffer;
+    face = await client.call("font", { font: bytes }, [bytes]);
+  }
   const map = await client.call<number>("image", { ...layout.pixels, format: image, quality });
   await render((rgba, x, y, width, height) => client.call("part", { rgba: rgba.buffer, x, y, width, height }, [rgba.buffer]), options.maxSize ?? 1024);
   await client.call("end", {});
@@ -45,7 +54,8 @@ export async function writePdf(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("mbt-map: no 2D canvas for the page's text");
-  const ink = cssColor(ctx, options.color ?? "#000").slice(0, 3).map((c) => Math.round(c * 255));
+  const inked = cssColor(ctx, options.color ?? "#000");
+  const ink = inked.slice(0, 3).map((c) => Math.round(c * 255));
   const perMm = Math.min(MAX_TEXT_DPI, Math.max(MIN_TEXT_DPI, layout.dpi)) / MM_PER_INCH;
   // A string `size` mm high as an image of its opacity, shrunk to fit `maxWidth` mm.
   const text = async (string: string, size: number, maxWidth: number): Promise<TextImage> => {
@@ -57,7 +67,7 @@ export async function writePdf(
     if (wide > maxWidth * perMm) px *= (maxWidth * perMm) / wide;
     ctx.font = font();
     canvas.width = Math.max(1, Math.min(Math.ceil(maxWidth * perMm), Math.ceil(ctx.measureText(string).width)));
-    canvas.height = Math.max(1, Math.ceil(px * 1.3));
+    canvas.height = Math.max(1, Math.ceil(px * LINE_HEIGHT));
     ctx.font = font();
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#000";
@@ -68,7 +78,23 @@ export async function writePdf(
     const at = await client.call<number>("mask", { width: canvas.width, height: canvas.height, alpha: alpha.buffer, color: ink }, [alpha.buffer]);
     return { image: at, width: canvas.width / perMm, height: canvas.height / perMm };
   };
-  const ops = await drawPage({ ...content, map, border }, { text, color: (css) => cssColor(ctx, css) });
+  const em = face?.unitsPerEm ?? 1;
+  const font: PageFont | undefined = face
+    ? {
+        ascent: face.ascent / em,
+        descent: face.descent / em,
+        color: [inked[0], inked[1], inked[2], 1],
+        // Composed characters first: the font is asked for one glyph a character.
+        async run(string) {
+          const pairs = new Int32Array(await client.call<ArrayBuffer>("measure", { text: string.normalize("NFC") }));
+          const glyphs = pairs.filter((_, i) => i % 2 === 0);
+          if (!glyphs.length || glyphs.length > MAX_TEXT_GLYPHS || glyphs.includes(0)) return null;
+          const width = pairs.reduce((sum, v, i) => sum + (i % 2 ? v : 0), 0) / em;
+          return width > 0 ? { glyphs, width } : null;
+        },
+      }
+    : undefined;
+  const ops = await drawPage({ ...content, map, border }, { text, color: (css) => cssColor(ctx, css), font });
   return client.call<Blob>(
     "finish",
     {

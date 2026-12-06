@@ -57,3 +57,11 @@ Esri が ArcGIS Online で公開している I3S のサンプルシーンサー�
 - 出典：Esri のサンプルシーンサービス <https://tiles.arcgis.com/tiles/z2tnIkrLQ2BRzr6P/arcgis/rest/services/>（loaders.gl や ArcGIS Maps SDK のサンプルが使うもの）。© Esri とそのデータ提供者
 - 利用規約：Esri の利用規約。アイテムのライセンス欄（www.arcgis.com）はクラウドのセッションから確かめられていない。テストに使うだけで、リポジトリには置かず再配布もしない
 - 取得と照合は gsi-bvmap と同じ（マニフェストは `i3s-sf.manifest.json`、`i3s-frankfurt.manifest.json`）。これだけを取るときは `node bench/maplibre/fetch-tiles.mjs --only=i3s-sf,i3s-frankfurt`。ホスト `tiles.arcgis.com` に届く必要がある（gzip で返るので Node の `fetch` が展開したバイトを照合する）。
+
+## fonts/（印刷のフォント）
+
+`npm run print:fonts` と `print:golden` が、印刷モジュールのフォントの読み取り・サブセット化・埋め込みを確かめるのに使う TrueType フォント 2 つ（約 2.4MB）：Lato Regular（欧文、合成グリフあり、2000 units/em）と M PLUS 1p Regular（日本語、約 8,000 グリフ）。
+
+- 出典：Google Fonts のリポジトリ <https://github.com/google/fonts>（`ofl/lato/Lato-Regular.ttf`、`ofl/mplus1p/MPLUS1p-Regular.ttf`）
+- ライセンス：SIL Open Font License 1.1。Lato は Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic（Reserved Font Name "Lato"）、M PLUS 1p は Copyright 2016 The M+ Project Authors。リポジトリには置かず、再配布もしない
+- 取得と照合は gsi-bvmap と同じ（マニフェストは `fonts.manifest.json`）。これだけを取るときは `node bench/maplibre/fetch-tiles.mjs --only=fonts`。

@@ -360,3 +360,217 @@ test "document: refuses pages, lengths, images, titles and dates it cannot write
     is Ok(_),
   )
 }
+
+///|
+test "content: text in the font's glyphs, turned upright, with its color and opacity" {
+  assert_eq(
+    drawn([12, 2.54, 25.4, 50.8, 1, 0, 0.5, 1, 3, 1, 255, 65535]),
+    HEAD +
+    "1 0 0.5 rg\nBT\n/T0 7.2 Tf\n1 0 0 -1 72 144 Tm\n<000100FFFFFF> Tj\nET\n",
+  )
+  let c = @pdf.content(
+    [12, 2.54, 0, 0, 0, 0, 0, 0.5, 2, 7, 9, 12, 1, 0, 0, 0, 0, 0, 0.5, 1, 9],
+    127.0,
+    0,
+    glyph=g => g - 7,
+  ).unwrap()
+  assert_eq(c.text, true)
+  assert_eq(c.fill_alphas, [128])
+  assert_eq(
+    text(c.bytes),
+    HEAD +
+    "/F128 gs\n0 0 0 rg\nBT\n/T0 7.2 Tf\n1 0 0 -1 0 0 Tm\n<00000002> Tj\nET\n" +
+    "0 0 0 rg\nBT\n/T0 2.834646 Tf\n1 0 0 -1 0 0 Tm\n<0002> Tj\nET\n",
+  )
+  assert_eq(@pdf.content([], 127.0, 0).unwrap().text, false)
+}
+
+///|
+test "content: refuses text it cannot write" {
+  let text = (numbers : Array[Double]) => drawn([12, ..numbers])
+  let wrong = "error: operation 0: invalid"
+  assert_eq(text([0, 0, 0, 0, 0, 0, 1, 1, 5]), wrong)
+  assert_eq(text([1, 0, 0, 2, 0, 0, 1, 1, 5]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1.5, 1, 5]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 0]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 1.5, 5, 6]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 2, 5]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 4097, ..Array::make(4097, 5.0)]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 1, 65536]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 1, 5.5]), wrong)
+  assert_eq(text([1, 0, 0, 0, 0, 0, 1, 1, -1]), wrong)
+  assert_eq(
+    text([1, 0, 0, 0, 0, 0, 1]),
+    "error: operation 0: unknown or cut short",
+  )
+  assert_eq(
+    drawn([1, 0, 0, 12, 1, 0, 0, 0, 0, 0, 1, 1, 5]),
+    "error: operation 3: invalid",
+  )
+  // A glyph the page's font does not hold.
+  let unknown = @pdf.content([12, 1, 0, 0, 0, 0, 0, 1, 1, 5], 127.0, 0, glyph=_ => {
+    -1
+  })
+  assert_true(unknown is Err("operation 0: invalid"))
+  assert_true(
+    text([1, 0, 0, 0, 0, 0, 1, 4096, ..Array::make(4096, 5.0)]).has_prefix(HEAD),
+  )
+}
+
+///|
+test "text_glyphs: every text's glyphs in order, up to what is not a drawing" {
+  assert_eq(@pdf.text_glyphs([]), [])
+  assert_eq(
+    @pdf.text_glyphs([
+      5, 0, 0, 1, 1, 6, 0, 0, 0, 1, 0, 12, 1, 0, 0, 0, 0, 0, 1, 2, 9, 7, 9, 10, 12,
+      1, 0, 0, 0, 0, 0, 1, 1, 9,
+    ]),
+    [9, 7, 9],
+  )
+  assert_eq(@pdf.text_glyphs([12, 1, 0, 0, 0, 0, 0, 1, 2, 9, 70000, 8, 5]), [9])
+  assert_eq(@pdf.text_glyphs([12, 1, 0, 0, 0, 0, 0, 1, 3, 9, 7]), [])
+  assert_eq(@pdf.text_glyphs([12, 1, 0, 0, 0, 0, 0, 1, 0, 12]), [])
+  assert_eq(@pdf.text_glyphs([12, 1, 0, 0, 0, 0, 0, 1]), [])
+}
+
+///|
+fn a_font() -> @pdf.EmbeddedFont {
+  {
+    name: "Test-Font1",
+    flags: 4,
+    bbox: (-50, -200, 900, 800),
+    italic_angle: -12.5,
+    ascent: 800,
+    descent: -200,
+    cap_height: 700,
+    widths: [500, 600, 1000],
+    unicode: [0, 0x41, 0x1F600],
+    length: 3L,
+    raw_length: 40L,
+  }
+}
+
+///|
+test "document: a font for the page's text, with the characters of its glyphs" {
+  let c = @pdf.content([12, 1, 0, 0, 0, 0, 0, 1, 1, 1], 100.0, 1).unwrap()
+  let image : @pdf.Image = {
+    width: 1,
+    height: 1,
+    kind: Rgb,
+    length: 2L,
+    mask: -1,
+  }
+  let frame = @pdf.document(100.0, 100.0, c, 1L, false, [image], font=a_font()).unwrap()
+  assert_eq(frame.splits.length(), 3)
+  let file = joined(frame, ["C", "II", "FFF"])
+  assert_true(
+    file.contains("/XObject << /I0 6 0 R >> /Font << /T0 7 0 R >> >> >>"),
+  )
+  let name = "/AWRDIA+Test-Font1"
+  assert_true(
+    file.contains(
+      "7 0 obj\n<< /Type /Font /Subtype /Type0 /BaseFont \{name} /Encoding /Identity-H /DescendantFonts [8 0 R ] /ToUnicode 10 0 R >>\nendobj\n",
+    ),
+  )
+  assert_true(
+    file.contains(
+      "8 0 obj\n<< /Type /Font /Subtype /CIDFontType2 /BaseFont \{name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor 9 0 R /CIDToGIDMap /Identity /W [0 [500 600 1000 ]] >>\nendobj\n",
+    ),
+  )
+  assert_true(
+    file.contains(
+      "9 0 obj\n<< /Type /FontDescriptor /FontName \{name} /Flags 4 /FontBBox [-50 -200 900 800 ] /ItalicAngle -12.5 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 /FontFile2 11 0 R >>\nendobj\n",
+    ),
+  )
+  assert_true(
+    file.contains(
+      "2 beginbfchar\n<0001> <0041>\n<0002> <D83DDE00>\nendbfchar\nendcmap\n",
+    ),
+  )
+  assert_true(
+    file.contains(
+      "11 0 obj\n<< /Filter /FlateDecode /Length1 40 /Length 3 >>\nstream\nFFF\nendstream\nendobj\nxref\n0 12\n",
+    ),
+  )
+  // The character map's stream is as long as it says, and every object is where the table says.
+  let cmap = file.find("10 0 obj\n<< /Length ").unwrap() + 20
+  let length = file.find(" >>\nstream\n/CIDInit").unwrap()
+  let mut n = 0
+  for c in file[cmap:length] {
+    n = n * 10 + (c.to_int() - '0')
+  }
+  assert_eq(
+    file.find("endstream\nendobj\n11 0 obj").unwrap() - (length + 11),
+    n,
+  )
+  let table = file.find("xref\n").unwrap()
+  for i in 1..<12 {
+    let row = table + 10 + 20 * i
+    let mut offset = 0
+    for c in file[row:row + 10] {
+      offset = offset * 10 + (c.to_int() - '0')
+    }
+    assert_true(file[offset:].has_prefix("\{i} 0 obj\n"))
+  }
+}
+
+///|
+test "document: the characters of many glyphs come in blocks of a hundred" {
+  let c = @pdf.content([], 100.0, 0).unwrap()
+  let font = {
+    ..a_font(),
+    widths: Array::make(251, 500),
+    unicode: Array::makei(251, i => i),
+  }
+  let file = joined(
+    @pdf.document(100.0, 100.0, c, 0L, false, [], font~).unwrap(),
+    ["", ""],
+  )
+  assert_true(file.contains("100 beginbfchar\n<0001> <0001>\n"))
+  assert_true(
+    file.contains("<0064> <0064>\nendbfchar\n100 beginbfchar\n<0065>"),
+  )
+  assert_true(file.contains("endbfchar\n50 beginbfchar\n<00C9> <00C9>\n"))
+  assert_true(file.contains("<00FA> <00FA>\nendbfchar\nendcmap"))
+}
+
+///|
+test "document: refuses text without a font, and fonts it cannot write" {
+  let c = @pdf.content([12, 1, 0, 0, 0, 0, 0, 1, 1, 1], 100.0, 0).unwrap()
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, []) is Err("text without a font"),
+  )
+  let refused = (font : @pdf.EmbeddedFont) => {
+    @pdf.document(100.0, 100.0, c, 0L, false, [], font~) is Err("invalid font")
+  }
+  let f = a_font()
+  assert_false(refused(f))
+  assert_true(refused({ ..f, name: "", }))
+  assert_true(refused({ ..f, name: "A B", }))
+  assert_true(refused({ ..f, name: "(x)", }))
+  assert_true(refused({ ..f, name: String::make(64, 'a'), }))
+  assert_false(refused({ ..f, name: String::make(63, 'z'), }))
+  assert_true(refused({ ..f, widths: [], unicode: [], }))
+  assert_true(refused({ ..f, widths: [500, 600], }))
+  assert_true(refused({ ..f, widths: [500, -1, 0], }))
+  assert_true(refused({ ..f, widths: [500, 100_001, 0], }))
+  assert_true(refused({ ..f, unicode: [0, 0xD800, 0], }))
+  assert_true(refused({ ..f, unicode: [0, 0x110000, 0], }))
+  assert_true(refused({ ..f, unicode: [0, -1, 0], }))
+  assert_true(refused({ ..f, bbox: (0, 0, 0, 100_001), }))
+  assert_true(refused({ ..f, bbox: (-100_001, 0, 0, 0), }))
+  assert_true(refused({ ..f, ascent: 100_001, }))
+  assert_true(refused({ ..f, descent: -100_001, }))
+  assert_true(refused({ ..f, cap_height: 100_001, }))
+  assert_true(refused({ ..f, italic_angle: 0.0 / 0.0, }))
+  assert_true(refused({ ..f, flags: -1, }))
+  assert_true(refused({ ..f, length: -1L, }))
+  assert_true(refused({ ..f, raw_length: 10_000_000_000L, }))
+  assert_true(
+    refused({
+      ..f,
+      widths: Array::make(65536, 0),
+      unicode: Array::make(65536, 0),
+    }),
+  )
+}

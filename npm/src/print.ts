@@ -44,8 +44,10 @@ export type PrintPart = (rgba: Uint8ClampedArray<ArrayBuffer>, x: number, y: num
 
 /**
  * `image`: how the map is stored, "flate" (the default, every pixel kept) or "jpeg" (smaller,
- * with `quality` from 0 to 1, default 0.9); `fontFamily` of the page's text (default
- * "sans-serif"); `color` of the text, a CSS color (default black); `border`: the line around the
+ * with `quality` from 0 to 1, default 0.9); `font`: a TrueType font file's bytes, embedded for
+ * the page's text, which can then be selected and searched (strings it cannot draw stay images);
+ * `fontFamily` of the text drawn as images (default "sans-serif", every string without a
+ * `font`); `color` of the text, a CSS color (default black); `border`: the line around the
  * map in mm (default 0.25, 0 for none); `title` of the document (default the page's title);
  * `date` it is made (default now, null for none); `maxSize`: the map is drawn in parts of up to
  * this many pixels a side (default 1024); `workerUrl` and `wasmUrl`: where the print worker and
@@ -54,6 +56,7 @@ export type PrintPart = (rgba: Uint8ClampedArray<ArrayBuffer>, x: number, y: num
 export interface PdfOptions {
   image?: "flate" | "jpeg";
   quality?: number;
+  font?: ArrayBuffer | ArrayBufferView;
   fontFamily?: string;
   color?: string;
   border?: number;

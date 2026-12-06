@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { pageLayout, type PageSpec } from "../src/print/layout.ts";
+import { GAP, pageLayout, type PageSpec } from "../src/print/layout.ts";
 import { OP, drawPage, type Color, type PageTools } from "../src/print/page.ts";
 
 /** Text 2 mm wide a character (shrunk to fit) and as high as asked; colors by name. */
@@ -23,7 +23,12 @@ function read(list: Float64Array): [string, ...number[]][] {
   const arity: Record<number, number> = { 1: 2, 2: 2, 3: 6, 4: 0, 5: 4, 6: 5, 7: 7, 8: 5, 9: 0, 10: 0, 11: 1 };
   const names = Object.fromEntries(Object.entries(OP).map(([name, code]) => [code, name]));
   const out: [string, ...number[]][] = [];
-  for (let i = 0; i < list.length; i += 1 + arity[list[i]]) out.push([names[list[i]], ...list.subarray(i + 1, i + 1 + arity[list[i]])]);
+  for (let i = 0; i < list.length; ) {
+    // A text's eight numbers end with the count of the glyphs after them.
+    const n = list[i] === OP.text ? 8 + list[i + 8] : arity[list[i]];
+    out.push([names[list[i]], ...list.subarray(i + 1, i + 1 + n)]);
+    i += 1 + n;
+  }
   return out;
 }
 
@@ -37,9 +42,34 @@ test("OP: the codes of pdf/content.mbt", () => {
   assert.deepEqual(codes, OP);
 });
 
-test("MAX_TITLE: the limit of pdf/document.mbt", () => {
+test("MAX_TITLE, MAX_TEXT_GLYPHS: the limits of pdf/document.mbt and pdf/content.mbt", () => {
   const limit = (file: string, pattern: RegExp) => Number(readFileSync(new URL(file, import.meta.url), "utf8").match(pattern)![1]);
   assert.equal(limit("../src/print/pdf.ts", /const MAX_TITLE = (\d+);/), limit("../../pdf/document.mbt", /pub const MAX_TITLE : Int32 = (\d+)/));
+  assert.equal(limit("../src/print/pdf.ts", /const MAX_TEXT_GLYPHS = (\d+);/), limit("../../pdf/content.mbt", /pub const MAX_TEXT_GLYPHS : Int32 = (\d+)/));
+});
+
+test("drawPage: with a font, strings it can draw are glyphs on a baseline and the others images", async () => {
+  // Half the size a character; a line 1.3 sizes high with the font's 0.8 above and 0.2 below the baseline in its middle.
+  const t = tools();
+  t.font = {
+    ascent: 0.8,
+    descent: -0.2,
+    color: [0.1, 0.2, 0.3, 1],
+    run: async (text) => (text.includes("駅") ? null : { glyphs: Int32Array.from(text, (c) => c.charCodeAt(0)), width: text.length / 2 }),
+  };
+  const page: PageSpec = { paper: "A4", title: { text: "Tokyo", size: 20 }, attribution: { text: "東京駅" }, legend: { items: [{ label: "A long label of a legend's row", color: "red" }] } };
+  const ops = await draw(page, { border: 0 }, t);
+  const l = pageLayout(page);
+  const size = (20 * 25.4) / 72;
+  const title = ops.find((op) => op[0] === "text")!;
+  close(title.slice(1, 4) as number[], [size, 10, l.title!.y + l.title!.height / 2 + 0.3 * size]);
+  assert.deepEqual(title.slice(4), [0.1, 0.2, 0.3, 1, 5, 84, 111, 107, 121, 111]);
+  assert.deepEqual(t.texts.map((x) => x[0]), ["東京駅"]);
+  // The legend's label is shrunk to the room beside its swatch.
+  const label = ops.filter((op) => op[0] === "text")[1];
+  const room = l.legend!.width - 2 * GAP - 6 - 2;
+  close([label[1] as number], [room / 15]);
+  assert.equal(label[8], 30);
 });
 
 test("drawPage: the map's image in its frame and a line around it", async () => {

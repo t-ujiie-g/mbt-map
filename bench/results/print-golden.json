@@ -52,8 +52,8 @@
     },
     "A4 150 dpi, furniture": {
       "ok": true,
-      "bytes": 1502330,
-      "ms": 395,
+      "bytes": 1502308,
+      "ms": 301,
       "structure": "ok",
       "page": [
         210,
@@ -66,7 +66,7 @@
       "images": 8,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 202,
+        "differ": 3,
         "mean": 0
       },
       "seen": {
@@ -114,10 +114,135 @@
       "title": "東京駅 Tokyo Station",
       "created": "D:20261206093000Z"
     },
+    "A4 150 dpi, text in Lato": {
+      "ok": true,
+      "bytes": 1503535,
+      "ms": 273,
+      "structure": "ok",
+      "page": [
+        210,
+        297
+      ],
+      "map": [
+        1122,
+        1528
+      ],
+      "images": 4,
+      "paths": 16,
+      "againstRenderMap": {
+        "differ": 3,
+        "mean": 0
+      },
+      "texts": [
+        [
+          "200 m",
+          14,
+          273.24,
+          7.33,
+          2.6
+        ],
+        [
+          "N",
+          188.48,
+          27.42,
+          1.83,
+          2.4
+        ],
+        [
+          "Road",
+          158,
+          268.11,
+          6.19,
+          2.75
+        ],
+        [
+          "Station",
+          158,
+          273.11,
+          8.59,
+          2.75
+        ]
+      ],
+      "widthError": 0.004125000216665953,
+      "font": "FADYWA+Lato-Regular CID TrueType Identity-H yes yes yes 13 0"
+    },
+    "A4 150 dpi, text in M PLUS 1p": {
+      "ok": true,
+      "bytes": 1490262,
+      "ms": 267,
+      "structure": "ok",
+      "page": [
+        210,
+        297
+      ],
+      "map": [
+        1122,
+        1528
+      ],
+      "images": 1,
+      "paths": 16,
+      "againstRenderMap": {
+        "differ": 55,
+        "mean": 0
+      },
+      "texts": [
+        [
+          "東京駅 Tokyo Station",
+          10,
+          16.84,
+          64.02,
+          6.35
+        ],
+        [
+          "地理院タイル (GSI Japan)",
+          170.99,
+          286.2,
+          29.01,
+          2.47
+        ],
+        [
+          "200 m",
+          14,
+          273.21,
+          7.68,
+          2.6
+        ],
+        [
+          "N",
+          188.54,
+          27.4,
+          1.71,
+          2.4
+        ],
+        [
+          "公園 Park",
+          158,
+          263.08,
+          12.25,
+          2.75
+        ],
+        [
+          "Road",
+          158,
+          268.08,
+          6.37,
+          2.75
+        ],
+        [
+          "Station",
+          158,
+          273.08,
+          9.87,
+          2.75
+        ]
+      ],
+      "widthError": 2.1316282072803006e-14,
+      "font": "PTMUVQ+MPLUS1p-Regular CID TrueType Identity-H yes yes yes 7 0"
+    },
     "A3 300 dpi": {
       "ok": true,
-      "bytes": 7139286,
-      "ms": 1061,
+      "bytes": 7139296,
+      "ms": 709,
       "structure": "ok",
       "page": [
         297,
@@ -130,14 +255,14 @@
       "images": 2,
       "paths": 7,
       "againstRenderMap": {
-        "differ": 590,
+        "differ": 206,
         "mean": 0
       }
     },
     "A3 300 dpi, JPEG": {
       "ok": true,
       "bytes": 3611623,
-      "ms": 631,
+      "ms": 487,
       "structure": "ok",
       "page": [
         297,

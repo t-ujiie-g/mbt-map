@@ -52,13 +52,14 @@ The page takes the map's center, bearing and pitch. The scale is that of a merca
 
 ## The PDF: `toPDF(options)`
 
-`toPDF` resolves to a `Blob` of type `application/pdf`: one page of the paper's size, with the map as an image at the page's resolution, the frame's line, scale bar, north arrow and legend as shapes, and the texts drawn with the page's fonts and stored as images (so any font and script the browser shows prints, and text cannot be selected in the file). The north arrow turns with the map's bearing.
+`toPDF` resolves to a `Blob` of type `application/pdf`: one page of the paper's size, with the map as an image at the page's resolution, and the frame's line, scale bar, north arrow and legend as shapes. The north arrow turns with the map's bearing. The texts are drawn with the page's fonts and stored as images, so any font and script the browser shows prints; give a `font` to store them as text instead, which stays sharp at any zoom and can be selected and searched ([below](#text-in-an-embedded-font)).
 
 | Option | Description |
 |---|---|
 | `image` | How the map is stored: `"flate"` (default) keeps every pixel; `"jpeg"` is smaller. |
 | `quality` | JPEG quality from 0 to 1. Default 0.9. |
-| `fontFamily` | The CSS font family of the page's text. Default `"sans-serif"`. A web font must be loaded in the page. |
+| `font` | A TrueType font file's bytes (`ArrayBuffer` or a typed array) to embed for the page's text. |
+| `fontFamily` | The CSS font family of the text stored as images: every string without a `font`, the strings it cannot draw with one. Default `"sans-serif"`. A web font must be loaded in the page. |
 | `color` | The text's CSS color. Default black. |
 | `border` | The width of the line around the map in mm. Default 0.25; 0 for none. |
 | `title` | The document's title. Default the page's title. |
@@ -75,6 +76,20 @@ const pdf = await print.toPDF({ image: "jpeg", fontFamily: "Noto Sans JP" });
 const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(pdf), download: "map.pdf" });
 link.click();
 ```
+
+### Text in an embedded font
+
+```js
+const font = await (await fetch("/fonts/NotoSansJP-Regular.ttf")).arrayBuffer();
+const pdf = await print.toPDF({ font });
+```
+
+The file then holds the font, cut down to the glyphs the page uses (a title and a legend in Japanese add some tens of kilobytes), and the title, attribution, labels and the arrow's N are text in it.
+
+- The font is a single TrueType font with `glyf` outlines (`.ttf`). OpenType fonts with CFF outlines (most `.otf`), collections (`.ttc`), variable fonts and WOFF files are refused: `toPDF` rejects with what the file is.
+- A font whose license bits (`fsType` of its `OS/2` table) forbid embedding or subsetting, or allow only bitmaps, is refused. Whether a font may be embedded in documents you give away is its license's matter: check it.
+- Each character is drawn with its own glyph, one after another, at the font's advance widths: no kerning, ligatures or other shaping. A string with a character the font lacks, or one of a script that needs shaping (Arabic, Hebrew, the Indic scripts, Thai, combining marks), stays an image drawn with `fontFamily`, so nothing goes missing; that string alone cannot be selected.
+- Text is composed (NFC) first, so an accented letter typed as two characters uses the font's one glyph.
 
 ## Drawing the map: `renderMap(part, options)`
 
