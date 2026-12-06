@@ -55,6 +55,10 @@
       "types": "./dist/ui.d.ts",
       "default": "./dist/ui.js"
     },
+    "./print": {
+      "types": "./dist/print.d.ts",
+      "default": "./dist/print.js"
+    },
     "./search": {
       "types": "./dist/search.d.ts",
       "default": "./dist/search.js"

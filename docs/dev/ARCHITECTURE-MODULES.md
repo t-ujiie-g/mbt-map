@@ -76,6 +76,13 @@ Part of the architecture reference ([index](ARCHITECTURE.md)). The entry points 
 - `createBookmarks` (`ui/bookmarks.ts`) holds named cameras; `parseBookmarks` checks a stored list (AGENTS.md §8.2: type, count, name length, finite numbers, latitude) and copies known keys into new objects. `active` is recomputed on `moveend` by comparing cameras.
 - The pack test's `overview` check (`bench/npm/pages/overview`): the footprint against `getBounds` flat, tilted to 85° and on the globe, every point projecting inside the canvas; the overview's camera and pixels; a click on the overview; a bookmark's round trip and a refused list.
 
+## `mbt-map/print`
+
+- `mbt-map/print` (`npm/src/print.ts`, `dist/print.js`, with `mbt-map/ui`'s `Store` bundled in): `createPrint` holds a page and its layout. `print/layout.ts` is the pure part: paper sizes, the frame and the furniture's boxes in mm, the image's size (the frame as a whole number of CSS pixels times `dpi / 96`), and the scale of a mercator map on paper (a CSS pixel being 1/96 inch).
+- `renderMap` draws the page on a second `Map` made for it (the first one's constructor, so `print.js` does not import the facade): a hidden box of the frame's CSS size, the style from `getStyle()`, the first map's center, bearing and pitch, the page's zoom. `Map.toPixels` (the facade; `toBlob` without the join and the encoding) gives the image at the page's ratio part by part, and the second map is removed.
+- The engine is unchanged: a region is still drawn at the canvas's CSS size times a pixel ratio (`map/export.mbt`).
+- The pack test's `print` check (`bench/npm/pages/print`): a page of the screen's size at ratio 2 against the screen's `toBlob`, parts against the whole, a fixed scale's zoom and frame, the print left clean.
+
 ## `mbt-map/search`
 
 - `mbt-map/search` (`npm/src/search.ts`, `dist/search.js`): GeoSearch with `mbt-map/ui`'s `Store` (bundled into its own file).

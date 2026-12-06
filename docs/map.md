@@ -509,6 +509,8 @@ const url = URL.createObjectURL(blob);
 
 `toBlob({ pixelRatio, type, quality, maxSize })` waits until the tiles, sprite and TileJSON documents have loaded, draws the current view offscreen (the canvas on screen does not change) and encodes it. `pixelRatio` defaults to the screen's; `type` and `quality` are as `HTMLCanvasElement.toBlob` takes them (PNG by default). Images larger than the GPU draws at once (or than `maxSize`) are drawn in parts and joined. DOM elements over the map, such as the attribution, are not in the image. The Promise rejects if the map is removed first.
 
+`toPixels({ pixelRatio, maxSize }, part)` draws the same image without joining or encoding it: `part(rgba, x, y, width, height)` gets each part as RGBA (rows from the top, left to right in a row) and is awaited, and the promise resolves to the image's `{ width, height }`. [`mbt-map/print`](./print.md) draws pages with it.
+
 ## Custom layers
 
 Custom layers follow MapLibre's `CustomLayerInterface`:

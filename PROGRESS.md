@@ -17,7 +17,7 @@ Where things stand, decisions and open issues. The development history before th
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
-- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像）、21.6 例と文書、点検。ベクトル出力とフォントの埋め込みは調査の後で決める。21.3 まで済み（下の節）。
+- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウトと地図画像、21.5 PDF の生成（地図は画像）、21.6 フォントの埋め込み、21.7 線と面のベクトル出力、21.8 例と文書、点検（ベクトル出力まで入れるのは 2026-12-06 のユーザー判断）。21.4 まで済み（下の節）。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - `npm:pack` の `showcase-element` がこの Mac でときどき 180 s で落ちる（表の行のクリックの後に地図が止まらない。CI では通る）。2026-11-16 に単独で 8 回、全項目で 1 回回しても再現せず、原因は分かっていない。
@@ -81,6 +81,24 @@ Where things stand, decisions and open issues. The development history before th
 - 表示範囲を MapLibre と比べるゴールデンは作らなかった：輪は `unproject`・`project`・`getBounds` の組み合わせで、その 3 つは `camera:golden` と `globe:golden` が MapLibre と比べている。
 - サンプル `examples/samples/overview` と `examples/samples/bookmarks`（localStorage に保存）。
 - 大きさ（`bench/results/npm-size.json`）：`mbt-map/ui` 11.8 → 13.3KB（予算 14KB、残り 0.7KB）、`createOverview` だけで 1.1KB、`createBookmarks` だけで 1.4KB。印刷のコントローラ（21.4）は `mbt-map/ui` に入りきらない見込みなので、入口を分けるかを 21.4 の確認で聞く。
+
+**印刷の進め方の確認（2026-12-06、ユーザー判断）**
+
+- 地図画像：印刷のときだけ作る隠しの地図で描く（エンジンは変えない）。エンジンに「大きさとカメラを指定して描く」入口を足す案は取らなかった。
+- PDF：仕様から書く最小のライター。既存のライブラリの移植は取らなかった。ゴールデンは構造・読み戻し・画素で確かめる（VISION §8 に書いた）。
+- 範囲：フォントの埋め込みと、線と面のベクトル出力まで Phase 21 に入れる（21.6・21.7。21.7 は着手の前に設計を確認する）。文字は 21.5 では画像で貼る。
+- 入口：`mbt-map/print`（予算の案は入口 5KB、ワーカーと Wasm 12KB。実測してから決める）。
+
+**21.4：印刷のレイアウトと地図画像（2026-12-06、Mac）**
+
+- 新しい入口 `mbt-map/print`（`npm/src/print.ts`）。`createPrint(map, options)` はヘッドレスなコントローラで、ページ（用紙 A2〜A5・letter・legal・tabloid か mm の組、向き、余白、dpi、縮尺、タイトル・出典の帯、縮尺バー・方位記号・凡例の箱）を持ち、状態で `layout`（mm の箱と画像の大きさ）、`scale`・`zoom`、印刷される範囲の輪 `frame`（画面の地図に描くプレビュー用）、縮尺バー `bar` を渡す。
+- 計算は import のない `npm/src/print/layout.ts`：`pageLayout`・`scaleAtZoom`・`zoomAtScale`・`scaleBar`。縮尺は中心の緯度でのメルカトルの縮尺（CSS px を 1/96 インチとする）。縮尺を指定しないときは、画面が横幅に映している範囲を地図枠の横幅に出す。画像は 8,000 万画素まで（A1・300dpi が 7,000 万。超えるページは拒む）。
+- `renderMap(part, { maxSize })`：地図枠の大きさ（CSS px）の隠しの箱に 2 つ目の地図を作り（1 つ目の地図のコンストラクタを使うので `print.js` はファサードを import しない）、`getStyle()` のスタイル、同じ中心・回転・傾き、ページのズームで、pixelRatio = dpi/96 で描く。終わったら地図と箱を消す。
+- ファサードに `Map.toPixels({ pixelRatio, maxSize }, part)` を足した：`toBlob` と同じ絵を、つながず符号化せずに部分ごとの RGBA で渡す（上の行から、行の中は左から）。`toBlob` と待ち方を共有にした。キャンバスを通らないので、キャンバスの面積の上限に当たらない。
+- 地図枠は CSS px の整数にするので、画像は厳密な大きさと 1〜2 px ずれる（A3・300dpi・余白 10 mm で 3272 × 4725 px。余白 0 の横置きで 4959 × 3509、厳密には 4961 × 3508）。PDF では枠の mm に合わせて置くので、実効の解像度が 0.05% ほど変わるだけ。
+- 2 つ目の地図に引き継がれないもの（文書に書いた）：`addImage` の画像、feature-state、カスタムレイヤー、`mbt-map/3d` のレイヤー。ラスタのタイルはページのズームのものを dpi/96 倍に引き伸ばす。傾けた地図では `frame` は近似（ズームの差を画面上の拡大縮小として扱うため）。
+- 確かめ方：`npm/test/print-layout.test.ts` 7 件と `print.test.ts` 3 件。pack test の `print`（新設、`bench/npm/pages/print`、z14 のベクトルタイルのフィクスチャ、回転 20°）：画面と同じ大きさのページを 2 倍の解像度（1600 × 1200）で `renderMap` した絵が、画面の地図の `toBlob({ pixelRatio: 2 })` と 192 万画素中 1 画素だけ 8 階調より大きく違う。512 px の部分 12 個で描いた絵と 1 回で描いた絵の差は 2 階調より大きい画素が 9。縮尺 1:25,000 でズーム 13.2306、`frame` の上辺が地上 4,749 m（190 mm × 25,000 = 4,750 m）、縮尺バーは 1 km が 40 mm。印刷中の 2 回目の `renderMap` は拒み、終わった後にキャンバスが残らない。
+- 大きさ（`bench/results/npm-size.json`）：`mbt-map/print` 2.7KB（予算 5KB）、`mbt-map` 169.9 → 170.0KB（`toPixels`、予算 172KB）。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 

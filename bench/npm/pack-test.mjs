@@ -17,6 +17,7 @@ import { moonbitChecks } from "./checks/moonbit.mjs";
 import { rabbitaChecks } from "./checks/rabbita.mjs";
 import { compareChecks } from "./checks/compare.mjs";
 import { overviewChecks } from "./checks/overview.mjs";
+import { printChecks } from "./checks/print.mjs";
 import { samplesChecks } from "./checks/samples.mjs";
 import { cdnChecks } from "./checks/cdn.mjs";
 import { touchChecks } from "./checks/touch.mjs";
@@ -72,6 +73,7 @@ const PAGES = {
   touch: "bench/npm/pages/touch/",
   compare: "bench/npm/pages/compare/",
   overview: "bench/npm/pages/overview/",
+  print: "bench/npm/pages/print/",
   basic: "bench/pages/basic/",
   terrain: "bench/pages/terrain/",
   "showcase-html": "examples/html/?local=1",
@@ -536,6 +538,10 @@ const checks = {
 
   async overview(page) {
     return overviewChecks(page);
+  },
+
+  async print(page) {
+    return printChecks(page);
   },
 
   async custom(page) {
