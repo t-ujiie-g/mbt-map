@@ -347,6 +347,51 @@ pub fn source_features(
 }
 
 ///|
+/// Draws a tile for print: the input holds the tile (`tile_len` bytes), then the request
+/// (`TileProcessor::print`). Returns the count of f64s at `output_addr`, or minus an error
+/// message's length.
+#export_name("print_tile")
+pub fn print_tile(
+  source : Int32,
+  z : Int32,
+  tile_len : Int32,
+  x : Int32,
+  y : Int32,
+) -> Int32 {
+  guard processor.val is Some(p) else {
+    return fail_with(@utf8.encode("style not initialized"))
+  }
+  let input = input_bytes()
+  if source < 0 ||
+    source >= p.style.sources.length() ||
+    tile_len < 0 ||
+    tile_len > input.length() {
+    return fail_with(@utf8.encode("bad print request"))
+  }
+  guard p.print(
+      p.style.sources[source].id,
+      input[:tile_len],
+      z,
+      input[tile_len:],
+      x~,
+      y~,
+    )
+    is Some(values) else {
+    return fail_with(p.error_utf8())
+  }
+  let at = output_start()
+  if !ensure_memory(at + values.length() * 8) {
+    return fail_with(@utf8.encode("out of memory"))
+  }
+  for i, v in values {
+    let bits = v.reinterpret_as_int64()
+    store_i32(at + i * 8, bits.to_int())
+    store_i32(at + i * 8 + 4, (bits >> 32).to_int())
+  }
+  values.length()
+}
+
+///|
 /// The feature ranges of the tile `process_tile` packed last
 /// (`TileProcessor::feature_ranges`) at `output_addr`; returns their length.
 #export_name("feature_ranges")

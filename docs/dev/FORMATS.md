@@ -228,7 +228,8 @@ In:
   tile sent for request `tile` (the worker keeps each vector or GeoJSON tile's
   bytes until it is dropped): `kind` "rendered" with a "Query" `request`, or
   "features" with a source layer's name (a u32 length and UTF-8) and a filter
-  ("Compiled style"'s optional expression). z/x/y place the result's geometry.
+  ("Compiled style"'s optional expression), or "print" with a "Print request". z/x/y place the
+  result's geometry.
 - `{type: "ranges", id, tile, ids}`: where the features with these ids (strings,
   as `String(id)`) lie in the entries of the tile sent for request `tile`.
 - `{type: "drop", id}`: forget the bytes of the tile sent for request `id`.
@@ -279,7 +280,9 @@ Out:
   `{layer, index, distance, feature}`, `feature` a GeoJSON feature in
   longitude and latitude (@mapbox/vector-tile's `toGeoJSON`) with prototype-less
   `properties`; no hits if the tile is gone or the request is refused (an `error`
-  message says why it was refused).
+  message says why it was refused). A "print" query's answer is `{type: "query", id, hits: [],
+  ops}`, `ops` the "Print vectors" as a Float64Array's buffer (transferred), or null if the tile is
+  gone or the request refused.
 - A `raster-dem` tile's message has one entry `{layer: -1, kind: 5, image, edges,
   elevations, size}` (kind `KIND_HILLSHADE` of `core/kinds.mbt`): `image` holds the
   slopes (`@raster.hillshade_slopes`, two bytes per pixel of a `size` x `size` tile
@@ -390,6 +393,25 @@ geometry type (1 point, 2 line, 3 polygon), u32 extent, u32 ring count, a u32
 point count per ring, the points as i32 pairs, then u32 property count and
 per property a key (u32 length, UTF-8) and a property value. A key repeated in
 a vector tile keeps its first place and last value, as a JS object does.
+
+## Print request (written for the display worker, read by `worker/print.mbt`)
+
+A tile drawn for print, little-endian: f64 camera zoom, `TILE_EXTENT` units per CSS pixel, the
+camera's bearing in radians (for `*-translate-anchor: viewport`); 6 f64, a matrix (a, b, c, d, e,
+f) from `TILE_EXTENT` units to the page's units; f64 how far past the tile a layer whose paints are
+all opaque is drawn, in `TILE_EXTENT` units (to hide seams between tiles); 4 f64, the box worth
+drawing (min x, min y, max x, max y, `TILE_EXTENT` units); u32 count and the style layer indices
+asked for. Layers other than fill and line, and those with a pattern or a gradient, are left out.
+
+## Print vectors (`worker/print.mbt`)
+
+f64s, per layer drawn, in style order: its style layer index, the count n of numbers that follow,
+then n numbers of a "Print display list": a save, a transform (the request's matrix moved by the
+layer's `*-translate`), the tile's square (grown as the request says) as a clip, the layer's paths
+in `TILE_EXTENT` units with their fills and strokes, and a restore. Features painted alike and
+opaque share a path; each see-through one has its own (MapLibre blends each feature). A fill
+layer's outline is drawn only with `fill-outline-color` (1 CSS px wide); dashes follow MapLibre's
+(an odd count joins its last dash to its first, square caps of dashed lines are butt).
 
 ## GeoJSON worker messages (`geojson_worker/js/worker.mjs`)
 
@@ -633,9 +655,15 @@ from the page's top-left corner, y down; colors and opacities run from 0 to 1.
 | 10 | restore it | |
 | 11 | clip to the path | rule |
 | 12 | text | size, x and y of the first glyph's origin on the baseline, red, green, blue, opacity, count, then that many glyph ids of the page's font |
+| 13 | transform | a, b, c, d, e, f: a matrix (ad − bc ≠ 0) from the units of what follows to the current ones |
+| 14 | dashes of the strokes from here | phase, count (0 to 64; 0 for solid), then that many lengths |
+| 15 | miter limit of the strokes from here | the limit, at least 1 (PDF's `M`) |
 
 A fill, a stroke or a clip ends the path; a line, curve or close needs a point before it; an image,
-text, save or restore comes between paths; a text has 1 to 4096 glyphs, each one the font holds; saves nest up to 24 deep and are all restored by the end.
+text, save, restore, transform, dashes or miter limit comes between paths; a text has 1 to 4096 glyphs, each one the font holds; saves nest up to 24 deep and are all restored by the end.
+A transform comes inside a save and holds until it is restored: lengths after it (coordinates,
+widths, dash lengths) are in its units, which may be transformed again. Dash lengths are at least
+0 and not all 0.
 Numbers are finite and at most 1e7 in magnitude. `content` refuses a list that breaks a rule, naming
 the operation by its place in the list.
 
@@ -667,10 +695,12 @@ In: `{type: "init", wasm}` (print.wasm), then `{type: "call", id, op, ...}`, ans
 - `measure` (`text` up to 10,000 code units): the answer is an Int32Array's buffer of a glyph and an
   advance a character, as `measure()` writes them.
 - `image` (`width`, `height` up to 80 million pixels in all, `format` "flate" or "jpeg", `quality`
-  0 to 1 for JPEG): starts an image whose parts follow; the answer is its place among the images.
+  0 to 1 for JPEG, `overlay` true to keep the opacity, "flate" only): starts an image whose parts
+  follow; the answer is its place among the images (an overlay's soft mask is the image after it).
 - `part` (`rgba` an ArrayBuffer of premultiplied RGBA, `x`, `y`, `width`, `height`): the next part,
   rows of parts from the top and left to right in a row, the parts of a row equally high. Blended
-  over white. Answered once the compressor has taken a finished row.
+  over white, or for an overlay unpremultiplied with its alpha in the soft mask. Answered once the
+  compressors have taken a finished row.
 - `end`: ends the image; the answer is its stream's length.
 - `mask` (`width`, `height` up to 16 million pixels, `alpha` an ArrayBuffer of a byte per pixel,
   `color` three integers 0 to 255): an image of one color with that opacity; the answer is its place

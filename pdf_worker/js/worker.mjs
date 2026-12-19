@@ -70,12 +70,14 @@ const OPS = {
     return output(wasm.measure()).buffer;
   },
 
-  // Starts an image whose parts follow; its place among the page's images.
-  image({ width, height, format, quality }) {
+  // Starts an image whose parts follow; its place among the page's images. An `overlay` keeps
+  // its opacity (a soft mask) instead of lying on white.
+  image({ width, height, format, quality, overlay = false }) {
     check(!open && isSize(width, 1 << 20) && isSize(height, 1 << 20) && width * height <= MAX_PRINT_PIXELS);
     check(format === "flate" || format === "jpeg");
     check(quality === undefined || (typeof quality === "number" && quality >= 0 && quality <= 1));
-    const state = { width, height, x: 0, y: 0, rows: 0, band: null };
+    check(overlay === false || (overlay === true && format === "flate"));
+    const state = { width, height, overlay, x: 0, y: 0, rows: 0, band: null, alphas: null };
     if (format === "jpeg") {
       if (typeof OffscreenCanvas === "undefined") throw new Error("JPEG needs OffscreenCanvas in a worker");
       const canvas = new OffscreenCanvas(width, height);
@@ -94,33 +96,45 @@ const OPS = {
         abort() {},
       };
     } else {
-      const stream = new CompressionStream("deflate");
-      const writer = stream.writable.getWriter();
-      const blob = new Response(stream.readable).blob();
-      blob.catch(() => {});
+      const compressor = () => {
+        const stream = new CompressionStream("deflate");
+        const blob = new Response(stream.readable).blob();
+        blob.catch(() => {});
+        return { writer: stream.writable.getWriter(), blob };
+      };
+      const color = compressor();
+      const opacity = overlay ? compressor() : null;
+      const streams = opacity ? [color, opacity] : [color];
       open = {
         ...state,
         put(rgba, x, y, w, h) {
-          if (x === 0) this.band = new Uint8Array(width * h * 3);
+          if (x === 0) {
+            this.band = new Uint8Array(width * h * 3);
+            if (overlay) this.alphas = new Uint8Array(width * h);
+          }
           for (let row = 0; row < h; row++) {
-            let to = (row * width + x) * 3;
-            for (let i = row * w * 4, end = i + w * 4; i < end; i += 4) {
-              this.band[to++] = rgba[i];
-              this.band[to++] = rgba[i + 1];
-              this.band[to++] = rgba[i + 2];
+            let at = row * width + x;
+            for (let i = row * w * 4, end = i + w * 4; i < end; i += 4, at++) {
+              const a = rgba[i + 3];
+              // Straight colors under the mask: the canvas's are premultiplied.
+              const straight = (c) => (overlay ? (a ? Math.min(255, Math.round((c * 255) / a)) : 0) : c);
+              this.band[at * 3] = straight(rgba[i]);
+              this.band[at * 3 + 1] = straight(rgba[i + 1]);
+              this.band[at * 3 + 2] = straight(rgba[i + 2]);
+              if (overlay) this.alphas[at] = a;
             }
           }
         },
-        // Resolves once the compressor took the rows, which keeps the page from drawing ahead of it.
+        // Resolves once the compressors took the rows, which keeps the page from drawing ahead of them.
         row() {
-          return writer.write(this.band);
+          return Promise.all([color.writer.write(this.band), opacity?.writer.write(this.alphas)]);
         },
         async close() {
-          await writer.close();
-          return { kind: RGB, blob: await blob };
+          await Promise.all(streams.map((c) => c.writer.close()));
+          return { kind: RGB, blob: await color.blob, mask: opacity && (await opacity.blob) };
         },
         abort() {
-          writer.abort().catch(() => {});
+          for (const c of streams) c.writer.abort().catch(() => {});
         },
       };
     }
@@ -133,7 +147,7 @@ const OPS = {
     check(im && rgba instanceof ArrayBuffer && isSize(width, im.width) && isSize(height, im.height) && rgba.byteLength === width * height * 4);
     check(x === im.x && y === im.y && x + width <= im.width && y + height <= im.height && (x === 0 || height === im.rows));
     const pixels = new Uint8Array(rgba);
-    onWhite(pixels);
+    if (!im.overlay) onWhite(pixels);
     if (x === 0) im.rows = height;
     im.put(pixels, x, y, width, height);
     im.x = x + width;
@@ -149,8 +163,9 @@ const OPS = {
     const im = open;
     check(im && im.x === 0 && im.y === im.height);
     open = null;
-    const { kind, blob } = await im.close();
-    images.push({ width: im.width, height: im.height, kind, blob, mask: -1 });
+    const { kind, blob, mask } = await im.close();
+    images.push({ width: im.width, height: im.height, kind, blob, mask: mask ? images.length + 1 : -1 });
+    if (mask) images.push({ width: im.width, height: im.height, kind: GRAY, blob: mask, mask: -1 });
     return blob.size;
   },
 

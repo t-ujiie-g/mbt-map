@@ -14,7 +14,7 @@ How the repository is put together. `AGENTS.md` §4 has the short map and the in
 Never reverse a dependency:
 
 ```
-pbf ← mvt ← tess/style ← worker                      (core under tess and style)
+pbf ← mvt ← tess/style ← worker                      (core under tess and style; pdf for its operation codes)
 core ← geom ← formats/tiler ← geojson_tiles ← geojson_worker
 style/tiler ← cluster_props ← geojson_props_worker    (the GeoJSON module with expressions)
 formats ← data_worker

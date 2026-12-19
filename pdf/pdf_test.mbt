@@ -574,3 +574,60 @@ test "document: refuses text without a font, and fonts it cannot write" {
     }),
   )
 }
+
+///|
+test "content: a transform sets the units of lengths until its save is restored" {
+  assert_eq(
+    drawn([
+      9, 13, 2, 0, 0, 2, 25.4, 0, 9, 13, 1, 0, 0, -1, 0, 4, 1, 1, 1, 2, 2, 2, 7,
+      0, 0, 0, 1, 0.5, 0, 0, 10, 10, 1, 1, 1, 2, 2, 1, 7, 0, 0, 0, 1, 0.254, 0, 0,
+    ]),
+    HEAD +
+    "q\n5.669291 0 0 5.669291 72 0 cm\nq\n1 0 0 -1 0 4 cm\n1 1 m\n2 2 l\n0 0 0 RG\n0.5 w\n0 J\n0 j\nS\nQ\n" +
+    "Q\n2.834646 2.834646 m\n5.669291 2.834646 l\n/S255 gs\n0 0 0 RG\n0.72 w\n0 J\n0 j\nS\n",
+  )
+}
+
+///|
+test "content: dashes and a miter limit in the units in force, then a solid line" {
+  assert_eq(
+    drawn([
+      14, 2.54, 3, 25.4, 0, 12.7, 15, 4, 9, 13, 1, 0, 0, 1, 0, 0, 14, 1, 2, 3, 0,
+      10, 14, 0, 0,
+    ]),
+    HEAD +
+    "[72 0 36 ] 7.2 d\n4 M\nq\n2.834646 0 0 2.834646 0 0 cm\n[3 0 ] 1 d\nQ\n[] 0 d\n",
+  )
+  assert_eq(
+    @pdf.text_glyphs([14, 0, 2, 12, 1, 12, 1, 0, 0, 0, 0, 0, 1, 1, 5]),
+    [5],
+  )
+}
+
+///|
+test "content: refuses transforms, dashes and miter limits it cannot write" {
+  let rect = [5.0, 0, 0, 1, 1]
+  let bad : Array[Array[Double]] = [
+    [13, 1, 0, 0, 1, 0, 0],
+    [9, 13, 1, 2, 2, 4, 0, 0, 10],
+    [9] + rect + [13, 1, 0, 0, 1, 0, 0, 6, 0, 0, 0, 1, 0, 10],
+    [14, -1, 0],
+    [14, 0, -1],
+    [14, 0, 1.5, 1, 1],
+    [14, 0, 65] + Array::make(65, 1.0),
+    [14, 0, 2, 1],
+    [14, 0, 2, 0, 0],
+    [14, 0, 2, 1, -1],
+    [14, 0, 1, 0.0 / 0.0],
+    rect + [14, 0, 0],
+    [15, 0.5],
+    rect + [15, 2],
+  ]
+  for ops in bad {
+    assert_true(
+      drawn(ops).has_prefix("error: "),
+      msg="\{ops.length()} numbers from \{ops[0]}",
+    )
+  }
+  assert_true(drawn([14, 0, 64] + Array::make(64, 1.0)).has_prefix(HEAD + "["))
+}

@@ -11,8 +11,8 @@
     "over white": {
       "ok": true,
       "clear": 28818,
-      "differ": 12,
-      "mean": 0.003
+      "differ": 8,
+      "mean": 0.002
     },
     "worker flate": {
       "ok": true,
@@ -50,10 +50,28 @@
         "operation 0: unknown or cut short"
       ]
     },
+    "worker overlay": {
+      "ok": true,
+      "bytes": 1089175,
+      "stream": 929696,
+      "structure": "ok",
+      "embedded": {
+        "differ": 0,
+        "mean": 0
+      },
+      "poppler": {
+        "differ": 0,
+        "mean": 0
+      },
+      "refused": [
+        "invalid arguments",
+        "operation 0: unknown or cut short"
+      ]
+    },
     "A4 150 dpi, furniture": {
       "ok": true,
-      "bytes": 1502308,
-      "ms": 301,
+      "bytes": 1502085,
+      "ms": 304,
       "structure": "ok",
       "page": [
         210,
@@ -66,7 +84,7 @@
       "images": 8,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 3,
+        "differ": 0,
         "mean": 0
       },
       "seen": {
@@ -116,8 +134,8 @@
     },
     "A4 150 dpi, text in Lato": {
       "ok": true,
-      "bytes": 1503535,
-      "ms": 273,
+      "bytes": 1503310,
+      "ms": 275,
       "structure": "ok",
       "page": [
         210,
@@ -130,7 +148,7 @@
       "images": 4,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 3,
+        "differ": 30,
         "mean": 0
       },
       "texts": [
@@ -168,8 +186,8 @@
     },
     "A4 150 dpi, text in M PLUS 1p": {
       "ok": true,
-      "bytes": 1490262,
-      "ms": 267,
+      "bytes": 1490042,
+      "ms": 257,
       "structure": "ok",
       "page": [
         210,
@@ -182,7 +200,7 @@
       "images": 1,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 55,
+        "differ": 173,
         "mean": 0
       },
       "texts": [
@@ -241,8 +259,8 @@
     },
     "A3 300 dpi": {
       "ok": true,
-      "bytes": 7139296,
-      "ms": 709,
+      "bytes": 7141873,
+      "ms": 768,
       "structure": "ok",
       "page": [
         297,
@@ -255,14 +273,14 @@
       "images": 2,
       "paths": 7,
       "againstRenderMap": {
-        "differ": 206,
+        "differ": 207,
         "mean": 0
       }
     },
     "A3 300 dpi, JPEG": {
       "ok": true,
-      "bytes": 3611623,
-      "ms": 487,
+      "bytes": 3611297,
+      "ms": 465,
       "structure": "ok",
       "page": [
         297,

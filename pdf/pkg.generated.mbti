@@ -2,6 +2,8 @@
 package "t-ujiie-g/mbtmap_engine/pdf"
 
 // Values
+pub const MAX_DASHES : Int32 = 64
+
 pub const MAX_FILE_BYTES : Int64 = 9_999_999_999
 
 pub const MAX_FONT_NAME : Int32 = 63
@@ -26,11 +28,15 @@ pub const OP_CLOSE : Int32 = 4
 
 pub const OP_CURVE : Int32 = 3
 
+pub const OP_DASH : Int32 = 14
+
 pub const OP_FILL : Int32 = 6
 
 pub const OP_IMAGE : Int32 = 8
 
 pub const OP_LINE : Int32 = 2
+
+pub const OP_MITER : Int32 = 15
 
 pub const OP_MOVE : Int32 = 1
 
@@ -43,6 +49,8 @@ pub const OP_SAVE : Int32 = 9
 pub const OP_STROKE : Int32 = 7
 
 pub const OP_TEXT : Int32 = 12
+
+pub const OP_TRANSFORM : Int32 = 13
 
 pub const POINTS_PER_MM : Double = 2.83464566929
 
