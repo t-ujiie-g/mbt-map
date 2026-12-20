@@ -14,25 +14,46 @@ const base64 = (bytes) => {
   return btoa(s);
 };
 
-window.__pdf = async (pageOptions, { fontUrl, ...pdfOptions }) => {
+// A map of its own (800 x 600, off the page) for `__pdf` and `__pixels`, given `style` and a camera.
+const other = (style, view) => {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:-2000px;top:0;width:800px;height:600px";
+  document.body.append(box);
+  const m = new Map({ container: box, style, ...view, interactive: false, attributionControl: false });
+  return new Promise((resolve) => m.once("idle", () => resolve(m)));
+};
+const done = (m) => m !== map && (m.getContainer().remove(), m.remove());
+
+window.__pdf = async (pageOptions, { fontUrl, ...pdfOptions }, own) => {
   if (fontUrl) pdfOptions.font = await (await fetch(fontUrl)).arrayBuffer();
-  const print = createPrint(map, pageOptions);
+  const on = own ? await other(own.style, own.view) : map;
+  const print = createPrint(on, pageOptions);
+  try {
+    return await made(print, pdfOptions);
+  } finally {
+    done(on);
+  }
+};
+
+async function made(print, pdfOptions) {
   const started = performance.now();
   const blob = await print.toPDF(pdfOptions);
   const ms = performance.now() - started;
   const { layout, scale, bar, printing } = print.state;
   print.destroy();
   return { pdf: base64(new Uint8Array(await blob.arrayBuffer())), type: blob.type, ms, layout, scale, bar, printing };
-};
+}
 
-window.__pixels = async (pageOptions) => {
-  const print = createPrint(map, pageOptions);
+window.__pixels = async (pageOptions, own) => {
+  const on = own ? await other(own.style, own.view) : map;
+  const print = createPrint(on, pageOptions);
   const { width, height } = print.state.layout.pixels;
   const rgba = new Uint8Array(width * height * 4);
   await print.renderMap((part, x, y, w, h) => {
     for (let row = 0; row < h; row++) rgba.set(part.subarray(row * w * 4, (row + 1) * w * 4), ((y + row) * width + x) * 4);
   }, { maxSize: 1024 });
   print.destroy();
+  done(on);
   return base64(overWhite(rgba));
 };
 

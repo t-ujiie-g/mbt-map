@@ -1131,6 +1131,19 @@ export class Map {
     });
   }
 
+  /**
+   * For `mbt-map/print`: once the view has loaded, the fill and line layers `layers` of its tiles as
+   * print display lists (docs/dev/FORMATS.md "Print vectors"), `page` (a, b, c, d, e, f) taking CSS px
+   * to the page's mm; `layers` of the answer are the style's layer ids by index.
+   */
+  async printTiles(layers: string[], page: number[], grow: number): Promise<{ layers: string[]; tiles: ArrayBuffer[] }> {
+    const { map } = await this.#settled({ pixelRatio: 1 });
+    return new Promise((resolve, reject) => {
+      const refused = engine.map_query_print(map, layers, page, grow, (tiles) => resolve({ layers: tiles.layers ?? [], tiles: tiles.flatMap((t) => (t.ops ? [t.ops] : [])) }));
+      if (refused) reject(new Error(refused));
+    });
+  }
+
   /** The engine once the view's tiles, sprite and TileJSON have loaded, with the pixel ratio and part size `options` ask for. */
   async #settled(options: ToBlobOptions): Promise<{ map: engine.EngineMap; ratio: number; side: number }> {
     const ratio = options.pixelRatio ?? globalThis.devicePixelRatio ?? 1;

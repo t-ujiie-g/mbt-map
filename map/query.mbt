@@ -48,8 +48,9 @@ extern "js" fn add_result(
   y : Int32,
   wrap : Int32,
   hits : JsValue,
+  msg : JsValue,
 ) -> Unit =
-  #|(r, z, x, y, wrap, hits) => { r.push({ z, x, y, wrap, hits: Array.isArray(hits) ? hits : [] }) }
+  #|(r, z, x, y, wrap, hits, m) => { r.push({ z, x, y, wrap, hits: Array.isArray(hits) ? hits : [], ops: m && m.ops instanceof ArrayBuffer ? m.ops : null }) }
 
 ///|
 extern "js" fn hits_of(msg : JsValue) -> JsValue =
@@ -153,6 +154,7 @@ fn Map::on_query(self : Map, msg : JsValue) -> Unit {
   self.waiting.remove(part)
   guard self.waiting.get(p.query) is Some(Query(q)) else { return }
   let mut hits = hits_of(msg)
+  let mut kept = msg
   if p.style is Some(s) {
     if physical_equal(s, self.style) {
       for i in 0..<hit_count(hits) {
@@ -163,9 +165,10 @@ fn Map::on_query(self : Map, msg : JsValue) -> Unit {
       }
     } else {
       hits = drop_hits(hits, _ => false)
+      kept = hits
     }
   }
-  add_result(q.results, p.tile.z, p.tile.x, p.tile.y, p.wrap, hits)
+  add_result(q.results, p.tile.z, p.tile.x, p.tile.y, p.wrap, hits, kept)
   q.left -= 1
   self.finish_query(p.query)
 }

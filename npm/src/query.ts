@@ -19,6 +19,7 @@ export interface TileResult {
   y: number;
   wrap?: number;
   hits: { layer: string | number; index: number; distance: number; feature: GeoJSONFeature }[];
+  ops?: ArrayBuffer | null;
 }
 
 /** A query's screen geometry: one point, or a box as a closed ring (MapLibre's box query). */

@@ -11,8 +11,8 @@
     "over white": {
       "ok": true,
       "clear": 28818,
-      "differ": 8,
-      "mean": 0.002
+      "differ": 13,
+      "mean": 0.003
     },
     "worker flate": {
       "ok": true,
@@ -71,7 +71,7 @@
     "A4 150 dpi, furniture": {
       "ok": true,
       "bytes": 1502085,
-      "ms": 304,
+      "ms": 288,
       "structure": "ok",
       "page": [
         210,
@@ -134,8 +134,8 @@
     },
     "A4 150 dpi, text in Lato": {
       "ok": true,
-      "bytes": 1503310,
-      "ms": 275,
+      "bytes": 1503308,
+      "ms": 264,
       "structure": "ok",
       "page": [
         210,
@@ -148,7 +148,7 @@
       "images": 4,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 30,
+        "differ": 3,
         "mean": 0
       },
       "texts": [
@@ -186,8 +186,8 @@
     },
     "A4 150 dpi, text in M PLUS 1p": {
       "ok": true,
-      "bytes": 1490042,
-      "ms": 257,
+      "bytes": 1490048,
+      "ms": 236,
       "structure": "ok",
       "page": [
         210,
@@ -200,7 +200,7 @@
       "images": 1,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 173,
+        "differ": 0,
         "mean": 0
       },
       "texts": [
@@ -260,7 +260,7 @@
     "A3 300 dpi": {
       "ok": true,
       "bytes": 7141873,
-      "ms": 768,
+      "ms": 755,
       "structure": "ok",
       "page": [
         297,
@@ -273,14 +273,14 @@
       "images": 2,
       "paths": 7,
       "againstRenderMap": {
-        "differ": 207,
+        "differ": 0,
         "mean": 0
       }
     },
     "A3 300 dpi, JPEG": {
       "ok": true,
-      "bytes": 3611297,
-      "ms": 465,
+      "bytes": 3611178,
+      "ms": 432,
       "structure": "ok",
       "page": [
         297,
@@ -296,6 +296,45 @@
         "differ": 0,
         "mean": 2.997
       }
+    },
+    "A4 150 dpi, vector": {
+      "ok": true,
+      "bytes": 1103863,
+      "ms": 383,
+      "structure": "ok",
+      "images": 1,
+      "paths": 12766,
+      "againstRenderMap": {
+        "differ": 11,
+        "mean": 1.873,
+        "share": 0.00001
+      }
+    },
+    "A3 300 dpi, vector": {
+      "ok": true,
+      "bytes": 2894643,
+      "ms": 716,
+      "structure": "ok",
+      "images": 2,
+      "paths": 17096
+    },
+    "vector seams, opaque": {
+      "ok": true,
+      "paths": 6,
+      "off": 0,
+      "worst": 0,
+      "pixels": 825840
+    },
+    "vector seams, see-through": {
+      "ok": true,
+      "paths": 6,
+      "off": 717,
+      "worst": 16,
+      "pixels": 825840
+    },
+    "vector refuses a tilted map": {
+      "ok": true,
+      "refused": "mbt-map: a vector page needs a flat map: the map is tilted"
     }
   }
 }

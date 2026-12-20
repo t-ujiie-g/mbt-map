@@ -95,4 +95,6 @@ declare module "mbt-map-engine" {
   export function map_set_feature_state(map: EngineMap, source: string, sourceLayer: string, id: string, state: Record<string, unknown> | null): void;
   export function map_set_transform_request(map: EngineMap, f: ((url: string, resourceType: "Tile") => unknown) | null): void;
   export function map_query_source(map: EngineMap, source: string, sourceLayer: string, filter: string, done: (tiles: TileResult[]) => void): string;
+  /** "" once sent (`done` gets each tile's `ops`, and the style's layer ids as `layers`), or why the print cannot run. */
+  export function map_query_print(map: EngineMap, layers: string[], page: number[], grow: number, done: (tiles: TileResult[] & { layers?: string[] }) => void): string;
 }

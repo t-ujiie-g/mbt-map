@@ -56,6 +56,7 @@ The page takes the map's center, bearing and pitch. The scale is that of a merca
 
 | Option | Description |
 |---|---|
+| `vector` | `true` writes the map's lines and areas as paths ([below](#the-map-as-paths)). Default false: the map is an image. |
 | `image` | How the map is stored: `"flate"` (default) keeps every pixel; `"jpeg"` is smaller. |
 | `quality` | JPEG quality from 0 to 1. Default 0.9. |
 | `font` | A TrueType font file's bytes (`ArrayBuffer` or a typed array) to embed for the page's text. |
@@ -76,6 +77,19 @@ const pdf = await print.toPDF({ image: "jpeg", fontFamily: "Noto Sans JP" });
 const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(pdf), download: "map.pdf" });
 link.click();
 ```
+
+### The map as paths
+
+```js
+const pdf = await print.toPDF({ vector: true });
+```
+
+With `vector: true` a background of one color and the `fill` and `line` layers are written as paths, which stay sharp at any zoom and can be edited in a drawing program. Their paint is taken at the page's zoom feature by feature, as the map draws it (colors, opacities, widths, dashes, caps, joins, offsets, `line-gap-width` and translations). The other layers (labels, circles, rasters, hillshading, extrusions, heatmaps) and those with a pattern, a gradient or a blur are drawn as see-through images over the paths below them, in the style's order: at most three images, the layers past the third drawn in it. These images are stored with `"flate"` whatever `image` says.
+
+- The map must be flat: `toPDF` rejects when it is tilted, has terrain or is not in mercator.
+- Each tile's paths are clipped to the tile, as the map clips them. Where two tiles of a see-through layer meet, viewers that smooth each path separately (pdf.js, Preview, poppler's cairo) can show a faint line; opaque layers overlap their neighbours by half a pixel to hide it.
+- A street map at 1:10,000 is smaller as paths than as an image (A3 at 300 dpi: about 2.9 MB against 7 MB); a dense city at smaller scales holds hundreds of thousands of points, which some viewers draw slowly.
+- A fill's outline is drawn only with `fill-outline-color`, 1 CSS pixel (0.26 mm) wide.
 
 ### Text in an embedded font
 

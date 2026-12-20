@@ -1,5 +1,5 @@
 // bench/npm/pages/print: a page of the screen's size drawn by `renderMap` against the screen's `toBlob`, parts
-// against the whole, a fixed scale's zoom and frame, the print left clean, and `toPDF` lossless, as JPEG and with a font.
+// against the whole, a fixed scale's zoom and frame, the print left clean, and `toPDF` lossless, as JPEG, with a font and as paths.
 export async function printChecks(page) {
   const r = await page.evaluate(async () => {
     const map = window.__map;
@@ -43,7 +43,14 @@ export async function printChecks(page) {
     let notFont = "";
     await print.toPDF({ font: new Uint8Array(64) }).catch((e) => (notFont = e.message));
     const afterNotFont = await window.__pdf({});
+    // Fills and lines as paths, the circles and labels an overlay over them (its color and its opacity).
+    map.jumpTo({ pitch: 30 });
+    let tilted = "";
+    await print.toPDF({ vector: true }).catch((e) => (tilted = e.message));
+    map.jumpTo({ pitch: 0 });
+    const vector = await window.__pdf({ vector: true });
     return {
+      vector, tilted,
       pdf, jpeg, busy, wrong, afterWrong: afterWrong.objects, lettered, notFont, afterNotFont: [afterNotFont.objects, afterNotFont.fonts],
       first, bounds, second, size: image.size, parts: image.parts.length, printingInParts: image.progress.every(Boolean), pixels, differ, split, wholeParts: whole.parts.length,
       scaled, smallSize: small.size, refused, kept: print.state.page.paper, label: print.state.bar.label,
@@ -72,7 +79,9 @@ export async function printChecks(page) {
     // The map and the title's two images, then the font's five objects: its file holds glyph 0 and the labels' characters.
     r.lettered.objects === 13 && r.lettered.images.length === 3 && r.lettered.fonts?.length === 2 && r.lettered.fonts.every((f) => f === r.lettered.fonts[0] && f.endsWith("+TinyBox-")) &&
     [...r.lettered.characters].sort().join("") === [...new Set(r.label + "Park")].sort().join("") && r.lettered.widths.split(" ").length === new Set(r.label + "Park").size + 1 &&
-    r.notFont === "mbt-map: print: not a TrueType font" && r.afterNotFont[0] === 12 && r.afterNotFont[1] === null;
-  const { first, scaled, bounds, pdf, jpeg, lettered, ...rest } = r;
-  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]], lettered: [lettered.objects, lettered.fonts?.[0], lettered.characters, lettered.widths] }];
+    r.notFont === "mbt-map: print: not a TrueType font" && r.afterNotFont[0] === 12 && r.afterNotFont[1] === null &&
+    r.vector.head === "%PDF-1.4" && r.vector.images.length === 8 && r.vector.images[0] === "/Width 718 /Height 1002 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode" &&
+    r.vector.images[1].includes("DeviceGray") && r.tilted === "mbt-map: a vector page needs a flat map: the map is tilted";
+  const { first, scaled, bounds, pdf, jpeg, lettered, vector, ...rest } = r;
+  return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]], lettered: [lettered.objects, lettered.fonts?.[0], lettered.characters, lettered.widths], vector: [vector.size, vector.objects, vector.images.length] }];
 }

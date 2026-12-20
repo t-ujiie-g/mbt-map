@@ -40,13 +40,19 @@ export interface PageTools {
 /** A line of text's height over its size, with the text in the middle. */
 export const LINE_HEIGHT = 1.3;
 
-/** `map`: the map image's place among the images; `bearing` of the map in degrees; `border`: the frame's line in mm, 0 for none. */
+/** A part of the map, bottom up: an image filling the frame (its place among the images), a color over it, or the print worker's paths of these layers. */
+export type MapPart = { image: number } | { color: Color } | { layers: string[] };
+
+/** A display list in pieces: numbers, and the layers whose paths the print worker puts there. */
+export type DisplayList = (Float64Array<ArrayBuffer> | string[])[];
+
+/** `map`: the map image's place among the images, or its parts; `bearing` of the map in degrees; `border`: the frame's line in mm, 0 for none. */
 export interface PageContent {
   page: PageSpec;
   layout: PageLayout;
   bar: ScaleBar | null;
   bearing: number;
-  map: number;
+  map: number | MapPart[];
   border: number;
 }
 
@@ -105,11 +111,23 @@ class List {
 }
 
 /** The display list of `content`'s page, in mm from its top-left corner. */
-export async function drawPage(content: PageContent, tools: PageTools): Promise<Float64Array<ArrayBuffer>> {
+export async function drawPage(content: PageContent, tools: PageTools): Promise<DisplayList> {
   const { page, layout, bar } = content;
   const list = new List();
+  const pieces: DisplayList = [];
   const f = layout.frame;
-  list.image(content.map, f.x, f.y, f.width, f.height);
+  if (typeof content.map === "number") {
+    list.image(content.map, f.x, f.y, f.width, f.height);
+  } else {
+    list.ops.push(OP.save);
+    list.rect(f).ops.push(OP.clip, 0);
+    for (const part of content.map) {
+      if ("image" in part) list.image(part.image, f.x, f.y, f.width, f.height);
+      else if ("color" in part) list.rect(f).fill(part.color);
+      else (pieces.push(new Float64Array(list.ops.splice(0)), part.layers));
+    }
+    list.ops.push(OP.restore);
+  }
   if (content.border > 0) (list.rect(f), list.stroke(BLACK, content.border));
 
   // A string `size` mm high, shrunk to fit `maxWidth`: its size on paper and `at`, which draws it from a top-left corner.
@@ -187,5 +205,6 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
       }
     }
   }
-  return new Float64Array(list.ops);
+  pieces.push(new Float64Array(list.ops));
+  return pieces;
 }
