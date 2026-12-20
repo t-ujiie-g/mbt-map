@@ -293,6 +293,27 @@ async function loadTile({ id, url, init, bytes: given, source, z, x, y, dem, ras
   }
 }
 
+// A tile drawn for print: its display lists ("Print vectors") as `ops`, a Float64Array's buffer
+// (transferred), or null if the tile is gone or refused.
+function print({ id, tile, source, z, x, y, request }) {
+  const bytes = kept.get(tile)?.bytes;
+  let ops = null;
+  if (bytes && ArrayBuffer.isView(request)) {
+    const input = new Uint8Array(bytes.length + request.byteLength);
+    input.set(bytes);
+    input.set(new Uint8Array(request.buffer, request.byteOffset, request.byteLength), bytes.length);
+    try {
+      ops = withInput(input, () => {
+        const n = wasm.print_tile(source, z, bytes.length, x, y);
+        return n < 0 ? n : n * 8;
+      }).slice().buffer;
+    } catch (err) {
+      postMessage({ type: "error", message: String(err?.message ?? err) });
+    }
+  }
+  postMessage({ type: "query", id, hits: [], ops }, ops ? [ops] : []);
+}
+
 // A query of a kept tile (`features`: of its source layer, else of what is
 // drawn), answered with GeoJSON features; none if the tile is gone or query.mjs failed to load.
 function query({ id, kind, tile, source, z, x, y, request }) {
@@ -346,6 +367,8 @@ onmessage = (e) => {
   } else if (msg?.type === "tile" && ready && Number.isInteger(msg.id)) {
     // Tiles requested before init finished wait for it.
     ready.then(() => loadTile(msg), (err) => postMessage({ type: "tile-error", id: msg.id, message: failure(err) }));
+  } else if (msg?.type === "query" && msg.kind === "print" && ready && Number.isInteger(msg.id) && Number.isInteger(msg.tile)) {
+    ready.then(() => print(msg), () => postMessage({ type: "query", id: msg.id, hits: [], ops: null }));
   } else if (msg?.type === "query" && ready && Number.isInteger(msg.id) && Number.isInteger(msg.tile)) {
     // What comes after the first query (a `drop` of its tile, a new style) waits for the module.
     if (!queries) ready = ready.then(() => loadQueries().catch((err) => postMessage({ type: "error", message: failure(err) })));

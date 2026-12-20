@@ -4,6 +4,7 @@
 
 import {
   "t-ujiie-g/mbtmap_engine/core",
+  "t-ujiie-g/mbtmap_engine/pdf",
   "t-ujiie-g/mvt",
   "t-ujiie-g/mbtmap_engine/raster",
   "t-ujiie-g/mbtmap_engine/style",

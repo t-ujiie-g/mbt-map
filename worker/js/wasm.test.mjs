@@ -42,6 +42,7 @@ test("every export answers with a message before a style is set", async () => {
   assert.equal(message(wasm, wasm.process_dem(0, 0, 256)), "style not initialized");
   assert.equal(message(wasm, wasm.query_tile(0, 0, 7, 0, 0)), "style not initialized");
   assert.equal(message(wasm, wasm.source_features(0, 0, 7, 0, 0)), "style not initialized");
+  assert.equal(message(wasm, wasm.print_tile(0, 0, 7, 0, 0)), "style not initialized");
   assert.equal(wasm.output_addr(), PAGE + 8);
 });
 

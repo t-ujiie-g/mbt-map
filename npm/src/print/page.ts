@@ -3,7 +3,7 @@
 import { BAR_PAD, GAP, MM_PER_POINT, type PageLayout, type PageSpec, type Rect, type ScaleBar } from "./layout.ts";
 
 /** The display list's operation codes, `OP_*` of pdf/content.mbt. */
-export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11, text: 12 } as const;
+export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11, text: 12, transform: 13, dash: 14, miter: 15 } as const;
 
 /** Red, green, blue and opacity, each 0 to 1. */
 export type Color = [number, number, number, number];

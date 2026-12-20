@@ -1,6 +1,6 @@
 // The page of bench/print/golden.mjs: a map, `__pdf` (a page's PDF through `createPrint`, its text in the font at `fontUrl` if any), `__pixels` (the same
 // page's map through `renderMap`, over white), `__worker` (bench/print/pattern.mjs through the print worker
-// alone) and `__globe` (a globe on screen and its pixels).
+// alone, as an image on white or an overlay) and `__globe` (a globe on screen and its pixels).
 import { Map } from "/npm/dist/index.js";
 import { createPrint } from "/npm/dist/print.js";
 import { overWhite, pattern } from "./pattern.mjs";
@@ -59,8 +59,10 @@ window.__worker = async (width, height, side, format) => {
   await refuse("image", { width: 100_000, height: 100_000, format: "flate" });
   await refuse("image", { width: 1, height: 1, format: "png" });
   await refuse("finish", { width: 100, height: 100, ops: new Float64Array([99]).buffer });
+  await refuse("image", { width: 1, height: 1, format: "jpeg", overlay: true });
   const rgba = pattern(width, height, format === "jpeg");
-  const image = await call("image", { width, height, format, quality: 0.95 });
+  const overlay = format === "overlay";
+  const image = await call("image", { width, height, format: overlay ? "flate" : format, overlay, quality: 0.95 });
   await refuse("part", { rgba: new ArrayBuffer(16), x: 1, y: 0, width: 2, height: 2 });
   await refuse("part", { rgba: new ArrayBuffer(15), x: 0, y: 0, width: 2, height: 2 });
   await refuse("end", {});

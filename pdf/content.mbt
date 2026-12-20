@@ -39,6 +39,23 @@ pub const OP_CLIP : Int32 = 11
 pub const OP_TEXT : Int32 = 12
 
 ///|
+/// A matrix (a, b, c, d, e, f) from the units of what follows, up to the `OP_RESTORE` of the
+/// innermost save, to the current ones: lengths are then written as they come.
+pub const OP_TRANSFORM : Int32 = 13
+
+///|
+/// The dashes of strokes from here: a phase, a count (0: solid), then as many lengths.
+pub const OP_DASH : Int32 = 14
+
+///|
+/// The miter limit of strokes from here (PDF's `M`, at least 1).
+pub const OP_MITER : Int32 = 15
+
+///|
+/// Most lengths of one `OP_DASH`.
+pub const MAX_DASHES : Int32 = 64
+
+///|
 /// Most glyphs of one `OP_TEXT`.
 pub const MAX_TEXT_GLYPHS : Int32 = 4096
 
@@ -69,8 +86,10 @@ fn arity(op : Int32) -> Int32 {
     OP_RECT => 4
     OP_FILL | OP_IMAGE => 5
     OP_STROKE => 7
-    OP_CLIP => 1
+    OP_CLIP | OP_MITER => 1
     OP_TEXT => 8
+    OP_TRANSFORM => 6
+    OP_DASH => 2
     _ => 0
   }
 }
@@ -142,7 +161,10 @@ pub fn content(
   out.text("1 0 0 -1 0 ")
   out.number(page_height * POINTS_PER_MM)
   out.text("cm\n")
-  let length = (v : Double) => out.number(v * POINTS_PER_MM)
+  // Points per unit of the lengths in force: 1 once a transform set the units.
+  let mut scale = POINTS_PER_MM
+  let scales : Array[Double] = []
+  let length = (v : Double) => out.number(v * scale)
   let mut i = 0
   let mut saves = 0
   let mut has_point = false
@@ -151,7 +173,7 @@ pub fn content(
   while i < ops.length() {
     let code = ops[i]
     let op = if code >= 1.0 &&
-      code <= OP_TEXT.to_double() &&
+      code <= OP_MITER.to_double() &&
       code == code.floor() {
       code.to_int()
     } else {
@@ -260,11 +282,13 @@ pub fn content(
       OP_SAVE => {
         guard !has_path && saves < MAX_SAVES else { return wrong() }
         saves += 1
+        scales.push(scale)
         out.text("q\n")
       }
       OP_RESTORE => {
         guard !has_path && saves > 0 else { return wrong() }
         saves -= 1
+        scale = scales.unsafe_pop()
         out.text("Q\n")
         // What `Q` brings back is not tracked: the next paint sets its opacity again.
         p.fill_alpha = -1
@@ -275,6 +299,48 @@ pub fn content(
         out.text(if a[0] == 0.0 { "W\nn\n" } else { "W*\nn\n" })
         has_point = false
         has_path = false
+      }
+      OP_TRANSFORM => {
+        guard !has_path && saves > 0 && a[0] * a[3] - a[1] * a[2] != 0.0 else {
+          return wrong()
+        }
+        for v in a {
+          length(v)
+        }
+        out.text("cm\n")
+        scale = 1.0
+      }
+      OP_DASH => {
+        let count = a[1]
+        guard !has_path &&
+          a[0] >= 0.0 &&
+          count >= 0.0 &&
+          count <= MAX_DASHES.to_double() &&
+          count == count.floor() &&
+          i + n + count.to_int() < ops.length() else {
+          return wrong()
+        }
+        let dashes = ops[i + 1 + n:i + 1 + n + count.to_int()]
+        let mut total = 0.0
+        for v in dashes {
+          guard usable(v) && v >= 0.0 else { return wrong() }
+          total += v
+        }
+        // PDF has no dash pattern of zero length.
+        guard count == 0.0 || total > 0.0 else { return wrong() }
+        out.text("[")
+        for v in dashes {
+          length(v)
+        }
+        out.text("] ")
+        length(a[0])
+        out.text("d\n")
+        i += count.to_int()
+      }
+      OP_MITER => {
+        guard !has_path && a[0] >= 1.0 else { return wrong() }
+        out.number(a[0])
+        out.text("M\n")
       }
       _ => {
         let count = a[7]
@@ -336,13 +402,17 @@ pub fn text_glyphs(ops : ArrayView[Double]) -> Array[Int32] {
   let mut i = 0
   while i < ops.length() {
     let code = ops[i]
-    guard code >= 1.0 && code <= OP_TEXT.to_double() && code == code.floor() else {
+    guard code >= 1.0 && code <= OP_MITER.to_double() && code == code.floor() else {
       break
     }
     let n = arity(code.to_int())
     guard i + n < ops.length() else { break }
     i += 1 + n
-    if code.to_int() == OP_TEXT {
+    if code.to_int() == OP_DASH {
+      let count = ops[i - 1]
+      guard count >= 0.0 && count <= MAX_DASHES.to_double() else { break }
+      i += count.to_int()
+    } else if code.to_int() == OP_TEXT {
       let count = ops[i - 1]
       guard count >= 1.0 &&
         count <= MAX_TEXT_GLYPHS.to_double() &&

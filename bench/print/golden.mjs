@@ -81,6 +81,15 @@ const rgbOf = (png) => {
 /** The color poppler drew at (`x`, `y`) mm of a page rendered at `dpi`. */
 const at = (png, dpi, x, y) => [...png.rgba.subarray((Math.floor((y / 25.4) * dpi) * png.width + Math.floor((x / 25.4) * dpi)) * 4).subarray(0, 3)];
 const near = (a, b, e) => Math.abs(a - b) <= e;
+/** Premultiplied RGBA's straight colors, as RGB (0 where clear). */
+const straight = (rgba) => {
+  const rgb = new Uint8Array((rgba.length / 4) * 3);
+  for (let p = 0; p < rgba.length / 4; p++) {
+    const a = rgba[p * 4 + 3];
+    for (let c = 0; c < 3; c++) rgb[p * 3 + c] = a ? Math.min(255, Math.round((rgba[p * 4 + c] * 255) / a)) : 0;
+  }
+  return rgb;
+};
 
 const { server, origin } = await serve();
 const browser = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
@@ -110,8 +119,9 @@ record("over white", clear > 10_000 && blend.differ < 50, { clear, ...blend });
 
 // The worker alone: 701 x 503 pixels in parts of 256 (a last column and row narrower than the rest).
 const [W, H] = [701, 503];
-for (const format of ["flate", "jpeg"]) {
-  const source = overWhite(pattern(W, H, format === "jpeg"));
+for (const format of ["flate", "jpeg", "overlay"]) {
+  const premultiplied = pattern(W, H, format === "jpeg");
+  const source = overWhite(premultiplied);
   const made = await page.evaluate(([w, h, f]) => window.__worker(w, h, 256, f), [W, H, format]);
   const bytes = Buffer.from(made.pdf, "base64");
   const file = path.join(dir, `worker-${format}.pdf`);
@@ -119,15 +129,19 @@ for (const format of ["flate", "jpeg"]) {
   const structure = await qpdf(file);
   const pdf = await read(bytes);
   const [image, text] = pdf.images;
-  const pixels = compare(image.rgb, source);
-  const drawn = compare(rgbOf(await rendered(file, 72)).subarray(3 * 3), source.subarray(3 * 3));
-  const exact = format === "flate";
+  // An overlay holds straight colors under its opacity; drawn on the white page it matches the image on white to a level.
+  const overlay = format === "overlay";
+  // Clear pixels have no color to compare.
+  if (overlay) for (let p = 0; p < W * H; p++) if (!premultiplied[p * 4 + 3]) image.rgb.fill(0, p * 3, p * 3 + 3);
+  const pixels = compare(image.rgb, overlay ? straight(premultiplied) : source);
+  const drawn = compare(rgbOf(await rendered(file, 72)).subarray(3 * 3), source.subarray(3 * 3), overlay ? 1 : 0);
+  const exact = format !== "jpeg";
   const ok =
     structure === "ok" && pdf.pages === 1 && near(pdf.width, (W * 25.4) / 72, 1e-3) && near(pdf.height, (H * 25.4) / 72, 1e-3) && pdf.images.length === 2 &&
-    image.width === W && image.height === H && (exact ? pixels.differ === 0 && drawn.differ === 0 : pixels.mean < 4 && drawn.mean < 4) &&
+    image.width === W && image.height === H && image.opacity === overlay && (exact ? pixels.differ === 0 && drawn.differ === 0 : pixels.mean < 4 && drawn.mean < 4) &&
     text.width === 2 && text.height === 1 && text.opacity && [...text.rgb].join() === "10,20,30,10,20,30" &&
     pdf.title === "模様 pattern" && pdf.producer === "mbt-map" && pdf.created === "D:20261206000000Z" &&
-    made.refused.length === 9 && made.refused.every((m) => m === "invalid arguments" || /^operation 0/.test(m));
+    made.refused.length === 10 && made.refused.every((m) => m === "invalid arguments" || /^operation 0/.test(m));
   record(`worker ${format}`, ok, { bytes: bytes.length, stream: made.length, structure, embedded: pixels, poppler: drawn, refused: [...new Set(made.refused)] });
 }
 
