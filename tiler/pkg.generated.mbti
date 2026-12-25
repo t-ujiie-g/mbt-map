@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/tiler"
 
 import {
@@ -31,9 +31,7 @@ pub struct ClusterFeature {
   props : Array[(String, @geom.Prop)]
 }
 
-pub struct ClusterIndex {
-  // private fields
-}
+type ClusterIndex
 pub fn ClusterIndex::children(Self, Int32) -> Array[ClusterFeature]?
 pub fn ClusterIndex::expansion_zoom(Self, Int32) -> Int32
 pub fn ClusterIndex::leaves(Self, Int32, limit? : Int32, offset? : Int32) -> Array[ClusterFeature]?
@@ -84,9 +82,7 @@ pub struct TileData {
   clips : Array[Double]
 }
 
-pub struct Tiler {
-  // private fields
-}
+type Tiler
 pub fn Tiler::new(@geom.Table, options? : TilerOptions, trig? : @trig.Trig, feature_ends? : Array[Int32], promote_id? : String) -> Self
 pub fn Tiler::tile(Self, Int32, Int32, Int32) -> TileData?
 pub fn Tiler::update(Self, Diff) -> Bool

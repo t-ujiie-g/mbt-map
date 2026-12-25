@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/clipper"
 
 import {
@@ -39,9 +39,7 @@ pub fn ClipType::equal(Self, Self) -> Bool
 pub fn ClipType::not_equal(Self, Self) -> Bool
 pub fn ClipType::to_repr(Self) -> @debug.Repr
 
-pub struct Clipper64 {
-  // private fields
-}
+type Clipper64
 pub fn Clipper64::add_clip(Self, Array[Array[Point64]]) -> Unit
 pub fn Clipper64::add_open_subject(Self, Array[Array[Point64]]) -> Unit
 pub fn Clipper64::add_subject(Self, Array[Array[Point64]]) -> Unit
@@ -52,9 +50,7 @@ pub fn Clipper64::new() -> Self
 pub fn Clipper64::set_preserve_collinear(Self, Bool) -> Unit
 pub fn Clipper64::set_reverse_solution(Self, Bool) -> Unit
 
-pub struct ClipperOffset {
-  // private fields
-}
+type ClipperOffset
 pub fn ClipperOffset::add_paths(Self, Array[Array[Point64]], JoinType, EndType) -> Unit
 pub fn ClipperOffset::execute(Self, Double) -> Array[Array[Point64]]
 pub fn ClipperOffset::new(miter_limit? : Double, arc_tolerance? : Double, preserve_collinear? : Bool, reverse_solution? : Bool) -> Self

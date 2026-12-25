@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/analysis"
 
 import {
@@ -43,9 +43,7 @@ pub fn Grid::new(FixedArray[Double], Int32, Int32, Double, Double) -> Self
 pub fn Grid::sample(Self, Double, Double) -> Double
 pub fn Grid::slope(Self, @trig.Trig) -> FixedArray[Double]
 
-pub struct Index {
-  // private fields
-}
+type Index
 pub fn Index::add(Self, Double, Double, Double, Double) -> Int32
 pub fn Index::finish(Self) -> Bool
 pub fn Index::neighbors(Self, Double, Double, Array[Int32], max_results? : Int32, max_distance? : Double) -> Unit

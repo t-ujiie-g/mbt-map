@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/label"
 
 // Values
@@ -17,9 +17,7 @@ pub fn Atlas::place(Self, Int32, Int32, Int32) -> (Int32, Int32)?
 pub fn Atlas::rect(Self, Int32) -> (Int32, Int32, Int32, Int32)?
 pub fn Atlas::repack(Array[(Int32, Int32, Int32)], Int32, Int32) -> Self
 
-pub struct GlyphStore[B] {
-  // private fields
-}
+type GlyphStore[B]
 pub fn[B] GlyphStore::add(Self[B], Int32, B) -> Unit
 pub fn[B] GlyphStore::forget(Self[B], Int32) -> Int32
 pub fn[B] GlyphStore::forgotten(Self[B], Int32) -> Unit
@@ -28,9 +26,7 @@ pub fn[B] GlyphStore::keep(Self[B], Array[Int32]) -> Array[(Int32, B)]
 pub fn[B] GlyphStore::new() -> Self[B]
 pub fn[B] GlyphStore::sizes(Self[B]) -> (Int32, Int32)
 
-pub struct Grid {
-  // private fields
-}
+type Grid
 pub fn Grid::hits(Self, Double, Double, Double, Double, cooperative? : Bool) -> Bool
 pub fn Grid::hits_circle(Self, Double, Double, Double, cooperative? : Bool) -> Bool
 pub fn Grid::insert(Self, Double, Double, Double, Double, never? : Bool) -> Unit

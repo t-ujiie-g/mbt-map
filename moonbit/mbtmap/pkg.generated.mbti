@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap"
 
 import {
@@ -81,9 +81,7 @@ pub(all) struct Feature {
 pub type JsValue
 pub fn JsValue::to_json(Self) -> @json.Json
 
-pub struct Listener {
-  // private fields
-}
+type Listener
 pub fn Listener::off(Self) -> Unit
 
 #derive(Eq, @debug.Debug)

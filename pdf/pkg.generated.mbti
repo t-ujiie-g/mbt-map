@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/pdf"
 
 // Values
@@ -52,7 +52,7 @@ pub const OP_TEXT : Int32 = 12
 
 pub const OP_TRANSFORM : Int32 = 13
 
-pub const POINTS_PER_MM : Double = 2.83464566929
+pub const POINTS_PER_MM : Double = 2.8346456692913389
 
 pub fn content(ArrayView[Double], Double, Int32, glyph? : (Int32) -> Int32) -> Result[Content, String]
 

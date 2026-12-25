@@ -148,10 +148,7 @@ struct Map {
   mut transform_request : RequestTransform
   mut next_query : Int32
   mut window : Window?
-  feature_states : @hashmap.HashMap[
-    String,
-    @hashmap.HashMap[String, JsValue],
-  ]
+  feature_states : @hashmap.HashMap[String, @hashmap.HashMap[String, JsValue]]
   images : @hashmap.HashMap[String, @render_webgl2.StyleImage]
   missing_images : @hashset.HashSet[String]
   mut on_missing_image : (String) -> Unit
