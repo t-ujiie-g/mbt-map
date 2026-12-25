@@ -30,7 +30,8 @@ Documentation, examples and a live demo: **<https://t-ujiie-g.github.io/mbt-map/
 - **Analysis** (`mbt-map/table`, `mbt-map/analysis`): measures, spatial indexes and relations, buffers and overlays, simplification, hulls, Voronoi diagrams, interpolation, contours, clustering, routing, classification, terrain slope and viewsheds.
 - **Web services** (`mbt-map/services`): WMS, WMTS, WFS, OGC API and ArcGIS REST layers as map sources and features.
 - **3D** (`mbt-map/3d`): glTF models, 3D Tiles, I3S scene layers and LAS point clouds, with picking, lines of sight, viewsheds and clipping.
-- **Tools**: headless UI controllers (`mbt-map/ui`: scale, legend, layer list, measurement, attribute table, …), search (`mbt-map/search`), drawing and editing (`mbt-map/draw`), measurement on the ellipsoid (`mbt-map/geodesic`).
+- **Tools**: headless UI controllers (`mbt-map/ui`: scale, legend, layer list, measurement, attribute table, time slider, swipe, overview, bookmarks, …), search (`mbt-map/search`), drawing and editing (`mbt-map/draw`), measurement on the ellipsoid (`mbt-map/geodesic`).
+- **Printing**: pages laid out with a title, legend, scale bar and north arrow, written as PDF in the browser (`mbt-map/print`), the map as an image or as paths, the text in an embedded font.
 - **Ways to use it**: a JavaScript/TypeScript API, the `<mbt-map>` web component (works in React and other frameworks), and a typed MoonBit API with a binding for the [rabbita](https://mooncakes.io/docs/moonbit-community/rabbita) web framework.
 
 The engine and the heavy parts (tile decoding, tessellation, analysis, format readers) are MoonBit compiled to WebAssembly and run in workers; the main thread keeps a small TypeScript layer.

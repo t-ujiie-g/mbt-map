@@ -2,6 +2,14 @@
 
 All notable changes to the npm package `mbt-map` and the MoonBit modules `t-ujiie-g/mbtmap` and `t-ujiie-g/mbtmap_rabbita`. They share one version.
 
+## Unreleased
+
+- `mbt-map/ui`: `createTimeSlider` and `applyTimeFilter` (time-stamped data by stops, in four modes, played with a wait for the map), `createSwipe` and `syncMaps` (two maps compared side by side or with a divider), `createOverview` (a second map showing what the main one shows) and `createBookmarks` with `parseBookmarks` (named cameras, saved by the page).
+- `mbt-map/print` (new): `createPrint`, a headless print controller (paper, orientation, margins, resolution, scale, title, attribution, scale bar, north arrow and legend), `renderMap` (the map drawn at the page's resolution, in parts) and `toPDF` (the page as a PDF written in a worker of its own, the map stored lossless or as JPEG). `font` embeds a TrueType font, cut down to the glyphs used, for text that can be selected and searched; `vector: true` writes backgrounds, fills and lines as paths, with the other layers as images over them.
+- `mbt-map`: `Map.toPixels` (the map's image at a pixel ratio, part by part, as RGBA).
+- `mbt-map`: a style without a background is drawn over a clear canvas, as MapLibre's, where it was drawn over white: the page behind the map shows through.
+- The showcase has a Time & print tab: the Yamanote Line stations by the year they opened, bookmarks, a swipe to aerial photos, an overview map and an A3 page at 300 dpi as a PDF.
+
 ## 0.2.2
 
 - `mbt-map/data`: a GeoTIFF tag stored as SLONG8 (BigTIFF's signed 64-bit type) with a negative value is read as that value. Small negative values were read as 0.
