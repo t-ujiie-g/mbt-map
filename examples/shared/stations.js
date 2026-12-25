@@ -2,26 +2,33 @@
 // to about 10 m): circles sized by the number of stations in each cluster, its
 // count as a label, and a click on a cluster zooming to where it breaks apart.
 
+// [name, longitude, latitude, the year it opened]
 const POINTS = [
-  ["東京", 139.7671, 35.6812], ["有楽町", 139.7631, 35.6751], ["新橋", 139.7583, 35.6663],
-  ["浜松町", 139.757, 35.6555], ["田町", 139.7476, 35.6457], ["高輪ゲートウェイ", 139.7405, 35.6355],
-  ["品川", 139.7387, 35.6285], ["大崎", 139.7284, 35.6197], ["五反田", 139.7236, 35.6262],
-  ["目黒", 139.7157, 35.6339], ["恵比寿", 139.7101, 35.6467], ["渋谷", 139.7016, 35.658],
-  ["原宿", 139.7027, 35.6702], ["代々木", 139.702, 35.6831], ["新宿", 139.7006, 35.6896],
-  ["新大久保", 139.7003, 35.7012], ["高田馬場", 139.7038, 35.7126], ["目白", 139.7066, 35.7212],
-  ["池袋", 139.7109, 35.7295], ["大塚", 139.7286, 35.7317], ["巣鴨", 139.7393, 35.7334],
-  ["駒込", 139.7468, 35.7365], ["田端", 139.7608, 35.7381], ["西日暮里", 139.7668, 35.732],
-  ["日暮里", 139.771, 35.7278], ["鶯谷", 139.7781, 35.7214], ["上野", 139.7774, 35.7141],
-  ["御徒町", 139.7748, 35.7074], ["秋葉原", 139.7731, 35.6984], ["神田", 139.7708, 35.6918],
+  ["東京", 139.7671, 35.6812, 1914], ["有楽町", 139.7631, 35.6751, 1910], ["新橋", 139.7583, 35.6663, 1909],
+  ["浜松町", 139.757, 35.6555, 1909], ["田町", 139.7476, 35.6457, 1909], ["高輪ゲートウェイ", 139.7405, 35.6355, 2020],
+  ["品川", 139.7387, 35.6285, 1872], ["大崎", 139.7284, 35.6197, 1901], ["五反田", 139.7236, 35.6262, 1911],
+  ["目黒", 139.7157, 35.6339, 1885], ["恵比寿", 139.7101, 35.6467, 1901], ["渋谷", 139.7016, 35.658, 1885],
+  ["原宿", 139.7027, 35.6702, 1906], ["代々木", 139.702, 35.6831, 1906], ["新宿", 139.7006, 35.6896, 1885],
+  ["新大久保", 139.7003, 35.7012, 1914], ["高田馬場", 139.7038, 35.7126, 1910], ["目白", 139.7066, 35.7212, 1885],
+  ["池袋", 139.7109, 35.7295, 1903], ["大塚", 139.7286, 35.7317, 1903], ["巣鴨", 139.7393, 35.7334, 1903],
+  ["駒込", 139.7468, 35.7365, 1910], ["田端", 139.7608, 35.7381, 1896], ["西日暮里", 139.7668, 35.732, 1971],
+  ["日暮里", 139.771, 35.7278, 1905], ["鶯谷", 139.7781, 35.7214, 1912], ["上野", 139.7774, 35.7141, 1883],
+  ["御徒町", 139.7748, 35.7074, 1925], ["秋葉原", 139.7731, 35.6984, 1890], ["神田", 139.7708, 35.6918, 1919],
 ];
 
 export const STATIONS = {
   type: "FeatureCollection",
-  features: POINTS.map(([name, lng, lat]) => ({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: [lng, lat] } })),
+  features: POINTS.map(([name, lng, lat, opened]) => ({ type: "Feature", properties: { name, opened }, geometry: { type: "Point", coordinates: [lng, lat] } })),
 };
 
-/** The source: clusters of 50 px up to zoom 14. */
-export const STATIONS_SOURCE = { type: "geojson", data: STATIONS, cluster: true, clusterRadius: 50, clusterMaxZoom: 14 };
+/** The stations open by the end of `year` (all of them with Infinity). */
+export const stationsOpenBy = (year) => ({ ...STATIONS, features: STATIONS.features.filter((f) => f.properties.opened <= year) });
+
+/** The last year the clustered source shows (the time slider's), which every new style keeps. */
+export const shownYear = { until: Infinity };
+
+/** The source: the stations open by `shownYear`, in clusters of 50 px up to zoom 14. */
+export const stationsSource = () => ({ type: "geojson", data: stationsOpenBy(shownYear.until), cluster: true, clusterRadius: 50, clusterMaxZoom: 14 });
 
 /** The stations unclustered, for the heatmap. */
 export const STATIONS_HEAT_SOURCE = { type: "geojson", data: STATIONS };

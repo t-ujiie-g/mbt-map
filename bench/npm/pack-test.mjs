@@ -42,6 +42,7 @@ import { trackExportChecks } from "./checks/track-export.mjs";
 import { updateDataChecks } from "./checks/update-data.mjs";
 import { showcaseDataChecks } from "./checks/showcase-data.mjs";
 import { showcaseServicesChecks } from "./checks/showcase-services.mjs";
+import { showcaseTimeChecks } from "./checks/showcase-time.mjs";
 import { crumb, mapState, openTab, trail, watchErrors } from "./checks/step.mjs";
 import { arg } from "../lib/args.mjs";
 
@@ -727,6 +728,8 @@ async function showcase(page) {
   const read = await showcaseDataChecks(page);
   crumb("showcaseServicesChecks");
   const services = await showcaseServicesChecks(page);
+  crumb("showcaseTimeChecks");
+  const timed = await showcaseTimeChecks(page);
   crumb("showcase: globe");
   // The globe zooms out to 2 and keeps the places; the custom layers (the ring, the tower model) go on it too.
   await page.click("#modes button >> text=Globe");
@@ -773,8 +776,8 @@ async function showcase(page) {
     atCentre(tokyoPin) && atCentre(osakaPin) &&
     padded.padding.left === padded.panelRight && padded.padding.top === 0 && Math.abs(padded.off[0]) < 0.5 && Math.abs(padded.off[1]) < 0.5 &&
     globe.projection === "globe" && globe.pitch === 0 && Math.abs(globe.centre[0]) < 1e-6 && Math.abs(globe.centre[1]) < 1e-6 && globe.ring && globe.model === true &&
-    saved.type === "image/png" && saved.size > 0 && controls.ok && searched.ok && tabled.ok && tabled.marked && analyzed.ok && read.ok && services.ok && measured.ok && drew.ok && edited.ok && cut.ok && clustered.ok;
-  return [ok, { first, picked, identified, coordinates, hovered, tilted, osaka: osaka.near, shown, padded, styled, globe, wide, tokyoPin, osakaPin, saved, controls, searched, tabled, analyzed, read, services, measured, drew, edited, cut, clustered }];
+    saved.type === "image/png" && saved.size > 0 && controls.ok && searched.ok && tabled.ok && tabled.marked && analyzed.ok && read.ok && services.ok && timed.ok && measured.ok && drew.ok && edited.ok && cut.ok && clustered.ok;
+  return [ok, { first, picked, identified, coordinates, hovered, tilted, osaka: osaka.near, shown, padded, styled, globe, wide, tokyoPin, osakaPin, saved, controls, searched, tabled, analyzed, read, services, timed, measured, drew, edited, cut, clustered }];
 }
 
 async function engineStarted(page) {

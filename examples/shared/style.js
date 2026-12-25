@@ -3,7 +3,7 @@
 // (z14 around Tokyo Station) instead of GSI's servers.
 import { GSI_LAYERS } from "./layers.js";
 import { PLACES } from "./places.js";
-import { STATIONS_HEAT_SOURCE, STATIONS_SOURCE, stationHeatLayer, stationLayers } from "./stations.js";
+import { STATIONS_HEAT_SOURCE, stationHeatLayer, stationLayers, stationsSource } from "./stations.js";
 
 // Tokyo Station, Yurakucho, the Imperial Palace, Kanda, Nihonbashi and back.
 const WALK = {
@@ -154,7 +154,7 @@ export function createStyle(mode, hidden = HIDDEN_AT_START, places = PLACES, bas
       ? { type: "raster-dem", tiles: [DEM_TILES], tileSize: 256, minzoom: 14, maxzoom: 14, encoding: "gsi" }
       : { type: "raster-dem", tiles: [DEM_TILES], tileSize: 256, minzoom: 1, maxzoom: 14, encoding: "gsi" },
     places: { type: "geojson", data: places, promoteId: "name" },
-    stations: STATIONS_SOURCE,
+    stations: stationsSource(),
     "stations-heat": STATIONS_HEAT_SOURCE,
     walk: { type: "geojson", lineMetrics: true, data: WALK },
     sketch: {

@@ -24,6 +24,7 @@ import { useIdentify } from "./identify.jsx";
 import { Basemaps, LayerChecklist, Legend } from "./panel.jsx";
 import { SearchBar } from "./search.jsx";
 import { AttributeTable } from "./table.jsx";
+import { TimePrint } from "./timeprint.jsx";
 
 function Tab({ id, tab, children }) {
   return <section role="tabpanel" data-panel={id} hidden={id !== tab}>{children}</section>;
@@ -172,6 +173,9 @@ function App() {
               <h2>Places table</h2>
               {map && <AttributeTable map={map} />}
               <div className="chips"><button id="marker" onClick={addMarker}>Add a marker at the center</button></div>
+            </Tab>
+            <Tab id="time" tab={tab}>
+              {map && panel && <TimePrint map={map} shown={tab === "time"} styleOf={(basemap) => createStyle(modeRef.current, panel.hidden(), places.current, basemap)} />}
             </Tab>
           </div>
         </div>

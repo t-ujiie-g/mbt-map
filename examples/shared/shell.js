@@ -1,11 +1,11 @@
 // The page around the map for the plain-DOM examples (the React example writes the same markup in
-// JSX): a panel with the search and six tabs, the view's buttons, and a status bar. The markup is
+// JSX): a panel with the search and seven tabs, the view's buttons, and a status bar. The markup is
 // constant; everything that comes from data goes in later through `textContent`.
 import { icon } from "./icons.js";
 import { MODES } from "./style.js";
 
 /** The panel's tabs as [id, label]. */
-export const TABS = [["explore", "Explore"], ["layers", "Layers"], ["draw", "Draw"], ["measure", "Measure"], ["analysis", "Analyze"], ["data", "Data"]];
+export const TABS = [["explore", "Explore"], ["layers", "Layers"], ["draw", "Draw"], ["measure", "Measure"], ["analysis", "Analyze"], ["data", "Data"], ["time", "Time & print"]];
 
 /** The three ways the showcase is written as [path, label]. */
 export const VARIANTS = [["html", "HTML"], ["element", "Element"], ["react", "React"]];
@@ -47,6 +47,23 @@ const TAB_BODIES = {
     <h2>Web services</h2><div id="services"></div>
     <h2>Places table</h2><div id="table"></div>
     <div class="chips"><button id="marker">Add a marker at the center</button></div>`,
+  time: `
+    <h2>Yamanote Line stations by the year they opened</h2>
+    <div class="time-row"><button id="time-play" aria-pressed="false">Play</button><input id="time-slider" type="range" min="0" step="1" aria-label="Opened by"></div>
+    <p id="time-year" class="hint"></p>
+    <h2>Bookmarks</h2><ul id="bookmarks" class="bookmarks"></ul>
+    <div class="chips"><button id="bookmark-add">Bookmark the view</button></div>
+    <h2>Compare</h2>
+    <div class="chips"><button id="compare" aria-pressed="false">Swipe to the aerial photos</button><button id="overview" aria-pressed="false">Overview map</button></div>
+    <h2>Print to PDF</h2>
+    <div class="print-form">
+      <label>Paper <select id="print-paper"></select></label>
+      <label>Resolution <select id="print-dpi"></select></label>
+      <label>Scale <select id="print-scale"></select></label>
+      <label class="check"><input id="print-vector" type="checkbox"> Lines and areas as paths</label>
+    </div>
+    <div class="chips"><button id="print-make">Make the PDF</button><a id="print-download" download="mbt-map.pdf" hidden>Download</a></div>
+    <p id="print-status" class="hint"></p>`,
 };
 
 /** Shows tab `id`, in the markup both ways of drawing the panel share. */

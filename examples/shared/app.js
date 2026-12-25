@@ -20,6 +20,7 @@ import { mountSearch } from "./search.js";
 import { zoomIntoClusters } from "./stations.js";
 import { createStyle, modeCamera, modeEase, withMarker } from "./style.js";
 import { mountTable } from "./table.js";
+import { mountTimePrint, timePrintControllers } from "./timeprint.js";
 
 /** Wires the panel to `map`; returns `showCamera` and `update` for the example's own move events. */
 export function mountApp(map, status, applyStyle) {
@@ -53,6 +54,7 @@ export function mountApp(map, status, applyStyle) {
   mountTable(map);
   mountData(map);
   mountServices(map);
+  mountTimePrint(timePrintControllers(map, (basemap) => createStyle(mode, panel.hidden(), places, basemap)));
 
   const showButtons = () => {
     for (const b of document.querySelectorAll("#modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));

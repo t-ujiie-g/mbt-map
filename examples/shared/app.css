@@ -197,3 +197,21 @@ details.legend summary { font-size: 12px; font-weight: 600; color: var(--muted);
   .coordinates { visibility: hidden; }
   .credits { max-width: 60%; }
 }
+
+/* Time & print */
+.time-row { display: flex; align-items: center; gap: 8px; }
+.time-row input { flex: 1; }
+.bookmarks { display: grid; gap: 3px; margin: 0 0 6px; padding: 0; list-style: none; }
+.bookmarks li { display: flex; gap: 4px; }
+.bookmarks .go { flex: 1; text-align: left; }
+.print-form { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+.print-form label { display: contents; }
+.print-form label.check { display: flex; grid-column: 1 / -1; gap: 6px; align-items: center; }
+#print-download { align-self: center; font-size: 13px; }
+.compare-map { position: absolute; inset: 0; pointer-events: none; }
+.compare-divider { position: fixed; top: 0; bottom: 0; z-index: 1; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, 0.4); cursor: ew-resize; touch-action: none; }
+.compare-divider[hidden] { display: none; }
+.overview-map { position: absolute; right: 12px; bottom: 40px; z-index: 1; width: 220px; height: 160px; border: 2px solid #fff; border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+.print-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+.print-frame.shown { display: block; }
+.print-frame polygon { fill: none; stroke: #d14b2f; stroke-width: 2; stroke-dasharray: 6 4; }
