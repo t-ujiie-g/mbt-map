@@ -1,8 +1,9 @@
 // `toPDF` of `mbt-map/print`, loaded with its first call: it sends the map's image and the page's
 // texts to the print worker and has it write the file (docs/dev/FORMATS.md "Print worker messages").
-import type { PdfOptions, PrintPart } from "../print.ts";
+import type { PdfOptions, PrintPages } from "../print.ts";
 import { MM_PER_INCH, type PageLayout, type PageSpec, type ScaleBar } from "./layout.ts";
-import { drawPage, LINE_HEIGHT, type Color, type PageFont, type TextImage } from "./page.ts";
+import { drawPage, LINE_HEIGHT, type Color, type MapPart, type PageFont, type TextImage } from "./page.ts";
+import { planMap } from "./plan.ts";
 import { wasmUrl } from "../urls.ts";
 import { WorkerClient } from "../worker-client.ts";
 
@@ -28,13 +29,20 @@ function cssColor(ctx: CanvasRenderingContext2D, css: string): Color {
   return [r / 255, g / 255, b / 255, a / 255];
 }
 
-/** The PDF of a page, its map drawn by `render` in parts of up to a given size. */
-export async function writePdf(
-  content: { page: PageSpec; layout: PageLayout; bar: ScaleBar | null; bearing: number },
-  options: PdfOptions,
-  render: (part: PrintPart, maxSize: number) => Promise<unknown>,
-): Promise<Blob> {
+/** Why a vector page cannot be printed from `pages`' map, or "". */
+function flatOnly(pages: PrintPages): string {
+  const style = pages.style as { terrain?: unknown; projection?: { type?: unknown } };
+  if (pages.pitch !== 0) return "the map is tilted";
+  if (style.terrain) return "the map has terrain";
+  if (style.projection?.type !== undefined && style.projection.type !== "mercator") return "the map is not in mercator";
+  return "";
+}
+
+/** The PDF of a page, its map drawn by `pages`. */
+export async function writePdf(content: { page: PageSpec; layout: PageLayout; bar: ScaleBar | null; bearing: number }, options: PdfOptions, pages: PrintPages): Promise<Blob> {
   const { page, layout } = content;
+  const why = options.vector ? flatOnly(pages) : "";
+  if (why) throw new Error(`mbt-map: a vector page needs a flat map: ${why}`);
   const { image = "flate", quality = 0.9, fontFamily = "sans-serif", border = 0.25, date = new Date() } = options;
   client.start(options.workerUrl, new URL("./print-worker.js", import.meta.url), (base) => ({
     wasm: wasmUrl(options.wasmUrl ?? new URL("./print.wasm", import.meta.url), base),
@@ -47,13 +55,45 @@ export async function writePdf(
     const bytes = (ArrayBuffer.isView(f) ? new Uint8Array(f.buffer, f.byteOffset, f.byteLength) : new Uint8Array(f)).slice().buffer;
     face = await client.call("font", { font: bytes }, [bytes]);
   }
-  const map = await client.call<number>("image", { ...layout.pixels, format: image, quality });
-  await render((rgba, x, y, width, height) => client.call("part", { rgba: rgba.buffer, x, y, width, height }, [rgba.buffer]), options.maxSize ?? 1024);
-  await client.call("end", {});
-
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("mbt-map: no 2D canvas for the page's text");
+  // The map's image of `layers` (all without), an overlay over what is under it.
+  const drawn = async (layers?: string[]) => {
+    const at = await client.call<number>("image", { ...layout.pixels, format: layers ? "flate" : image, quality, overlay: !!layers });
+    await pages.render((rgba, x, y, width, height) => client.call("part", { rgba: rgba.buffer, x, y, width, height }, [rgba.buffer]), options.maxSize ?? 1024, layers);
+    await client.call("end", {});
+    return at;
+  };
+  let map: number | MapPart[];
+  let vectors: { layers: string[]; tiles: ArrayBuffer[] } | undefined;
+  if (options.vector) {
+    const runs = planMap(pages.style.layers as Parameters<typeof planMap>[0]);
+    const paths = runs.flatMap((r) => (r.raster ? [] : r.layers.filter((l) => l.type !== "background").map((l) => l.id)));
+    if (paths.length) {
+      const f = layout.frame;
+      // A CSS px of the frame on paper, and half a device pixel in CSS px (opaque layers reach that far past their tiles).
+      vectors = await pages.vectors(paths, [f.width / layout.css.width, 0, 0, f.height / layout.css.height, f.x, f.y], 0.5 / layout.ratio);
+    }
+    map = [];
+    for (const run of runs) {
+      if (run.raster) {
+        map.push({ image: await drawn(run.layers.map((l) => l.id)) });
+        continue;
+      }
+      for (const l of run.layers) {
+        const last = map.at(-1);
+        if (l.type === "background") {
+          const paint = l.paint ?? {};
+          const [r, g, b, a] = cssColor(ctx, (paint["background-color"] as string | undefined) ?? "#000");
+          map.push({ color: [r, g, b, a * ((paint["background-opacity"] as number | undefined) ?? 1)] });
+        } else if (last && "layers" in last) last.layers.push(l.id);
+        else map.push({ layers: [l.id] });
+      }
+    }
+  } else {
+    map = await drawn();
+  }
   const inked = cssColor(ctx, options.color ?? "#000");
   const ink = inked.slice(0, 3).map((c) => Math.round(c * 255));
   const perMm = Math.min(MAX_TEXT_DPI, Math.max(MIN_TEXT_DPI, layout.dpi)) / MM_PER_INCH;
@@ -94,16 +134,17 @@ export async function writePdf(
         },
       }
     : undefined;
-  const ops = await drawPage({ ...content, map, border }, { text, color: (css) => cssColor(ctx, css), font });
+  const pieces = (await drawPage({ ...content, map, border }, { text, color: (css) => cssColor(ctx, css), font })).map((p) => (p instanceof Float64Array ? p.buffer : p));
   return client.call<Blob>(
     "finish",
     {
       width: layout.page.width,
       height: layout.page.height,
-      ops: ops.buffer,
+      ops: pieces,
+      vectors,
       title: (options.title ?? page.title?.text ?? "").slice(0, MAX_TITLE),
       date: date ? `D:${date.toISOString().replace(/[-:T]|\..*/g, "")}Z` : "",
     },
-    [ops.buffer],
+    [...pieces.filter((p) => p instanceof ArrayBuffer), ...(vectors?.tiles ?? [])],
   );
 }

@@ -47,6 +47,28 @@ function onWhite(rgba) {
   }
 }
 
+const strings = (a) => Array.isArray(a) && a.every((s) => typeof s === "string");
+
+// The paths of the layers `ids` names in `vectors` ("Print vectors" of tiles, and the style's layer ids by index), layer by layer.
+function paths(ids, { layers, tiles }) {
+  check(strings(ids) && strings(layers) && Array.isArray(tiles));
+  const out = [];
+  for (const id of ids) {
+    const index = layers.indexOf(id);
+    for (const buffer of index < 0 ? [] : tiles) {
+      check(buffer instanceof ArrayBuffer && buffer.byteLength % 8 === 0);
+      const t = new Float64Array(buffer);
+      for (let i = 0; i < t.length; ) {
+        const n = t[i + 1];
+        check(Number.isInteger(n) && n >= 0 && i + 2 + n <= t.length);
+        if (t[i] === index) out.push(t.subarray(i + 2, i + 2 + n));
+        i += 2 + n;
+      }
+    }
+  }
+  return out;
+}
+
 const OPS = {
   begin() {
     open?.abort();
@@ -181,13 +203,16 @@ const OPS = {
     return images.length - 2;
   },
 
-  // The PDF of a `width` x `height` mm page drawn by `ops` (a display list) over the images so far.
-  async finish({ width, height, ops, title = "", date = "" }) {
+  // The PDF of a `width` x `height` mm page drawn by `ops` (a display list, or its pieces: numbers,
+  // and the ids of layers whose paths in `vectors` go there) over the images so far.
+  async finish({ width, height, ops, vectors = { layers: [], tiles: [] }, title = "", date = "" }) {
     check(!open && typeof width === "number" && typeof height === "number" && typeof title === "string" && typeof date === "string");
-    check(ops instanceof ArrayBuffer && ops.byteLength % 8 === 0);
-    const list = new Float64Array(ops.byteLength / 8 + 1);
+    const pieces = (Array.isArray(ops) ? ops : [ops]).map((p) => (p instanceof ArrayBuffer && p.byteLength % 8 === 0 ? [new Float64Array(p)] : paths(p, vectors)));
+    const chunks = pieces.flat();
+    const list = new Float64Array(chunks.reduce((n, p) => n + p.length, 1));
     list[0] = height;
-    list.set(new Float64Array(ops), 1);
+    let at = 1;
+    for (const p of chunks) (list.set(p, at), (at += p.length));
     writeInput(wasm, [new Uint8Array(list.buffer)], "the page");
     const content = await deflated(output(wasm.content(images.length)));
     const file = output(wasm.font_file());

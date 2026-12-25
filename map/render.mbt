@@ -460,6 +460,10 @@ fn Map::draw_frame(
   if globe {
     // Space around the globe stays clear, as MapLibre leaves it.
     self.renderer.clear(0.0, 0.0, 0.0, alpha=0.0)
+  } else if self.base_background(t.camera.zoom) is None {
+    // Without a background the frame starts clear, as MapLibre's does.
+    self.renderer.clear(0.0, 0.0, 0.0, alpha=0.0)
+    self.draw_sky(dpr)
   } else {
     let (r, g, b) = self.background()
     self.renderer.clear(r, g, b)

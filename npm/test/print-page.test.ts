@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { GAP, pageLayout, type PageSpec } from "../src/print/layout.ts";
-import { OP, drawPage, type Color, type PageTools } from "../src/print/page.ts";
+import { OP, drawPage, type Color, type DisplayList, type PageTools } from "../src/print/page.ts";
 
 /** Text 2 mm wide a character (shrunk to fit) and as high as asked; colors by name. */
 function tools(): PageTools & { texts: [string, number, number][] } {
@@ -18,8 +18,10 @@ function tools(): PageTools & { texts: [string, number, number][] } {
   };
 }
 
-/** The list as operations: each its name and numbers. */
-function read(list: Float64Array): [string, ...number[]][] {
+/** The list (of one piece) as operations: each its name and numbers. */
+function read(pieces: DisplayList): [string, ...number[]][] {
+  assert.equal(pieces.length, 1);
+  const list = pieces[0] as Float64Array;
   const arity: Record<number, number> = { 1: 2, 2: 2, 3: 6, 4: 0, 5: 4, 6: 5, 7: 7, 8: 5, 9: 0, 10: 0, 11: 1 };
   const names = Object.fromEntries(Object.entries(OP).map(([name, code]) => [code, name]));
   const out: [string, ...number[]][] = [];
@@ -146,4 +148,18 @@ test("drawPage: a legend's rows are a swatch and a label; rows past the box are 
   const short = await draw({ paper: "A4", legend: { items, rows: 1 } }, { border: 0 });
   assert.equal(short.filter((o) => o[0] === "image").length, 2);
   assert.equal(short.length, 10);
+});
+
+test("drawPage: a map in parts is clipped to its frame, with the layers' paths between its pieces", async () => {
+  const page: PageSpec = { paper: "A5", margin: 10, title: null, attribution: null };
+  const layout = pageLayout(page);
+  const f = layout.frame;
+  const pieces = await drawPage({ page, layout, bar: null, bearing: 0, border: 0, map: [{ color: [1, 1, 1, 1] }, { layers: ["a", "b"] }, { image: 3 }, { layers: ["c"] }] }, tools());
+  assert.equal(pieces.length, 5);
+  assert.deepEqual(pieces[1], ["a", "b"]);
+  assert.deepEqual(pieces[3], ["c"]);
+  const frame = [f.x, f.y, f.width, f.height];
+  assert.deepEqual(read([pieces[0]]), [["save"], ["rect", ...frame], ["clip", 0], ["rect", ...frame], ["fill", 1, 1, 1, 1, 0]]);
+  assert.deepEqual(read([pieces[2]]), [["image", 3, ...frame]]);
+  assert.deepEqual(read([pieces[4]]), [["restore"]]);
 });

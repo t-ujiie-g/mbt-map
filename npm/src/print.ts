@@ -1,6 +1,6 @@
 // `mbt-map/print`: a headless print controller (VISION §6). It lays a page out (paper, margins,
 // resolution, scale, where the furniture goes) and draws the map for it at the page's resolution.
-import type { Map, MapOptions } from "./index";
+import type { Map, MapOptions, StyleSpecification } from "./index";
 import { Store, type Controller } from "./ui/controller.ts";
 import { BAR_PAD, pageLayout, scaleAtZoom, scaleBar, zoomAtScale, type PageLayout, type PageSpec, type ScaleBar } from "./print/layout.ts";
 
@@ -51,9 +51,12 @@ export type PrintPart = (rgba: Uint8ClampedArray<ArrayBuffer>, x: number, y: num
  * map in mm (default 0.25, 0 for none); `title` of the document (default the page's title);
  * `date` it is made (default now, null for none); `maxSize`: the map is drawn in parts of up to
  * this many pixels a side (default 1024); `workerUrl` and `wasmUrl`: where the print worker and
- * its wasm are served, by default next to this module.
+ * its wasm are served, by default next to this module; `vector`: write one-colored backgrounds and
+ * the fill and line layers as paths (others, and those with patterns, gradients or blur, are images
+ * over them, Flate whatever `image` says), for a map that is flat, not tilted and without terrain.
  */
 export interface PdfOptions {
+  vector?: boolean;
   image?: "flate" | "jpeg";
   quality?: number;
   font?: ArrayBuffer | ArrayBufferView;
@@ -84,6 +87,18 @@ export interface Print extends Controller<PrintState> {
    * is written in a worker of its own, started on the first call.
    */
   toPDF(options?: PdfOptions): Promise<Blob>;
+}
+
+/**
+ * What a print draws with: the style printed, the map's pitch, `render` (the map, or only the
+ * `layers` named, in parts) and `vectors` (the print display lists of the fill and line `layers`
+ * named, placed on the page by `place`, from CSS px of the frame to mm).
+ */
+export interface PrintPages {
+  style: StyleSpecification;
+  pitch: number;
+  render(part: PrintPart, maxSize?: number, layers?: string[]): Promise<{ width: number; height: number }>;
+  vectors(layers: string[], place: number[], grow: number): Promise<{ layers: string[]; tiles: ArrayBuffer[] }>;
 }
 
 /** The PDF half of the entry, loaded with the first `toPDF`. */
@@ -140,24 +155,40 @@ class PrintStore extends Store<PrintState> implements Print {
   }
 
   /** Runs `job`, which draws the map as it is now through what it is given, as the one print under way. */
-  async #alone<T>(job: (render: (part: PrintPart, maxSize?: number) => Promise<{ width: number; height: number }>) => Promise<T>): Promise<T> {
+  async #alone<T>(job: (pages: PrintPages) => Promise<T>): Promise<T> {
     if (this.state.printing) throw new Error("mbt-map: a print is under way");
     const map = this.#map;
     const style = map.getStyle();
     if (!style) throw new Error("mbt-map: the map has no style to print");
     style.layers = style.layers.filter((layer) => !this.#exclude.includes((layer as { id: string }).id));
     const { layout, zoom } = this.state;
-    const view = { style, center: map.getCenter(), zoom, bearing: map.getBearing(), pitch: map.getPitch() };
+    const view = { center: map.getCenter(), zoom, bearing: map.getBearing(), pitch: map.getPitch() };
+    // The style with only the layers named.
+    const only = (ids?: string[]) => (ids ? { ...style, layers: style.layers.filter((l) => ids.includes((l as { id: string }).id)) } : style);
     this.set({ printing: true, progress: 0 });
     try {
-      return await job((part, maxSize) => this.#render(view, layout, part, maxSize));
+      return await job({
+        style,
+        pitch: view.pitch,
+        render: (part, maxSize, layers) =>
+          this.#onPage({ ...view, style: only(layers) }, layout, (page) => {
+            const total = layout.pixels.width * layout.pixels.height;
+            let done = 0;
+            return page.toPixels({ pixelRatio: layout.ratio, maxSize }, async (rgba, x, y, width, height) => {
+              await part(rgba, x, y, width, height);
+              done += width * height;
+              this.set({ progress: Math.min(1, done / total) });
+            });
+          }),
+        vectors: (layers, place, grow) => this.#onPage({ ...view, style: only(layers) }, layout, (page) => page.printTiles(layers, place, grow)),
+      });
     } finally {
       this.set({ printing: false });
     }
   }
 
-  /** Draws `view` on a second map the size of `layout`'s frame and gives its image to `part`. */
-  async #render(view: Pick<MapOptions, "style" | "center" | "zoom" | "bearing"> & { pitch: number }, layout: PageLayout, part: PrintPart, maxSize: number | undefined): Promise<{ width: number; height: number }> {
+  /** Runs `job` on a second map of `view` the size of `layout`'s frame, removed after. */
+  async #onPage<T>(view: Pick<MapOptions, "style" | "center" | "zoom" | "bearing"> & { pitch: number }, layout: PageLayout, job: (page: Map) => Promise<T>): Promise<T> {
     const box = document.createElement("div");
     box.style.cssText = `position:fixed;left:-100000px;top:0;width:${layout.css.width}px;height:${layout.css.height}px;visibility:hidden;pointer-events:none`;
     document.body.append(box);
@@ -165,13 +196,7 @@ class PrintStore extends Store<PrintState> implements Print {
     let page: Map | undefined;
     try {
       page = new Page({ ...this.#mapOptions, ...view, container: box, maxPitch: Math.max(60, view.pitch), interactive: false, attributionControl: false });
-      const total = layout.pixels.width * layout.pixels.height;
-      let done = 0;
-      return await page.toPixels({ pixelRatio: layout.ratio, maxSize }, async (rgba, x, y, width, height) => {
-        await part(rgba, x, y, width, height);
-        done += width * height;
-        this.set({ progress: Math.min(1, done / total) });
-      });
+      return await job(page);
     } finally {
       page?.remove();
       box.remove();
@@ -179,15 +204,15 @@ class PrintStore extends Store<PrintState> implements Print {
   }
 
   renderMap(part: PrintPart, options: { maxSize?: number } = {}): Promise<{ width: number; height: number }> {
-    return this.#alone((render) => render(part, options.maxSize));
+    return this.#alone((pages) => pages.render(part, options.maxSize));
   }
 
   toPDF(options: PdfOptions = {}): Promise<Blob> {
-    return this.#alone(async (render) => {
+    return this.#alone(async (pages) => {
       const { page, layout, bar } = this.state;
       const bearing = this.#map.getBearing();
       const { writePdf } = await (pdf ??= import("./print/pdf.ts"));
-      return writePdf({ page, layout, bar, bearing }, options, render);
+      return writePdf({ page, layout, bar, bearing }, options, pages);
     });
   }
 }

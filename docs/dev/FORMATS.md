@@ -705,8 +705,11 @@ In: `{type: "init", wasm}` (print.wasm), then `{type: "call", id, op, ...}`, ans
 - `mask` (`width`, `height` up to 16 million pixels, `alpha` an ArrayBuffer of a byte per pixel,
   `color` three integers 0 to 255): an image of one color with that opacity; the answer is its place
   (its soft mask is the image after it).
-- `finish` (`width`, `height` of the page in mm, `ops` an ArrayBuffer of a print display list,
-  `title`, `date`): the PDF as a `Blob`.
+- `finish` (`width`, `height` of the page in mm, `ops` an ArrayBuffer of a print display list or
+  an array of pieces, ArrayBuffers of it and arrays of layer ids, `vectors` `{layers, tiles}`:
+  the style's layer ids by index and the tiles' "Print vectors" as ArrayBuffers, `title`, `date`):
+  the PDF as a `Blob`. A piece of layer ids is replaced by those layers' paths, layer by layer,
+  each in the tiles in the order given.
 
 Out: `{type: "result", id, value}` or `{type: "result", id, error}`.
 

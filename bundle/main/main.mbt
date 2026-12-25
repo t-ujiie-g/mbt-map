@@ -555,6 +555,21 @@ pub fn map_query_source(
 }
 
 ///|
+/// The fill and line layers `layers` of the drawn tiles drawn for print (`Map::query_print`):
+/// `page` takes CSS px to the page's units, `grow` in CSS px; `done` gets each tile's `ops`.
+/// Returns "" or why it cannot run.
+#export_name("map_query_print")
+pub fn map_query_print(
+  map : @map.Map,
+  layers : FixedArray[String],
+  page : FixedArray[Double],
+  grow : Double,
+  done : (@map.TileResults) -> Unit,
+) -> String {
+  map.query_print(layers.iter().collect(), page, grow, done)
+}
+
+///|
 /// Sets feature `id`'s state (a JS object, or null to remove it) in
 /// `source_layer` ("" for GeoJSON) of `source`.
 #export_name("map_set_feature_state")

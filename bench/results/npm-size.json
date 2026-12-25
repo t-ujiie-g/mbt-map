@@ -6,7 +6,7 @@
   "rows": [
     {
       "name": "mbt-map",
-      "bytes": 169996,
+      "bytes": 171070,
       "budget": 172000
     },
     {
@@ -96,17 +96,17 @@
     },
     {
       "name": "mbt-map/print",
-      "bytes": 2890,
+      "bytes": 2954,
       "budget": 5000
     },
     {
       "name": "PDF (loaded by mbt-map/print with the first toPDF)",
-      "bytes": 23094,
-      "budget": 24000
+      "bytes": 24145,
+      "budget": 25000
     },
     {
       "name": "display worker",
-      "bytes": 89576,
+      "bytes": 89596,
       "budget": 100000
     },
     {

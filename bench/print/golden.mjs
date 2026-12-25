@@ -16,6 +16,8 @@ import { overWhite, pattern } from "./pattern.mjs";
 const run = promisify(execFile);
 const dir = await mkdtemp(path.join(tmpdir(), "mbt-map-print-"));
 const MM_PER_POINT = 25.4 / 72;
+/** Most of a vector page's map that may differ from its image by more than 64 levels (antialiasing of thin lines). */
+const VECTOR_DIFFER = 0.001;
 
 /** A tool's version, or null without it. */
 const version = (tool, flag) => run(tool, [flag]).then((r) => (r.stdout || r.stderr).split("\n")[0].trim(), () => null);
@@ -225,6 +227,71 @@ for (const [name, { spec, options, font, text }] of Object.entries(cases)) {
     Object.assign(result, { seen, title: pdf.title, created: pdf.created });
   }
   record(name, ok, result);
+}
+
+// Vector pages: backgrounds, fills and lines as paths, the other layers an overlay image.
+const crop = (png, rect, dpi, w, h) => {
+  const [x0, y0] = [Math.round((rect.x / 25.4) * dpi), Math.round((rect.y / 25.4) * dpi)];
+  const rgb = new Uint8Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) rgb.set(png.rgba.subarray(((y0 + y) * png.width + x0 + x) * 4, ((y0 + y) * png.width + x0 + x) * 4 + 3), (y * w + x) * 3);
+  return rgb;
+};
+{
+  const spec = { paper: "A4", dpi: 150, scale: 10000 };
+  const made = await page.evaluate((s) => window.__pdf(s, { vector: true, border: 0 }), spec);
+  const bytes = Buffer.from(made.pdf, "base64");
+  const file = path.join(dir, "vector.pdf");
+  await writeFile(file, bytes);
+  const structure = await qpdf(file);
+  const pdf = await read(bytes);
+  const { layout } = made;
+  const { width, height } = layout.pixels;
+  // Against the same page's map drawn as an image: lines antialiased apart, the labels the same.
+  const again = Buffer.from(await page.evaluate((s) => window.__pixels(s), spec), "base64");
+  const drawn = crop(await rendered(file, spec.dpi), layout.frame, spec.dpi, width, height);
+  const pixels = compare(drawn, again, 64);
+  const share = pixels.differ / (width * height);
+  const ok = structure === "ok" && pdf.images.length === 1 && pdf.images[0].opacity && pdf.paths > 1000 && share < VECTOR_DIFFER;
+  record("A4 150 dpi, vector", ok, { bytes: bytes.length, ms: Math.round(made.ms), structure, images: pdf.images.length, paths: pdf.paths, againstRenderMap: { ...pixels, share: +share.toFixed(5) } });
+}
+// A3 at 300 dpi as paths: size and time are a measurement.
+{
+  const made = await page.evaluate((s) => window.__pdf(s, { vector: true }), { paper: "A3", dpi: 300, scaleBar: {} });
+  const bytes = Buffer.from(made.pdf, "base64");
+  const file = path.join(dir, "vector-A3.pdf");
+  await writeFile(file, bytes);
+  const structure = await qpdf(file);
+  const pdf = await read(bytes);
+  record("A3 300 dpi, vector", structure === "ok" && pdf.paths > 1000, { bytes: bytes.length, ms: Math.round(made.ms), structure, images: pdf.images.length, paths: pdf.paths });
+}
+// Seams: one polygon over every tile of a black background, turned and at a zoom whose tile edges fall inside pixels.
+{
+  const land = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[-170, -80], [170, -80], [170, 80], [-170, 80], [-170, -80]]] } };
+  const style = (color) => ({ version: 8, sources: { land: { type: "geojson", data: land } }, layers: [{ id: "sea", type: "background", paint: { "background-color": "#000" } }, { id: "land", type: "fill", source: "land", paint: { "fill-color": color } }] });
+  const view = { center: [139.7671, 35.6812], zoom: 14.37, bearing: 17 };
+  const spec = { paper: "A5", dpi: 150, title: null, attribution: null };
+  // A see-through layer's tiles meet exactly (grown, they would overlap twice as dark): viewers that antialias each path leave faint lines there.
+  for (const [name, color, want, most] of [["opaque", "#fff", 255, 0], ["see-through", "rgba(255, 255, 255, 0.5)", 128, 20]]) {
+    const made = await page.evaluate(([s, own]) => window.__pdf(s, { vector: true, border: 0 }, own), [spec, { style: style(color), view }]);
+    const bytes = Buffer.from(made.pdf, "base64");
+    const file = path.join(dir, `seams-${name}.pdf`);
+    await writeFile(file, bytes);
+    const f = made.layout.frame;
+    // Inside the frame by a millimeter, every pixel the land's color.
+    const inner = { x: f.x + 1, y: f.y + 1 };
+    const [w, h] = [Math.floor(((f.width - 2) / 25.4) * spec.dpi), Math.floor(((f.height - 2) / 25.4) * spec.dpi)];
+    const rgb = crop(await rendered(file, spec.dpi), inner, spec.dpi, w, h);
+    let [off, worst] = [0, 0];
+    for (let i = 0; i < rgb.length; i += 3) {
+      const d = Math.abs(rgb[i] - want);
+      if (d > 2) off++;
+      worst = Math.max(worst, d);
+    }
+    const pdf = await read(bytes);
+    record(`vector seams, ${name}`, (await qpdf(file)) === "ok" && pdf.paths > 4 && (most ? worst <= most : off === 0), { paths: pdf.paths, off, worst, pixels: w * h });
+  }
+  const refused = await page.evaluate(([s, own]) => window.__pdf(s, { vector: true }, own).then(() => "made", (e) => e.message), [spec, { style: style("#fff"), view: { ...view, pitch: 30 } }]);
+  record("vector refuses a tilted map", refused === "mbt-map: a vector page needs a flat map: the map is tilted", { refused });
 }
 
 await browser.close();
