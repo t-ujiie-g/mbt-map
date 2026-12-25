@@ -89,11 +89,11 @@ const MAX_PACKED_BYTES : Int32 = 64 * 1024 * 1024
 ///|
 /// One tile's GPU-ready buffers in one blob (docs/dev/FORMATS.md, "Packed tile").
 /// Reused across tiles.
-pub struct PackedTile {
-  priv store : Store
-  priv mut len : Int32
-  priv mut layers : Int32
-  priv mut overflow : Bool
+struct PackedTile {
+  store : Store
+  mut len : Int32
+  mut layers : Int32
+  mut overflow : Bool
 }
 
 ///|

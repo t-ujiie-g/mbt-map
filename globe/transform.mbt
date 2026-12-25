@@ -6,19 +6,19 @@
 /// A globe projection's camera, one state that each change constrains in place
 /// as MapLibre's transform does (`copy` makes another): drawn as a globe while
 /// `transition` is above 0, as mercator (`@core.Transform`) at 0.
-pub struct Globe {
-  priv mut center : @core.LngLat
-  priv mut zoom : Double
-  priv mut bearing : Double
-  priv mut pitch : Double
-  priv mut width : Double
-  priv mut height : Double
-  priv mut padding : @core.Padding
-  priv limits : @core.Limits
-  priv projection : Projection
-  priv mut globeness : Double
-  priv mut constraining : Bool
-  priv mut vp : Vp?
+struct Globe {
+  mut center : @core.LngLat
+  mut zoom : Double
+  mut bearing : Double
+  mut pitch : Double
+  mut width : Double
+  mut height : Double
+  mut padding : @core.Padding
+  limits : @core.Limits
+  projection : Projection
+  mut globeness : Double
+  mut constraining : Bool
+  mut vp : Vp?
 }
 
 ///|

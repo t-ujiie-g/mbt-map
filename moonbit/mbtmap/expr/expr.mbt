@@ -1,8 +1,8 @@
 ///|
 /// A value of a style property or filter: a constant or one of MapLibre's expressions
 /// (https://maplibre.org/maplibre-style-spec/expressions/), held as the JSON the style takes.
-pub struct Expr {
-  priv json : Json
+struct Expr {
+  json : Json
 }
 
 ///|

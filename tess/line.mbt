@@ -111,14 +111,14 @@ pub fn LineBuffers::num_vertices(self : LineBuffers) -> Int32 {
 ///|
 /// Extrudes polylines into triangles. Reuse one instance; its scratch buffers
 /// keep their capacity, so steady-state use does not allocate.
-pub struct LineTessellator {
-  priv trig : @core.Trig
-  priv xs : Array[Int32]
-  priv ys : Array[Int32]
-  priv nx : Array[Double]
-  priv ny : Array[Double]
-  priv cx : Array[Int32]
-  priv cy : Array[Int32]
+struct LineTessellator {
+  trig : @core.Trig
+  xs : Array[Int32]
+  ys : Array[Int32]
+  nx : Array[Double]
+  ny : Array[Double]
+  cx : Array[Int32]
+  cy : Array[Int32]
 }
 
 ///|

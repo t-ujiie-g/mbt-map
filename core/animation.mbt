@@ -5,13 +5,13 @@
 ///|
 /// A cubic Bézier easing from (0, 0) to (1, 1) through control points
 /// (`p1x`, `p1y`) and (`p2x`, `p2y`), solved for x as @mapbox/unitbezier does.
-pub struct Bezier {
-  priv ax : Double
-  priv bx : Double
-  priv cx : Double
-  priv ay : Double
-  priv by : Double
-  priv cy : Double
+struct Bezier {
+  ax : Double
+  bx : Double
+  cx : Double
+  ay : Double
+  by : Double
+  cy : Double
 }
 
 ///|
@@ -208,19 +208,19 @@ fn padding_at(start : Transform, end : Padding?, k : Double) -> Padding {
 
 ///|
 /// An `ease_to` move: the camera at any fraction of it (`at`).
-pub struct Ease {
-  priv start : Transform
-  priv start_zoom : Double
-  priv end_zoom : Double
-  priv start_bearing : Double
-  priv end_bearing : Double
-  priv start_pitch : Double
-  priv end_pitch : Double
-  priv around : (LngLat, Double, Double)?
-  priv from : (Double, Double)
-  priv delta : (Double, Double)
-  priv offset : (Double, Double)
-  priv end_padding : Padding?
+struct Ease {
+  start : Transform
+  start_zoom : Double
+  end_zoom : Double
+  start_bearing : Double
+  end_bearing : Double
+  start_pitch : Double
+  end_pitch : Double
+  around : (LngLat, Double, Double)?
+  from : (Double, Double)
+  delta : (Double, Double)
+  offset : (Double, Double)
+  end_padding : Padding?
 }
 
 ///|

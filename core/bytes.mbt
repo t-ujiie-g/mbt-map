@@ -31,8 +31,8 @@ pub const GEOM_POLYGONS : Int32 = 3
 
 ///|
 /// Little-endian bytes being written.
-pub struct ByteWriter {
-  priv buf : Array[Byte]
+struct ByteWriter {
+  buf : Array[Byte]
 }
 
 ///|
@@ -122,10 +122,10 @@ pub fn ByteWriter::to_bytes(self : ByteWriter) -> Bytes {
 /// Reads little-endian bytes. Errors are sticky: a read past the end
 /// returns 0 (or "") and marks the reader failed, so a decoder checks `ok`
 /// once at the end instead of after every read.
-pub struct ByteReader {
-  priv b : BytesView
-  priv mut at : Int32
-  priv mut failed : Bool
+struct ByteReader {
+  b : BytesView
+  mut at : Int32
+  mut failed : Bool
 }
 
 ///|

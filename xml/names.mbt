@@ -1,8 +1,8 @@
 ///|
 /// Strings numbered in the order first added.
-pub struct Names {
-  priv keys : Array[String]
-  priv ids : Map[String, Int32]
+struct Names {
+  keys : Array[String]
+  ids : Map[String, Int32]
 }
 
 ///|

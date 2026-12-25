@@ -2,17 +2,17 @@
 /// Placed screen boxes and circles in a grid of `cell`-px squares (MapLibre's `GridIndex`): a cell
 /// lists boxes by their offset in `boxes`, circles as -1 - their offset in `circles` (x, y, radius);
 /// `box_never` and `circle_never` tell whether each was placed by a symbol that never overlaps.
-pub struct Grid {
-  priv mut width : Double
-  priv mut height : Double
-  priv mut cols : Int32
-  priv mut rows : Int32
-  priv cell : Double
-  priv mut cells : FixedArray[Array[Int32]]
-  priv boxes : Array[Double]
-  priv circles : Array[Double]
-  priv box_never : Array[Bool]
-  priv circle_never : Array[Bool]
+struct Grid {
+  mut width : Double
+  mut height : Double
+  mut cols : Int32
+  mut rows : Int32
+  cell : Double
+  mut cells : FixedArray[Array[Int32]]
+  boxes : Array[Double]
+  circles : Array[Double]
+  box_never : Array[Bool]
+  circle_never : Array[Bool]
 }
 
 ///|

@@ -216,23 +216,23 @@ fn OffsetGroup::new(
 ///|
 /// Inflates or shrinks paths (Clipper2's `ClipperOffset`): add groups of
 /// paths with their join and end types, then `execute` with a distance.
-pub struct ClipperOffset {
-  priv mut delta : Double
-  priv mut group_delta : Double
-  priv mut temp_lim : Double
-  priv mut steps_per_rad : Double
-  priv mut step_sin : Double
-  priv mut step_cos : Double
-  priv norms : Array[PointD]
-  priv path_out : Array[Point64]
-  priv solution : Array[Array[Point64]]
-  priv groups : Array[OffsetGroup]
-  priv mut join_type : JoinType
-  priv mut end_type : EndType
-  priv miter_limit : Double
-  priv arc_tolerance : Double
-  priv preserve_collinear : Bool
-  priv reverse_solution : Bool
+struct ClipperOffset {
+  mut delta : Double
+  mut group_delta : Double
+  mut temp_lim : Double
+  mut steps_per_rad : Double
+  mut step_sin : Double
+  mut step_cos : Double
+  norms : Array[PointD]
+  path_out : Array[Point64]
+  solution : Array[Array[Point64]]
+  groups : Array[OffsetGroup]
+  mut join_type : JoinType
+  mut end_type : EndType
+  miter_limit : Double
+  arc_tolerance : Double
+  preserve_collinear : Bool
+  reverse_solution : Bool
 }
 
 ///|

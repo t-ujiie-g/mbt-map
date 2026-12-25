@@ -147,9 +147,9 @@ fn Globe::rotate_by(
 ///|
 /// An `ease_to` move. `at` must be called with growing fractions, as frames
 /// come: it changes the camera it holds and returns it.
-pub struct GlobeEase {
-  priv tr : Globe
-  priv step : (Double) -> Unit
+struct GlobeEase {
+  tr : Globe
+  step : (Double) -> Unit
 }
 
 ///|

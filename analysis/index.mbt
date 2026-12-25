@@ -4,18 +4,18 @@
 ///|
 /// A static packed Hilbert R-tree over boxes (flatbush): `add` every box, then
 /// `finish`; searches return item indices in flatbush's order.
-pub struct Index {
-  priv num_items : Int32
-  priv node_size : Int32
-  priv level_bounds : Array[Int32]
-  priv boxes : FixedArray[Double]
-  priv indices : FixedArray[Int32]
-  priv mut pos : Int32
-  priv mut min_x : Double
-  priv mut min_y : Double
-  priv mut max_x : Double
-  priv mut max_y : Double
-  priv queue : Queue
+struct Index {
+  num_items : Int32
+  node_size : Int32
+  level_bounds : Array[Int32]
+  boxes : FixedArray[Double]
+  indices : FixedArray[Int32]
+  mut pos : Int32
+  mut min_x : Double
+  mut min_y : Double
+  mut max_x : Double
+  mut max_y : Double
+  queue : Queue
 }
 
 ///|

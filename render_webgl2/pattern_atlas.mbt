@@ -46,7 +46,7 @@ const PATTERN_ATLAS_MAX : Int32 = 4096
 /// The patterns (or, without `wrap`, icons) of a style in one texture, packed
 /// in shelves as they are first drawn. Positions never move, so the atlas only
 /// grows.
-struct PatternAtlas {
+priv struct PatternAtlas {
   mut height : Int32
   mut data : FixedArray[Byte]
   wrap : Bool

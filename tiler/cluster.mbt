@@ -128,17 +128,17 @@ pub struct ClusterFeature {
 ///|
 /// Groups the point features of a table into clusters at each zoom and cuts
 /// tiles of them (geojson-vt's `ClusterTileIndex`).
-pub struct ClusterIndex {
-  priv options : ClusterOptions
-  priv trees : Array[ClusterTree?]
-  priv xs : Array[Double]
-  priv ys : Array[Double]
-  priv rows : Array[Int32]
-  priv trig : Trig
-  priv properties : ClusterProperties?
-  priv props : Array[Array[@geom.Prop]]
-  priv mut found : FixedArray[Int32]
-  priv source : Source
+struct ClusterIndex {
+  options : ClusterOptions
+  trees : Array[ClusterTree?]
+  xs : Array[Double]
+  ys : Array[Double]
+  rows : Array[Int32]
+  trig : Trig
+  properties : ClusterProperties?
+  props : Array[Array[@geom.Prop]]
+  mut found : FixedArray[Int32]
+  source : Source
 }
 
 ///|

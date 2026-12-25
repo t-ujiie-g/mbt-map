@@ -96,78 +96,78 @@ const PITCH_RATE : Double = 0.5
 /// A map drawn into a canvas, its camera read and replaced as a value (`camera`, `set_camera`). `vertex_paint`: per
 /// style layer; `failed_workers`: per worker; `changed_images`: size changed since the workers were told; `images_held`:
 /// they hold tiles for a sprite; `ramps`, `relief_ramps`: by expression (and the DEM's encoding).
-pub struct Map {
-  priv canvas : @render_webgl2.Canvas
-  priv renderer : @render_webgl2.Renderer
-  priv mut style : @style.Style
-  priv mut vertex_paint : Array[Array[@style.VertexPaint]]
-  priv sources : Array[SourceTiles]
-  priv geojson : Provider
-  priv mut transform : @core.Transform
-  priv mut globe : @globe.Globe?
-  priv workers : Array[Worker]
-  priv failed_workers : Array[Bool]
-  priv mut next_worker : Int32
-  priv requests : @hashmap.HashMap[Int32, (Int32, Int64)]
-  priv mut next_request : Int32
-  priv mut frame : Int32
-  priv mut frame_count : Int32
-  priv mut idle_fired : Bool
-  priv listeners : @hashmap.HashMap[Int32, Listener]
-  priv mut moving : Bool
-  priv mut animation : Animation?
-  priv mut input_event : Event
-  priv mut handlers : Int32
-  priv mut wheel_timer : Int32
-  priv inertia : Array[Sample]
-  priv mut next_listener : Int32
-  priv pointers : Array[(Int32, Double, Double)]
-  priv mut rotating : Bool
-  priv mut dragging : Bool
-  priv mut press : (Double, Double)
-  priv mut box_start : (Double, Double, ZoomBox)?
-  priv cleanups : Array[() -> Unit]
-  priv mut destroyed : Bool
-  priv mut has_labels : Bool
-  priv targets : @hashmap.HashMap[Int64, TerrainTarget]
-  priv mut content_version : Int32
-  priv mut atlas : @label.Atlas
-  priv mut atlas_full : Bool
-  priv glyphs : @label.GlyphStore[Bitmap]
-  priv fonts : @hashmap.HashMap[String, Int32]
-  priv tile_fonts : Array[Int32]
-  priv mut labels_dirty : Bool
-  priv mut dem_version : Int32
-  priv mut placed_camera : @core.Camera?
-  priv mut placed_at : Double
-  priv mut placement_round : Int32
-  priv grid : @label.Grid
-  priv mut drawn : @hashmap.HashMap[String, Array[Draw]]
-  priv waiting : @hashmap.HashMap[Int32, Waiting]
-  priv mut ranges_waiting : Int32
-  priv mut transform_request : RequestTransform
-  priv mut next_query : Int32
-  priv mut window : Window?
-  priv feature_states : @hashmap.HashMap[
+struct Map {
+  canvas : @render_webgl2.Canvas
+  renderer : @render_webgl2.Renderer
+  mut style : @style.Style
+  mut vertex_paint : Array[Array[@style.VertexPaint]]
+  sources : Array[SourceTiles]
+  geojson : Provider
+  mut transform : @core.Transform
+  mut globe : @globe.Globe?
+  workers : Array[Worker]
+  failed_workers : Array[Bool]
+  mut next_worker : Int32
+  requests : @hashmap.HashMap[Int32, (Int32, Int64)]
+  mut next_request : Int32
+  mut frame : Int32
+  mut frame_count : Int32
+  mut idle_fired : Bool
+  listeners : @hashmap.HashMap[Int32, Listener]
+  mut moving : Bool
+  mut animation : Animation?
+  mut input_event : Event
+  mut handlers : Int32
+  mut wheel_timer : Int32
+  inertia : Array[Sample]
+  mut next_listener : Int32
+  pointers : Array[(Int32, Double, Double)]
+  mut rotating : Bool
+  mut dragging : Bool
+  mut press : (Double, Double)
+  mut box_start : (Double, Double, ZoomBox)?
+  cleanups : Array[() -> Unit]
+  mut destroyed : Bool
+  mut has_labels : Bool
+  targets : @hashmap.HashMap[Int64, TerrainTarget]
+  mut content_version : Int32
+  mut atlas : @label.Atlas
+  mut atlas_full : Bool
+  glyphs : @label.GlyphStore[Bitmap]
+  fonts : @hashmap.HashMap[String, Int32]
+  tile_fonts : Array[Int32]
+  mut labels_dirty : Bool
+  mut dem_version : Int32
+  mut placed_camera : @core.Camera?
+  mut placed_at : Double
+  mut placement_round : Int32
+  grid : @label.Grid
+  mut drawn : @hashmap.HashMap[String, Array[Draw]]
+  waiting : @hashmap.HashMap[Int32, Waiting]
+  mut ranges_waiting : Int32
+  mut transform_request : RequestTransform
+  mut next_query : Int32
+  mut window : Window?
+  feature_states : @hashmap.HashMap[
     String,
     @hashmap.HashMap[String, JsValue],
   ]
-  priv images : @hashmap.HashMap[String, @render_webgl2.StyleImage]
-  priv missing_images : @hashset.HashSet[String]
-  priv mut on_missing_image : (String) -> Unit
-  priv changed_images : @hashset.HashSet[String]
-  priv mut images_loading : Bool
-  priv mut images_held : Bool
-  priv ramps : Array[(@style.Expr, @render_webgl2.Gradient)]
-  priv relief_ramps : Array[
+  images : @hashmap.HashMap[String, @render_webgl2.StyleImage]
+  missing_images : @hashset.HashSet[String]
+  mut on_missing_image : (String) -> Unit
+  changed_images : @hashset.HashSet[String]
+  mut images_loading : Bool
+  mut images_held : Bool
+  ramps : Array[(@style.Expr, @render_webgl2.Gradient)]
+  relief_ramps : Array[
     (@style.Expr, @style.DemEncoding, @render_webgl2.Gradient),
   ]
-  priv media : Array[Media]
-  priv mut custom : CustomRenderer
-  priv mut shadows : Shadows?
-  priv mut viewshed : FixedArray[Double]?
-  priv mut clipping : FixedArray[Double]
-  priv mut cut_frame : @core.Mat4?
+  media : Array[Media]
+  mut custom : CustomRenderer
+  mut shadows : Shadows?
+  mut viewshed : FixedArray[Double]?
+  mut clipping : FixedArray[Double]
+  mut cut_frame : @core.Mat4?
 }
 
 ///|

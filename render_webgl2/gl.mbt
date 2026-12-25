@@ -15,7 +15,7 @@ pub type Mesh
 
 ///|
 #external
-type Gl
+priv type Gl
 
 ///|
 extern "js" fn is_null(gl : Gl) -> Bool =

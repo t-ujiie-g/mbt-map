@@ -116,7 +116,7 @@ test "Window copies only the pixels of a block inside it" {
 test "Window leaves what a tile holds past the image's edge" {
   let img = image(3, 3, 2, 2)
   assert_eq((img.across(), img.down(), img.rows(1)), (2, 2, 2))
-  let w = Window::new(img, true, 0, 0, 4, 4, [0], 0xee)
+  let w = Window::new(img, true, 0, 0, 4, 4, [0], 238.0)
   w.block(0, b"\x01\x02\x04\x05", false)
   w.block(1, b"\x03\x77\x06\x77", false)
   w.block(2, b"\x07\x08\x77\x77", false)
