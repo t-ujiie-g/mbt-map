@@ -257,3 +257,245 @@ test "print leaves out lines too wide for a page and draws dashes too long for i
     15, 2, 1, 0, 200, 2, 100, 200, 7, 0, 0, 0, 1, 2, 0, 0,
   ])
 }
+
+///|
+/// A layer `name` of `extent` units holding `features` (geometry type, command stream).
+fn layer_of(
+  name : String,
+  extent : Int32,
+  features : Array[(Int32, Array[Int32])],
+) -> @pbf.Writer {
+  let l = @pbf.Writer::new()
+  l.write_tag(1, @pbf.WIRE_LEN)
+  l.write_string(name)
+  for feature in features {
+    let g = @pbf.Writer::new()
+    let geometry = feature.1
+    let mut i = 0
+    while i < geometry.length() {
+      let header = geometry[i]
+      g.write_varint32(header)
+      i += 1
+      if (header & 7) != 7 {
+        for _ in 0..<((header >> 3) * 2) {
+          g.write_svarint32(geometry[i])
+          i += 1
+        }
+      }
+    }
+    let f = @pbf.Writer::new()
+    f.write_tag(3, @pbf.WIRE_VARINT)
+    f.write_varint32(feature.0)
+    f.write_tag(4, @pbf.WIRE_LEN)
+    f.write_bytes(g.to_bytes())
+    l.write_tag(2, @pbf.WIRE_LEN)
+    l.write_bytes(f.to_bytes())
+  }
+  l.write_tag(5, @pbf.WIRE_VARINT)
+  l.write_varint32(extent)
+  l
+}
+
+///|
+/// Lines along y = 200 and y = 300, the square (0, 0)-(100, 100) and a point, in 8192 units.
+fn two_lines_tile() -> Bytes {
+  tile_of([
+    layer_of("line", 8192, [
+      (2, [cmd(1, 1), 0, 200, cmd(2, 1), 100, 0]),
+      (2, [cmd(1, 1), 0, 300, cmd(2, 1), 100, 0]),
+    ]),
+    layer_of("poly", 8192, [
+      (3, [cmd(1, 1), 0, 0, cmd(2, 3), 100, 0, 0, 100, -100, 0, cmd(7, 1)]),
+    ]),
+    layer_of("pts", 8192, [(1, [cmd(1, 1), 50, 50])]),
+  ])
+}
+
+///|
+test "print takes no layers or 65536 of them and zooms 0 to 30, not numbers as large as a page's largest" {
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(query_style))
+  let tile = query_tile()
+  assert_true(
+    p.print("a", tile, 14, print_request([])) is Some(out) && out.length() == 0,
+  )
+  for
+    request in [
+      print_request(Array::make(65536, 0)),
+      print_request([0], zoom=0),
+      print_request([0], zoom=30),
+    ] {
+    assert_true(p.print("a", tile, 14, request) is Some(_))
+  }
+  for
+    request in [
+      print_request([0], grow=1.0e7),
+      print_request([0], matrix=[1, 0, 0, -1.0e7, 0, 0]),
+    ] {
+    assert_eq(p.print("a", tile, 14, request), None)
+  }
+}
+
+///|
+test "print paints opaque features alike as one path after one miter limit, see-through ones each" {
+  let style =
+    #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
+    #| "layers": [
+    #|  {"id": "opaque", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-width": 2}},
+    #|  {"id": "faint", "type": "line", "source": "a", "source-layer": "line",
+    #|   "paint": {"line-width": 2, "line-color": "rgba(0, 0, 0, 0.5)", "line-opacity": 0.5}},
+    #|  {"id": "clear", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-opacity": 0}},
+    #|  {"id": "dots", "type": "line", "source": "a", "source-layer": "pts"},
+    #|  {"id": "lines filled", "type": "fill", "source": "a", "source-layer": "line"},
+    #|  {"id": "no outline", "type": "fill", "source": "a", "source-layer": "poly",
+    #|   "paint": {"fill-antialias": false, "fill-outline-color": "red"}}
+    #| ]}
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  let list = chunks(
+    p
+    .print(
+      "a",
+      two_lines_tile(),
+      14,
+      print_request([0, 1, 2, 3, 4, 5], pixels=2),
+    )
+    .unwrap(),
+  )
+  assert_eq(list.map(c => c.0), [0, 1, 5])
+  let paths : Array[Double] = [1, 0, 200, 2, 100, 200, 1, 0, 300, 2, 100, 300]
+  assert_eq(drawing(list[0].1), [15, 2, ..paths, 7, 0, 0, 0, 1, 4, 0, 0])
+  let faint = [7.0, 0, 0, 0, 0.25, 4, 0, 0]
+  assert_eq(
+    drawing(list[1].1),
+    [15, 2, ..paths[:6], ..faint, ..paths[6:], ..faint],
+  )
+  assert_eq(drawing(list[2].1), square + [6, 0, 0, 0, 1, 0])
+}
+
+///|
+test "print moves a layer through its whole matrix, turned by the bearing when on the viewport" {
+  let style =
+    #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
+    #| "layers": [
+    #|  {"id": "map", "type": "fill", "source": "a", "source-layer": "poly", "paint": {"fill-translate": [3, 4]}},
+    #|  {"id": "view", "type": "fill", "source": "a", "source-layer": "poly",
+    #|   "paint": {"fill-translate": [3, 4], "fill-translate-anchor": "viewport"}}
+    #| ]}
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  let request = print_request([0, 1], pixels=2, bearing=1, matrix=[
+    2, 0.5, 0.25, 3, 7, 11,
+  ])
+  let list = chunks(p.print("a", query_tile(), 14, request).unwrap())
+  assert_eq(list[0].1[2:8].to_owned(), [2, 0.5, 0.25, 3, 21, 38])
+  let (c, s) = (@math.cos(1.0), @math.sin(1.0))
+  let (dx, dy) = (2.0 * (3.0 * c - 4.0 * s), 2.0 * (3.0 * s + 4.0 * c))
+  let turned = list[1].1
+  assert_eq(turned[2:6].to_owned(), [2, 0.5, 0.25, 3])
+  assert_true((turned[6] - (7.0 + 2.0 * dx + 0.25 * dy)).abs() < 1.0e-9)
+  assert_true((turned[7] - (11.0 + 0.5 * dx + 3.0 * dy)).abs() < 1.0e-9)
+}
+
+///|
+test "print keeps features whose reach crosses into the frame, not those that meet its edge" {
+  let style =
+    #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
+    #| "layers": [
+    #|  {"id": "road", "type": "line", "source": "a", "source-layer": "line",
+    #|   "paint": {"line-width": 4, "line-translate": [10, 20]}},
+    #|  {"id": "area", "type": "fill", "source": "a", "source-layer": "poly",
+    #|   "paint": {"fill-translate": [10, 20]}}
+    #| ]}
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  // Layers of 4096 units: the road runs from (10, 220) to (110, 220), 2 units each way, the
+  // area from (10, 20) to (110, 100).
+  let tile = tile_of([
+    layer_of("line", 4096, [(2, [cmd(1, 1), 0, 100, cmd(2, 1), 50, 0])]),
+    layer_of("poly", 4096, [
+      (3, [cmd(1, 1), 0, 0, cmd(2, 3), 50, 0, 0, 40, -50, 0, cmd(7, 1)]),
+    ]),
+  ])
+  let drawn = (layer : Int32, frame : Array[Double]) => {
+    chunks(p.print("a", tile, 14, print_request([layer], frame~)).unwrap()).length() ==
+    1
+  }
+  let far = 1.0e6
+  for
+    i, case in [
+      (0, [-far, -far, 8.0, far], false),
+      (0, [-far, -far, 8.5, far], true),
+      (0, [112.0, -far, far, far], false),
+      (0, [111.5, -far, far, far], true),
+      (0, [-far, -far, far, 218.0], false),
+      (0, [-far, -far, far, 218.5], true),
+      (0, [-far, 222.0, far, far], false),
+      (0, [-far, 221.5, far, far], true),
+      (1, [-far, -far, 10.0, far], false),
+      (1, [-far, -far, 10.5, far], true),
+      (1, [110.0, -far, far, far], false),
+      (1, [-far, -far, far, 20.0], false),
+      (1, [-far, -far, far, 20.5], true),
+      (1, [-far, 100.0, far, far], false),
+      (1, [-far, 99.5, far, far], true),
+    ] {
+    assert_eq(drawn(case.0, case.1), case.2, msg="case \{i}")
+  }
+}
+
+///|
+test "print leaves out lines reaching 10^6 units, and scales widths, gaps and dashes by pixels" {
+  let style =
+    #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
+    #| "layers": [
+    #|  {"id": "edge", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-width": 2, "line-offset": 999999}},
+    #|  {"id": "inside", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-width": 2, "line-offset": 999998}},
+    #|  {"id": "cased", "type": "line", "source": "a", "source-layer": "line",
+    #|   "paint": {"line-width": 1, "line-gap-width": 2}, "layout": {"line-join": "round"}},
+    #|  {"id": "dashed", "type": "line", "source": "a", "source-layer": "line",
+    #|   "paint": {"line-width": 2, "line-dasharray": [1, 2]}, "layout": {"line-join": "round"}},
+    #|  {"id": "ring", "type": "line", "source": "a", "source-layer": "poly",
+    #|   "paint": {"line-gap-width": 0}, "layout": {"line-join": "round"}}
+    #| ]}
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  let tile = query_tile()
+  let at = (pixels : Double) => {
+    chunks(
+      p.print("a", tile, 14, print_request([0, 1, 2, 3, 4], pixels~)).unwrap(),
+    )
+  }
+  assert_eq(at(1).map(c => c.0), [1, 2, 3, 4])
+  let doubled = at(2)
+  assert_eq(doubled.map(c => c.0), [2, 3, 4])
+  assert_eq(drawing(doubled[0].1), [
+    1, 0, 197, 2, 100, 197, 1, 0, 203, 2, 100, 203, 7, 0, 0, 0, 1, 2, 0, 1,
+  ])
+  assert_eq(drawing(doubled[1].1)[:5].to_owned(), [14, 0, 2, 4, 8])
+  assert_eq(drawing(doubled[2].1), square + [7, 0, 0, 0, 1, 2, 0, 1])
+}
+
+///|
+test "print refuses a tile that would print more than 2^22 numbers" {
+  // A zigzag of 20,000 points prints 60,000 numbers a layer: 72 layers are past the limit.
+  let geometry = [cmd(1, 1), 0, 0, cmd(2, 19_999)]
+  for k in 0..<19_999 {
+    geometry.push(1)
+    geometry.push(if k % 2 == 0 { 1 } else { -1 })
+  }
+  let tile = tile_of([layer_of("line", 8192, [(2, geometry)])])
+  let layers = StringBuilder()
+  for i in 0..<72 {
+    if i > 0 {
+      layers.write_string(",")
+    }
+    layers.write_string(
+      "{\"id\": \"l\{i}\", \"type\": \"line\", \"source\": \"a\", \"source-layer\": \"line\"}",
+    )
+  }
+  let style = "{\"sources\": {\"a\": {\"type\": \"vector\", \"tiles\": [\"t\"]}}, \"layers\": [\{layers}]}"
+  let p = @worker.TileProcessor::from_utf8(@utf8.encode(style))
+  let few = p.print("a", tile, 14, print_request(Array::makei(69, i => i)))
+  assert_true(few is Some(out) && out.length() > 4_000_000)
+  assert_eq(
+    p.print("a", tile, 14, print_request(Array::makei(72, i => i))),
+    None,
+  )
+  assert_eq(p.error(), "too much to print in one tile")
+}

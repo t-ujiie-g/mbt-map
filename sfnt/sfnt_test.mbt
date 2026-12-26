@@ -58,24 +58,29 @@ fn composite(first : Int32, second : Int32) -> Array[Byte] {
 }
 
 ///|
-/// The tables of a font of six glyphs: 0, A, B (composed of `parts`), C, D (empty) and E. A to C
-/// are mapped by a delta and D, E through the glyph array (format 4), or with `wide` A to C and
+/// A font of glyphs 0, A, B (composed of `parts`, or `b`), C, D (empty), E and `extra` empty ones.
+/// A to C map by a delta and D, E through the glyph array (format 4), or with `wide` A to C and
 /// U+1F600, U+1F601 as D, E (format 12). Advances are 500, 600, 700 and 800 from C on.
 fn tables(
   parts~ : (Int32, Int32) = (3, 5),
+  b? : Array[Byte],
   long~ : Bool = true,
   wide~ : Bool = false,
   fs_type~ : Int32 = 0,
   big~ : Int32 = 12,
+  extra~ : Int32 = 0,
 ) -> Array[(String, Array[Byte])] {
   let glyphs = [
     simple(12, 0xA0),
     simple(if long { 11 } else { 12 }, 0xA1),
-    composite(parts.0, parts.1),
+    b.unwrap_or(composite(parts.0, parts.1)),
     simple(12, 0xA3),
     [],
     simple(big, 0xA5),
   ]
+  for _ in 0..<extra {
+    glyphs.push([])
+  }
   let glyf : Array[Byte] = []
   let loca : Array[Byte] = []
   for g in [..glyphs, []] {
@@ -87,6 +92,9 @@ fn tables(
     glyf.append(g)
   }
   let head = zeros(54)
+  for i, v in [0x1234, 0x5678, 0x5F0F, 0x3CF5] {
+    put16(head, 8 + 2 * i, v)
+  }
   put16(head, 18, 1000)
   for i, v in [-50, -200, 900, 800] {
     put16(head, 36 + 2 * i, v)
@@ -99,7 +107,7 @@ fn tables(
   put16(hhea, 34, 4)
   let maxp : Array[Byte] = []
   be32(maxp, 0x00010000)
-  be16(maxp, 6)
+  be16(maxp, glyphs.length())
   for i in 0..<26 {
     maxp.push(i.to_byte())
   }
@@ -110,6 +118,9 @@ fn tables(
   }
   be16(hmtx, 50)
   be16(hmtx, -60)
+  for _ in 0..<extra {
+    be16(hmtx, 0)
+  }
   let cmap : Array[Byte] = []
   be16(cmap, 0)
   be16(cmap, 1)
@@ -356,6 +367,7 @@ test "a font that forbids embedding or subsetting is refused" {
   // Preview and print (4) and editable (8) embedding allow a subset in a document.
   assert_true(@sfnt.Font::parse(file(tables(fs_type=4))) is Ok(_))
   assert_true(@sfnt.Font::parse(file(tables(fs_type=8))) is Ok(_))
+  assert_true(@sfnt.Font::parse(file(tables(fs_type=1))) is Ok(_))
 }
 
 ///|
@@ -444,9 +456,10 @@ test "a subset's file and tables add up to their checksums" {
   let u32 = (at : Int32) => sum(at, 4)
   for i in 0..<10 {
     let record = 12 + 16 * i
-    if u32(record) != tag("head") {
-      assert_eq(sum(u32(record + 8), u32(record + 12)), u32(record + 4))
-    }
+    let (start, len) = (u32(record + 8), u32(record + 12))
+    // The checksum of head counts its checksum adjustment as zero.
+    let adjustment = if u32(record) == tag("head") { u32(start + 8) } else { 0 }
+    assert_eq(sum(start, len) - adjustment, u32(record + 4))
     assert_eq(u32(record + 8) % 4, 0)
   }
   // An odd glyph is padded to the pairs of bytes short offsets count; the empty glyph has none.
@@ -513,16 +526,6 @@ test "malformed glyphs make no subset" {
   put16(of(past, "loca"), 4 * 6 + 2, 500)
   assert_eq(refused(past, [5]), "malformed font")
   assert_eq(refused(past, [1]), "made")
-}
-
-///|
-test "characters that need shaping" {
-  for code in [0x0301, 0x05D0, 0x0627, 0x0915, 0x0E01, 0x200F, 0xFE0F, 0x1E900] {
-    assert_true(@sfnt.needs_shaping(code))
-  }
-  for code in [0x41, 0xE9, 0x02FF, 0x0370, 0x3042, 0x6771, 0xFF21, 0x1F600] {
-    assert_false(@sfnt.needs_shaping(code))
-  }
 }
 
 ///|

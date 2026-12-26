@@ -160,11 +160,6 @@ test "content: refuses what is not a drawing" {
     "error: operation 3: invalid number",
   )
   assert_eq(drawn([9, 10, 10]), "error: operation 2: invalid")
-  let deep : Array[Double] = Array::make(@pdf.MAX_SAVES, 9.0)
-  assert_true(
-    @pdf.content(deep + Array::make(@pdf.MAX_SAVES, 10.0), 100.0, 0) is Ok(_),
-  )
-  assert_true(@pdf.content([9.0] + deep, 100.0, 0) is Err(_))
   for height in [0.0, -1.0, 0.0 / 0.0, 2.0e7] {
     assert_true(@pdf.content([], height, 0) is Err("invalid page height"))
   }
@@ -634,4 +629,227 @@ test "content: refuses transforms, dashes and miter limits it cannot write" {
     )
   }
   assert_true(drawn([14, 0, 64] + Array::make(64, 1.0)).has_prefix(HEAD + "["))
+}
+
+///|
+test "content: strokes take every cap and join, a zero width and their own color; a line may follow a rectangle" {
+  let rect = [5.0, 0, 0, 25.4, 25.4]
+  assert_eq(
+    drawn(rect + [2, 50.8, 0, 7, 0.2, 0.4, 0.6, 1, 0, 2, 1]),
+    HEAD + "0 0 72 72 re\n144 0 l\n0.2 0.4 0.6 RG\n0 w\n2 J\n1 j\nS\n",
+  )
+  assert_eq(
+    drawn(rect + [7, 0, 0, 0, 1, 0, 0, 2]),
+    HEAD + "0 0 72 72 re\n0 0 0 RG\n0 w\n0 J\n2 j\nS\n",
+  )
+}
+
+///|
+test "content: only whole codes from 1 to 15 are operations; a path or point ends where its paint does" {
+  let rect = [5.0, 0, 0, 1, 1]
+  let stroke = [7.0, 0, 0, 0, 1, 1, 0, 0]
+  let bad : Array[Array[Double]] = [
+    [0, 0, 0],
+    [-1, 0, 0],
+    [1.5, 0, 0],
+    [16, 0, 0],
+    rect + [7, 1.5, 0, 0, 1, 1, 0, 0],
+    rect + [7, 0, 1.5, 0, 1, 1, 0, 0],
+    rect + stroke + [2, 1, 1],
+    rect + [11, 0, 2, 1, 1],
+    rect + [9, 6, 0, 0, 0, 1, 0, 10],
+  ]
+  for ops in bad {
+    assert_true(
+      drawn(ops).has_prefix("error: "),
+      msg="\{ops.length()} numbers from \{ops[0]}",
+    )
+  }
+}
+
+///|
+test "content: saves nest 24 deep, no deeper" {
+  let nested = (depth : Int32) => {
+    @pdf.content(Array::make(depth, 9.0) + Array::make(depth, 10.0), 100.0, 0)
+  }
+  assert_true(nested(24) is Ok(_))
+  assert_true(nested(25) is Err("operation 24: invalid"))
+}
+
+///|
+test "content: a restore forgets the opacity, so the next paint sets it even to zero" {
+  let rect = [5.0, 0, 0, 25.4, 25.4]
+  let fill = [6.0, 0, 0, 0, 0, 0]
+  let stroke = [7.0, 0, 0, 0, 0, 25.4, 0, 0]
+  assert_eq(
+    drawn(rect + fill + [9, 10] + rect + fill),
+    HEAD +
+    "0 0 72 72 re\n/F0 gs\n0 0 0 rg\nf\nq\nQ\n0 0 72 72 re\n/F0 gs\n0 0 0 rg\nf\n",
+  )
+  let s = "0 0 0 RG\n72 w\n0 J\n0 j\nS\n"
+  assert_eq(
+    drawn(rect + stroke + [9, 10] + rect + stroke),
+    HEAD + "0 0 72 72 re\n/S0 gs\n" + s + "q\nQ\n0 0 72 72 re\n/S0 gs\n" + s,
+  )
+}
+
+///|
+test "content: a shear is a transform; a dash may not be negative; a miter limit may be 1" {
+  assert_eq(
+    drawn([9, 13, 1, 0, 1, 1, 0, 0, 10]),
+    HEAD + "q\n2.834646 0 2.834646 2.834646 0 0 cm\nQ\n",
+  )
+  assert_true(drawn([14, 0, 2, 2, -1]).has_prefix("error: "))
+  assert_eq(drawn([15, 1]), HEAD + "1 M\n")
+}
+
+///|
+test "content: text glyphs run from 0 to 65535; its green and blue are checked" {
+  let text = (numbers : Array[Double]) => drawn([12, ..numbers])
+  assert_eq(
+    text([1, 0, 0, 0, 0, 0, 1, 2, 0, 65535]),
+    HEAD + "0 0 0 rg\nBT\n/T0 2.834646 Tf\n1 0 0 -1 0 0 Tm\n<0000FFFF> Tj\nET\n",
+  )
+  assert_true(text([1, 0, 0, 0, 2, 0, 1, 1, 5]).has_prefix("error: "))
+  assert_true(text([1, 0, 0, 0, 0, 2, 1, 1, 5]).has_prefix("error: "))
+}
+
+///|
+test "text_glyphs: walks past other operations, dash lists up to 64 and texts up to 4096 glyphs" {
+  let text = [12.0, 1, 0, 0, 0, 0, 0, 1, 2, 0, 65535]
+  assert_eq(@pdf.text_glyphs([1.0, 0, 0] + text), [0, 65535])
+  assert_eq(@pdf.text_glyphs([14.0, 0, 0] + text), [0, 65535])
+  assert_eq(@pdf.text_glyphs([14.0, 0, 64] + Array::make(64, 1.0) + text), [
+    0, 65535,
+  ])
+  assert_eq(@pdf.text_glyphs([14.0, 0, 65] + Array::make(65, 1.0) + text), [])
+  // What is not an operation ends the walk, whatever could follow it.
+  for prefix in [[0.0, 0, 0], [-1.0, 0, 0], [1.5, 0, 0], [16.0, 0, 0]] {
+    assert_eq(@pdf.text_glyphs(prefix + text), [], msg="\{prefix[0]}")
+  }
+  let many = @pdf.text_glyphs(
+    [12.0, 1, 0, 0, 0, 0, 0, 1, 4096] + Array::make(4096, 3.0),
+  )
+  assert_eq(many.length(), 4096)
+  assert_eq(
+    @pdf.text_glyphs([12.0, 1, 0, 0, 0, 0, 0, 1, 4097] + Array::make(4097, 3.0)),
+    [],
+  )
+}
+
+///|
+test "document: takes pages, images, masks, titles and files at their limits" {
+  let c = @pdf.content([], 100.0, 0).unwrap()
+  let image : @pdf.Image = {
+    width: 1,
+    height: 1,
+    kind: Rgb,
+    length: 0L,
+    mask: -1,
+  }
+  let gray : @pdf.Image = { ..image, kind: Gray, }
+  for size in [(1.0, 5080.0), (5080.0, 1.0)] {
+    assert_true(@pdf.document(size.0, size.1, c, 0L, false, []) is Ok(_))
+  }
+  let side = 1 << 20
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, [
+      { ..image, width: side, height: side, },
+    ])
+    is Ok(_),
+  )
+  for bad in [{ ..image, width: side + 1, }, { ..image, height: 0, }] {
+    assert_true(
+      @pdf.document(100.0, 100.0, c, 0L, false, [bad])
+      is Err("image 0: invalid"),
+    )
+  }
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, Array::make(4096, image)) is Ok(_),
+  )
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, Array::make(4097, image))
+    is Err("too many images"),
+  )
+  let masked = joined(
+    @pdf.document(100.0, 100.0, c, 0L, false, [gray, { ..image, mask: 0, }]).unwrap(),
+    ["", "", ""],
+  )
+  assert_true(masked.contains("/FlateDecode /SMask 6 0 R /Length 0 >>"))
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, [], title=String::make(1000, 'a'))
+    is Ok(_),
+  )
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, [], title=String::make(1001, 'a'))
+    is Err("title too long"),
+  )
+  // The table may start at the last offset ten digits hold, and not one byte after.
+  let ten = 1_000_000_000L
+  let file = text(@pdf.document(100.0, 100.0, c, ten, false, []).unwrap().bytes)
+  let at = file.find("startxref\n").unwrap() + 10
+  let mut table = 0L
+  for d in file[at:file.length() - 7] {
+    table = table * 10L + (d.to_int() - '0').to_int64()
+  }
+  let longest = 9_999_999_999L - (table - ten)
+  assert_true(
+    @pdf.document(100.0, 100.0, c, longest, false, []) is Ok(frame) &&
+    text(frame.bytes).contains("\n9999999999\n%%EOF"),
+  )
+  assert_true(
+    @pdf.document(100.0, 100.0, c, longest + 1L, false, [])
+    is Err("file too large"),
+  )
+}
+
+///|
+test "document: opacities of strokes alone, or of one fill, are declared" {
+  let declared = (ops : Array[Double]) => {
+    let c = @pdf.content(ops, 100.0, 0).unwrap()
+    text(@pdf.document(100.0, 100.0, c, 0L, false, []).unwrap().bytes).contains(
+      "/ExtGState",
+    )
+  }
+  assert_true(declared([5, 0, 0, 1, 1, 7, 0, 0, 0, 0.5, 1, 0, 0]))
+  assert_true(declared([5, 0, 0, 1, 1, 6, 0, 0, 0, 0.5, 0]))
+  assert_false(declared([]))
+}
+
+///|
+test "document: takes fonts at the edges of their names, metrics, glyphs and characters" {
+  let c = @pdf.content([12, 1, 0, 0, 0, 0, 0, 1, 1, 1], 100.0, 0).unwrap()
+  let taken = (font : @pdf.EmbeddedFont) => {
+    @pdf.document(100.0, 100.0, c, 0L, false, [], font~) is Ok(_)
+  }
+  let f = a_font()
+  assert_true(taken({ ..f, name: "A", }))
+  assert_true(taken({ ..f, widths: [0], unicode: [0], }))
+  assert_true(taken({ ..f, widths: [100_000, 0, 0], }))
+  assert_true(
+    taken({
+      ..f,
+      widths: Array::make(65535, 0),
+      unicode: Array::make(65535, 0),
+    }),
+  )
+  assert_true(taken({ ..f, unicode: [0x10FFFF, 0xE000, 0xD7FF], }))
+  assert_true(taken({ ..f, bbox: (-100_000, -100_000, 100_000, 100_000), }))
+  assert_true(taken({ ..f, flags: 0, length: 0L, raw_length: 0L, }))
+  assert_true(taken({ ..f, raw_length: 9_999_999_999L, }))
+  let font = { ..f, length: 9_999_999_999L, }
+  assert_true(
+    @pdf.document(100.0, 100.0, c, 0L, false, [], font~)
+    is Err("file too large"),
+  )
+  assert_false(taken({ ..f, unicode: [0, 0xDFFF, 0], }))
+  assert_false(taken({ ..f, length: 10_000_000_000L, }))
+  assert_false(taken({ ..f, raw_length: -1L, }))
+  let mapped = text(
+    @pdf.document(100.0, 100.0, c, 0L, false, [], font={
+      ..f,
+      unicode: [0, 0x10000, 0xFFFF],
+    }).unwrap().bytes,
+  )
+  assert_true(mapped.contains("<0001> <D800DC00>\n<0002> <FFFF>\n"))
 }

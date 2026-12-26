@@ -141,7 +141,6 @@ pub fn Font::parse(bytes : Bytes) -> Result[Font, String] {
     head.len >= 54 &&
     hhea.len >= HHEA_METRICS + 2 &&
     maxp.len >= 6 &&
-    hmtx.len >= 4 &&
     cmap.len >= 4 else {
     return Err("malformed font")
   }
@@ -161,7 +160,6 @@ pub fn Font::parse(bytes : Bytes) -> Result[Font, String] {
     units_per_em >= 16 &&
     units_per_em <= 16384 &&
     format <= 1 &&
-    glyphs >= 1 &&
     metrics >= 1 &&
     metrics <= glyphs &&
     hmtx.len >= 2 * metrics + 2 * glyphs &&
@@ -265,7 +263,6 @@ pub fn Font::glyph(self : Font, code : Int32) -> Int32 {
     }
     found
   } else {
-    guard code <= 0xFFFF else { return 0 }
     // Four arrays a segment: end codes, a pad, start codes, deltas, range offsets.
     let segments = d.u16(at + 6) / 2
     let ends = at + 14

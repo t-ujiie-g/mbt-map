@@ -1,0 +1,571 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+    "node": "v22.23.4"
+  },
+  "package": "sfnt",
+  "target": "wasm-gc",
+  "tests": 41,
+  "generated": 825,
+  "sampled": 825,
+  "seed": null,
+  "killed": 756,
+  "timeout": 18,
+  "crash": 0,
+  "survived": 48,
+  "invalid": 3,
+  "score": 0.9416058394160584,
+  "seconds": 9499,
+  "perTest": {
+    "cmap_test.mbt: format 4: a search through many segments, by delta and through the glyph array": {
+      "kills": 173,
+      "unique": 15
+    },
+    "cmap_test.mbt: format 12: a search through groups that stops at the last one": {
+      "kills": 127,
+      "unique": 3
+    },
+    "cmap_test.mbt: a glyph array read up to the file's last byte, and not past it": {
+      "kills": 159,
+      "unique": 4
+    },
+    "cmap_test.mbt: a record pointing past the file is passed over for the next one": {
+      "kills": 129,
+      "unique": 2
+    },
+    "cmap_test.mbt: which encodings and formats a cmap is read in, and subtables that do not fit": {
+      "kills": 176,
+      "unique": 12
+    },
+    "parse_test.mbt: a file is read from 12 bytes up to 64 MB": {
+      "kills": 27,
+      "unique": 6
+    },
+    "parse_test.mbt: a directory of 512 tables, an empty fvar, glyf or table at the file's end": {
+      "kills": 137,
+      "unique": 8
+    },
+    "parse_test.mbt: tables just long enough are read, a byte shorter refused": {
+      "kills": 162,
+      "unique": 11
+    },
+    "parse_test.mbt: units per em from 16 to 16384, metrics from 1 to the glyph count": {
+      "kills": 107,
+      "unique": 7
+    },
+    "parse_test.mbt: an OS/2 of 10 bytes is enough to forbid, and a shorter one is not read": {
+      "kills": 93,
+      "unique": 3
+    },
+    "parse_test.mbt: flags: italic from macStyle bit 1, fixed pitch from post, serif from the family class": {
+      "kills": 133,
+      "unique": 20
+    },
+    "parse_test.mbt: the cap height is OS/2's from version 2 and 90 bytes, else the ascent; metrics are signed": {
+      "kills": 110,
+      "unique": 6
+    },
+    "parse_test.mbt: the PostScript name is the first Windows or Macintosh name 6, as long as it says": {
+      "kills": 158,
+      "unique": 15
+    },
+    "parse_test.mbt: a name that runs past its table, though not past the file, is no name": {
+      "kills": 94,
+      "unique": 1
+    },
+    "sfnt_test.mbt: a font's size, glyph count and description": {
+      "kills": 174,
+      "unique": 11
+    },
+    "sfnt_test.mbt: a font without OS/2, post and name describes itself from head and hhea": {
+      "kills": 100,
+      "unique": 1
+    },
+    "sfnt_test.mbt: a Macintosh name is read a byte a character, a name cut short gives Font": {
+      "kills": 133,
+      "unique": 0
+    },
+    "sfnt_test.mbt: characters map to glyphs by delta and through the glyph array (format 4)": {
+      "kills": 151,
+      "unique": 0
+    },
+    "sfnt_test.mbt: characters map to glyphs by groups (format 12)": {
+      "kills": 124,
+      "unique": 0
+    },
+    "sfnt_test.mbt: a glyph the map gives outside the font is no glyph": {
+      "kills": 141,
+      "unique": 0
+    },
+    "sfnt_test.mbt: advances, the last one repeated for the glyphs after it": {
+      "kills": 98,
+      "unique": 3
+    },
+    "sfnt_test.mbt: what is not a single static TrueType font is refused by its kind": {
+      "kills": 95,
+      "unique": 5
+    },
+    "sfnt_test.mbt: a font that forbids embedding or subsetting is refused": {
+      "kills": 94,
+      "unique": 1
+    },
+    "sfnt_test.mbt: a font without a Unicode character map is refused": {
+      "kills": 83,
+      "unique": 1
+    },
+    "sfnt_test.mbt: malformed fonts are refused": {
+      "kills": 50,
+      "unique": 4
+    },
+    "sfnt_test.mbt: a subset holds the wanted glyphs, their components and glyph 0, renumbered": {
+      "kills": 237,
+      "unique": 6
+    },
+    "sfnt_test.mbt: a subset's file and tables add up to their checksums": {
+      "kills": 186,
+      "unique": 16
+    },
+    "sfnt_test.mbt: a subset of a font with short offsets, and one too large for them": {
+      "kills": 163,
+      "unique": 14
+    },
+    "sfnt_test.mbt: a subset without the optional tables": {
+      "kills": 136,
+      "unique": 0
+    },
+    "sfnt_test.mbt: a glyph composed of itself is taken once": {
+      "kills": 183,
+      "unique": 0
+    },
+    "sfnt_test.mbt: malformed glyphs make no subset": {
+      "kills": 147,
+      "unique": 8
+    },
+    "sfnt_test.mbt: the cmap read is full Unicode before the basic plane, Windows before Unicode": {
+      "kills": 175,
+      "unique": 13
+    },
+    "sfnt_test.mbt: a subset keeps an hhea longer than its 36 bytes, the metrics count in place": {
+      "kills": 186,
+      "unique": 6
+    },
+    "sfnt_test.mbt: a subset larger than its file, outlines shared through loca, is refused": {
+      "kills": 162,
+      "unique": 1
+    },
+    "subset_test.mbt: components after one, two and four scale numbers are found and renumbered": {
+      "kills": 181,
+      "unique": 6
+    },
+    "subset_test.mbt: composites: a last component of words, glyph 0 as a component, a header alone": {
+      "kills": 177,
+      "unique": 8
+    },
+    "subset_test.mbt: components renumbered past 255 keep their high byte": {
+      "kills": 175,
+      "unique": 1
+    },
+    "subset_test.mbt: offsets are short up to 2 x 65535 bytes of glyphs, odd glyphs counted padded": {
+      "kills": 158,
+      "unique": 6
+    },
+    "subset_test.mbt: advances all alike leave one metric": {
+      "kills": 157,
+      "unique": 1
+    },
+    "subset_test.mbt: the directory's search fields, head's magic number kept and an empty table copied": {
+      "kills": 145,
+      "unique": 10
+    },
+    "subset_test.mbt: characters at the edges of the ranges that need shaping": {
+      "kills": 41,
+      "unique": 41
+    }
+  },
+  "survivors": [
+    {
+      "file": "font.mbt",
+      "line": 50,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut v = 0"
+    },
+    {
+      "file": "font.mbt",
+      "line": 77,
+      "op": "int",
+      "from": "0x0100",
+      "to": "0x101",
+      "code": "const NO_SUBSETTING : Int32 = 0x0100"
+    },
+    {
+      "file": "font.mbt",
+      "line": 80,
+      "op": "int",
+      "from": "0x0200",
+      "to": "0x201",
+      "code": "const BITMAP_ONLY : Int32 = 0x0200"
+    },
+    {
+      "file": "font.mbt",
+      "line": 201,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard count <= MAX_RECORDS else { return (0, 0) }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 202,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut best = (0, 0)"
+    },
+    {
+      "file": "font.mbt",
+      "line": 209,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard data.ok && offset <= cmap.len - 4 else { continue }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 209,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "guard data.ok && offset <= cmap.len - 4 else { continue }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 218,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "4"
+    },
+    {
+      "file": "font.mbt",
+      "line": 224,
+      "op": "int",
+      "from": "14",
+      "to": "15",
+      "code": "fits(14) &&"
+    },
+    {
+      "file": "font.mbt",
+      "line": 270,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let mut high = segments - 1"
+    },
+    {
+      "file": "font.mbt",
+      "line": 282,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "guard segments > 0 &&"
+    },
+    {
+      "file": "font.mbt",
+      "line": 282,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "guard segments > 0 &&"
+    },
+    {
+      "file": "font.mbt",
+      "line": 283,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "d.u16(ends + 2 * low) >= code &&"
+    },
+    {
+      "file": "font.mbt",
+      "line": 302,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if glyph > 0 && glyph < self.glyphs {"
+    },
+    {
+      "file": "font.mbt",
+      "line": 407,
+      "op": "if",
+      "from": "t.len >= 6",
+      "to": "true",
+      "code": "if t.len >= 6 {"
+    },
+    {
+      "file": "font.mbt",
+      "line": 407,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if t.len >= 6 {"
+    },
+    {
+      "file": "font.mbt",
+      "line": 407,
+      "op": "int",
+      "from": "6",
+      "to": "7",
+      "code": "if t.len >= 6 {"
+    },
+    {
+      "file": "font.mbt",
+      "line": 408,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "let count = d.u16(t.start + 2).min(MAX_RECORDS)"
+    },
+    {
+      "file": "font.mbt",
+      "line": 412,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "guard record + 12 <= t.start + t.len else { break }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 412,
+      "op": "int",
+      "from": "12",
+      "to": "13",
+      "code": "guard record + 12 <= t.start + t.len else { break }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 412,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard record + 12 <= t.start + t.len else { break }"
+    },
+    {
+      "file": "font.mbt",
+      "line": 441,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "d.ok = true"
+    },
+    {
+      "file": "read.mbt",
+      "line": 11,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "guard at >= 0 && at < self.bytes.length() else {"
+    },
+    {
+      "file": "read.mbt",
+      "line": 11,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "guard at >= 0 && at < self.bytes.length() else {"
+    },
+    {
+      "file": "read.mbt",
+      "line": 12,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "self.ok = false"
+    },
+    {
+      "file": "read.mbt",
+      "line": 13,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "return 0"
+    },
+    {
+      "file": "read.mbt",
+      "line": 43,
+      "op": "bool",
+      "from": "&&",
+      "to": "||",
+      "code": "guard v >= 0 && v <= self.bytes.length() else {"
+    },
+    {
+      "file": "read.mbt",
+      "line": 44,
+      "op": "boollit",
+      "from": "false",
+      "to": "true",
+      "code": "self.ok = false"
+    },
+    {
+      "file": "read.mbt",
+      "line": 45,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "return 0"
+    },
+    {
+      "file": "read.mbt",
+      "line": 58,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let absent : Span = { start: 0, len: -1, }"
+    },
+    {
+      "file": "read.mbt",
+      "line": 58,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let absent : Span = { start: 0, len: -1, }"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 56,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "guard at + 4 <= start + len else { return false }"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 56,
+      "op": "int",
+      "from": "4",
+      "to": "5",
+      "code": "guard at + 4 <= start + len else { return false }"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 56,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "guard at + 4 <= start + len else { return false }"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 64,
+      "op": "if",
+      "from": "(flags & WE_HAVE_A_TWO_BY_TWO) != 0",
+      "to": "false",
+      "code": "} else if (flags & WE_HAVE_A_TWO_BY_TWO) != 0 {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 90,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if glyph > 0 && glyph < self.glyphs && !taken[glyph] {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 97,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if len >= 10 && d.i16(start) < 0 {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 97,
+      "op": "int",
+      "from": "10",
+      "to": "11",
+      "code": "if len >= 10 && d.i16(start) < 0 {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 109,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "let renumbered = FixedArray::make(self.glyphs, -1)"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 109,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "let renumbered = FixedArray::make(self.glyphs, -1)"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 122,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "len + len % 2 <= d.bytes.length() - size else {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 122,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "len + len % 2 <= d.bytes.length() - size else {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 122,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "len + len % 2 <= d.bytes.length() - size else {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 142,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if len >= 10 && d.i16(start) < 0 {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 142,
+      "op": "int",
+      "from": "10",
+      "to": "11",
+      "code": "if len >= 10 && d.i16(start) < 0 {"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 221,
+      "op": "boollit",
+      "from": "true",
+      "to": "false",
+      "code": "d.ok = true"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 236,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut selector = 0"
+    },
+    {
+      "file": "subset.mbt",
+      "line": 246,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut adjustment = 0"
+    }
+  ]
+}
