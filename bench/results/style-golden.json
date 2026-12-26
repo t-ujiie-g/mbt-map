@@ -518,7 +518,7 @@
     {
       "scene": "patterns",
       "ok": true,
-      "mean": 0.074,
+      "mean": 0.073,
       "p99": 2,
       "limits": {
         "mean": 0.08,
@@ -602,7 +602,7 @@
     {
       "scene": "line-patterns",
       "ok": true,
-      "mean": 0.144,
+      "mean": 0.143,
       "p99": 1,
       "limits": {
         "mean": 0.2,

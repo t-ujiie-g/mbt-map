@@ -139,7 +139,7 @@
       "check": "wms capabilities",
       "url": "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0",
       "version": "1.3.0",
-      "layers": 1610,
+      "layers": 1614,
       "leftOut": [],
       "ok": true
     },
@@ -193,7 +193,7 @@
     {
       "check": "wmts capabilities",
       "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/WMTSCapabilities.xml",
-      "layers": 1332,
+      "layers": 1337,
       "sets": 7,
       "ok": true
     },
