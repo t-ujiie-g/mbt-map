@@ -13,7 +13,7 @@ Where things stand, decisions and open issues. The development history before th
   - 公開の流れ：タグで npm への段階公開と GitHub のリリース、mooncakes は手で。
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
-- **次**：Phase 21 の点検の残り（セキュリティチェック、ミューテーションテスト）。その後の版（0.3.0、CHANGELOG の「Unreleased」を改名する）の公開はユーザー。0.2.1・0.2.2 は公開済み。
+- **次**：Phase 21 の点検の残り（ミューテーションテスト）。その後の版（0.3.0、CHANGELOG の「Unreleased」を改名する）の公開はユーザー。0.2.1・0.2.2 は公開済み。
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。2026-12-25 に rc3（moonc v1.0.0-rc3・moon 0.1.20261218）へ上げた。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
@@ -206,6 +206,17 @@ Where things stand, decisions and open issues. The development history before th
 - タイムスライダー：`applyTimeFilter` は 1 ステップで層ごとに `setFilter` を呼び、そのたびにスタイルを丸ごとコンパイルし直していた。`Map.setFilters`（`@internal`）で 1 回にした（MapLibre の地図では今までどおり 1 層ずつ）。`time:step` に 8 層のシーン（1 万点の円を 8 層）と呼び出しだけの時間を足した。M2・GPU、30 ステップの中央値：呼び出し 3.03 → 0.92 ms、`idle` までは前後とも 32.3 ms（画面の書き換え 2 回分が下限）。1 層のシーンの呼び出しは同じコードで 0.31〜0.63 ms の揺れがある。
 - 直さなかったもの：`map` と `worker` のほぼ同じ行列の合成（まとめるなら `core` へ移すことになり、得るものが小さい）。Print request の書き手（`map`）と読み手（`worker`）の並びをつなぐテスト（`map` は js だけのパッケージで、往復を書く場所がない。FORMATS の節を両方が指す）。印刷の経路の `store_f64` とタイルの 3 回のコピー、塗りの外枠でのデコード 2 回（印刷は 1 回ずつの処理で、効果が小さい）。`pdf_worker/pdf.mbt` の `Numbers` の MoonBit のテスト（pack test と golden が通る）。bench の小さい書き方（`overview.mjs` の `new Function`、`print.mjs` の条件の中のコメント）。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1559、wasm-gc 1572、js 1620、native 1559）、npm のテスト 543 と大きさ（`mbt-map/ui` 13.4KB / 14KB、PDF の部分 23.8KB / 25KB）、`print:golden`・`print:fonts`・`sync:golden`、pack test（`print`・`samples`・3 つのショーケース・`overview`・`compare`）、`time:step`。
+
+**点検 2：セキュリティチェック（2026-12-26、Mac）**
+
+- 範囲：Phase 21 で足したもの（フォント、印刷の入力、表示リスト、ワーカーのメッセージ、localStorage・URL）と rc3 の引き上げ（自動のレビューがネットワークで走らなかった push の分）。読み取りだけの 1 本で所見を集め、いまのコードで確かめ直した。
+- 直したもの：
+  - 中：`sfnt` のサブセットに出力の上限がなかった。`loca` の範囲を重ねたフォント（同じ外形を多くのグリフが指す）だと、合成グリフで全部のグリフを集めて最大 64MB を何度も写し、数 GB を確保して Int32 も桁あふれした。サブセットはファイルの大きさまでに限る（重ならない外形は、詰め物を足しても必ずファイルに収まる：`hmtx` がグリフの数より多くのバイトを持つ）。外形を共有させたフォントで拒むテストを足した。
+  - 低：スタイルの式が巨大な線の太さ・オフセット・破線を返すと、表示リストの数の上限で PDF 全体が作れなかった。その地物だけ外し（線が道から 10^6 単位より遠くまで届くもの）、書けない破線は実線にする。
+  - 参考：`createBookmarks` の `limit` に NaN を渡すと上限がなくなった（1 以上の整数を求める。`animate` も確かめる）。`timeStops` の `values` が上限の件数を見る前に重複を除いて並べ替えていた。フォントのフィクスチャを動くブランチから最後に変えたコミットに固定した（sha256 は同じ）。
+- 直さなかったもの：cmap の format 4 の参照がファイルの中なら別の表まで読める（長さの欄が実際より短いフォントがあり、表の長さで切ると正しい文字を落とす。結果はグリフの数で確かめている）。例の `window.__*`（pack test の口、既存の書き方）。
+- 問題のなかったもの：`sfnt` の読み取りはどれも範囲を確かめ、合成グリフは 1 回ずつ取り進み方も保証される。PDF に入る文字列は 16 進か決まった形で、注入できない。表示リストの op・数・保存の深さ、ワーカーの `postMessage` の形、線形メモリの読み書き、印刷の入力の上限、ブックマークの JSON（`__proto__` が入らない）、DOM に `innerHTML` でデータを入れない、IME のキー。`npm audit`（npm、bench）0 件、Dependabot の警告 0 件。Phase 21 で足した bench の依存（harfbuzzjs、pdfjs-dist、@mapbox/mapbox-gl-sync-move）は版を固定し、インストールスクリプトがない。rc3 で抽象型にした構造体のフィールドは外に出ていない。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1561、wasm-gc 1574、js 1622、native 1561）、npm のテスト 544 と大きさ、bench のテスト 30、`print:golden`・`print:fonts`、pack test（`print`・`samples`・`overview`・`showcase-html`）。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 

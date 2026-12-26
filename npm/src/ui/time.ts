@@ -32,6 +32,7 @@ export function timeStops(stops: TimeStops): number[] {
   let out: number[];
   if ("values" in stops) {
     if (!Array.isArray(stops.values) || !stops.values.every(Number.isFinite)) fail("time stops must be finite numbers");
+    if (stops.values.length > MAX_TIME_STOPS) fail(`a time slider takes at most ${MAX_TIME_STOPS} stops`);
     out = [...new Set(stops.values)].sort((a, b) => a - b);
   } else {
     const [start, end] = extentOf(stops.extent);

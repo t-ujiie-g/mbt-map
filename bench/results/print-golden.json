@@ -71,7 +71,7 @@
     "A4 150 dpi, furniture": {
       "ok": true,
       "bytes": 1502085,
-      "ms": 327,
+      "ms": 293,
       "structure": "ok",
       "page": [
         210,
@@ -84,7 +84,7 @@
       "images": 8,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 3,
+        "differ": 0,
         "mean": 0
       },
       "seen": {
@@ -134,8 +134,8 @@
     },
     "A4 150 dpi, text in Lato": {
       "ok": true,
-      "bytes": 1503310,
-      "ms": 300,
+      "bytes": 1503308,
+      "ms": 268,
       "structure": "ok",
       "page": [
         210,
@@ -148,7 +148,7 @@
       "images": 4,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 0,
+        "differ": 3,
         "mean": 0
       },
       "texts": [
@@ -187,7 +187,7 @@
     "A4 150 dpi, text in M PLUS 1p": {
       "ok": true,
       "bytes": 1490048,
-      "ms": 270,
+      "ms": 245,
       "structure": "ok",
       "page": [
         210,
@@ -200,7 +200,7 @@
       "images": 1,
       "paths": 16,
       "againstRenderMap": {
-        "differ": 0,
+        "differ": 80,
         "mean": 0
       },
       "texts": [
@@ -259,8 +259,8 @@
     },
     "A3 300 dpi": {
       "ok": true,
-      "bytes": 7141854,
-      "ms": 805,
+      "bytes": 7141815,
+      "ms": 811,
       "structure": "ok",
       "page": [
         297,
@@ -273,14 +273,14 @@
       "images": 2,
       "paths": 7,
       "againstRenderMap": {
-        "differ": 1876,
+        "differ": 541,
         "mean": 0
       }
     },
     "A3 300 dpi, JPEG": {
       "ok": true,
       "bytes": 3611178,
-      "ms": 454,
+      "ms": 441,
       "structure": "ok",
       "page": [
         297,
@@ -299,8 +299,8 @@
     },
     "A4 150 dpi, vector": {
       "ok": true,
-      "bytes": 1103881,
-      "ms": 407,
+      "bytes": 1103823,
+      "ms": 368,
       "structure": "ok",
       "images": 1,
       "paths": 12766,
@@ -312,8 +312,8 @@
     },
     "A3 300 dpi, vector": {
       "ok": true,
-      "bytes": 2894635,
-      "ms": 801,
+      "bytes": 2894643,
+      "ms": 736,
       "structure": "ok",
       "images": 2,
       "paths": 17096

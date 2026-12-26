@@ -412,8 +412,9 @@ layer's `*-translate`), the tile's square (grown as the request says) as a clip,
 in `TILE_EXTENT` units with their fills and strokes, and a restore. Features painted alike and
 opaque share a path; each see-through one has its own (MapLibre blends each feature). A fill
 layer's outline is drawn only with `fill-outline-color` (1 CSS px wide); dashes follow MapLibre's
-(an odd count joins its last dash to its first, square caps of dashed lines are butt). A tile
-whose output passes 4,194,304 numbers is refused.
+(an odd count joins its last dash to its first, square caps of dashed lines are butt). A line
+reaching more than 10^6 units from its path is left out, and dashes too long for a page's numbers
+are drawn solid. A tile whose output passes 4,194,304 numbers is refused.
 
 ## GeoJSON worker messages (`geojson_worker/js/worker.mjs`)
 

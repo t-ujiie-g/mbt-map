@@ -28,6 +28,7 @@ test("timeStops: refuses what is not two or more finite times", () => {
     { extent: [0, 10], count: 0 },
     { extent: [0, 10], count: 2.5 },
     { extent: [0, 10], count: MAX_TIME_STOPS },
+    { values: Array.from({ length: MAX_TIME_STOPS + 1 }, (_, i) => i % 2) },
     { extent: [0, 10], interval: 0 },
     { extent: [0, 10], interval: -1 },
     { extent: [0, 10], interval: Number.NaN },

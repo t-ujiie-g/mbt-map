@@ -7,6 +7,10 @@ const MAX_PRINT_VALUES : Int32 = 1 << 22
 const MAX_PRINT_LAYERS : Int32 = 65536
 
 ///|
+/// Farthest a line may reach from its path, in `TILE_EXTENT` units, its points still numbers a page can hold.
+const MAX_REACH : Double = 1.0e6
+
+///|
 const LN_2 : Double = 0.6931471805599453
 
 ///|
@@ -217,7 +221,7 @@ fn color_at(
 ///|
 /// MapLibre's dashes of `pattern` (in line widths, at most `@pdf.MAX_DASHES` + 1) as PDF dashes
 /// times `unit`, and their phase: an odd count joins the last dash to the first. None draws
-/// nothing (a pattern of zero length); empty dashes draw solid.
+/// nothing (a pattern of zero length); empty dashes draw solid, as do dashes too long to write.
 fn pdf_dashes(
   pattern : Array[Double],
   unit : Double,
@@ -239,10 +243,12 @@ fn pdf_dashes(
   if n > 0 && total == 0.0 {
     return None
   }
-  if !gaps || dashes.length() > @pdf.MAX_DASHES {
+  let phase = if odd { pattern[n - 1] * unit } else { 0.0 }
+  if !gaps ||
+    dashes.length() > @pdf.MAX_DASHES ||
+    !(total * unit + phase < @pdf.MAX_NUMBER) {
     return Some(([], 0.0))
   }
-  let phase = if odd { pattern[n - 1] * unit } else { 0.0 }
   dashes[0] += phase
   Some((dashes, phase))
 }
@@ -469,11 +475,9 @@ fn TileProcessor::print_layer(
         if !self.decode(layer, i) {
           return None
         }
-        guard in_frame(
-          (line_width(width, gap) / 2.0 + offset.abs()) * req.pixels,
-        ) else {
-          continue
-        }
+        // A width or offset too large for the page's numbers leaves the feature out, not the page.
+        let reach = (line_width(width, gap) / 2.0 + offset.abs()) * req.pixels
+        guard reach < MAX_REACH && in_frame(reach) else { continue }
         if miter {
           body.ops.push(@pdf.OP_MITER.to_double())
           body.ops.push(@cmp.maximum(1.0, sl.miter_limit))

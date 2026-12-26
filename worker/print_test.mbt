@@ -241,3 +241,19 @@ test "print refuses a malformed request or tile" {
   }
   assert_eq(p.print("a", b"\xff\xff", 14, print_request([0])), None)
 }
+
+///|
+test "print leaves out lines too wide for a page and draws dashes too long for it solid" {
+  let style =
+    #|{"sources": {"a": {"type": "vector", "tiles": ["t"]}},
+    #| "layers": [
+    #|  {"id": "wide", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-width": 1e9}},
+    #|  {"id": "far", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-offset": 1e9}},
+    #|  {"id": "long", "type": "line", "source": "a", "source-layer": "line", "paint": {"line-width": 2, "line-dasharray": [1e9, 1]}}
+    #| ]}
+  let list = printed(style, [0, 1, 2])
+  assert_eq(list.map(c => c.0), [2])
+  assert_eq(drawing(list[0].1), [
+    15, 2, 1, 0, 200, 2, 100, 200, 7, 0, 0, 0, 1, 2, 0, 0,
+  ])
+}

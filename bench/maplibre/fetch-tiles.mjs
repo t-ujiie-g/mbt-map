@@ -73,12 +73,13 @@ const SETS = [
     files: i3sFiles("https://tiles.arcgis.com/tiles/z2tnIkrLQ2BRzr6P/arcgis/rest/services/Frankfurt2017_vi3s_18/SceneServer/layers/0",
       [0], [1, 5, 160, 725, 1322, 2844], []),
   },
-  // Two TrueType fonts for the font golden (bench/print/fonts-golden.mjs): Latin with composite glyphs, and Japanese.
+  // Two TrueType fonts for the font golden (bench/print/fonts-golden.mjs): Latin with composite glyphs, and Japanese,
+  // at the commits that last changed them.
   {
     name: "fonts", attribution: "Lato (Copyright 2010-2014 by tyPoland Lukasz Dziedzic) and M PLUS 1p (Copyright 2016 The M+ Project Authors), SIL Open Font License 1.1, from github.com/google/fonts",
     files: {
-      "Lato-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Regular.ttf",
-      "MPLUS1p-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/mplus1p/MPLUS1p-Regular.ttf",
+      "Lato-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/f3b885d5590e307e02542f1a724cec55d567fdaa/ofl/lato/Lato-Regular.ttf",
+      "MPLUS1p-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/a24c920263576ec723d64c1b26f8afabb841601d/ofl/mplus1p/MPLUS1p-Regular.ttf",
     },
   },
 ];
