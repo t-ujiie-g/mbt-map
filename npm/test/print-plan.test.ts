@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { asPaths, planMap, type PlanLayer } from "../src/print/plan.ts";
+import { asPaths, flatOnly, planMap, type PlanLayer } from "../src/print/plan.ts";
 
 const layer = (id: string, type: string, paint: Record<string, unknown> = {}, layout: Record<string, unknown> = {}): PlanLayer => ({ id, type, paint, layout });
 const ids = (layers: PlanLayer[]) => planMap(layers).map((r) => `${r.raster ? "R" : "V"}:${r.layers.map((l) => l.id).join(",")}`);
@@ -28,4 +28,12 @@ test("planMap: past three images, the rest of the layers go in the third", () =>
   const style = [layer("r1", "raster"), layer("f1", "fill"), layer("r2", "raster"), layer("f2", "fill"), layer("r3", "raster"), layer("f3", "fill"), layer("r4", "raster")];
   assert.deepEqual(ids(style), ["R:r1", "V:f1", "R:r2", "V:f2", "R:r3,f3,r4"]);
   assert.deepEqual(planMap(style, 1).map((r) => r.layers.length), [7]);
+});
+
+test("flatOnly: a tilted map, terrain or another projection than mercator cannot be printed as paths", () => {
+  assert.equal(flatOnly({}, 0), "");
+  assert.equal(flatOnly({ projection: { type: "mercator" } }, 0), "");
+  assert.equal(flatOnly({}, 10), "the map is tilted");
+  assert.equal(flatOnly({ terrain: { source: "dem" } }, 0), "the map has terrain");
+  assert.equal(flatOnly({ projection: { type: "globe" } }, 0), "the map is not in mercator");
 });

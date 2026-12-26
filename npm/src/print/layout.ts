@@ -79,6 +79,12 @@ const CSS_DPI = 96;
 export const GAP = 3;
 export const MM_PER_POINT = MM_PER_INCH / 72;
 const SCALE_BAR_HEIGHT = 8;
+/** A strip of text is this many times its text's size high. */
+const STRIP_HEIGHT = 1.4;
+/** The defaults of the page's texts, in points, and of a legend's row, in mm. */
+export const [TITLE_SIZE, ATTRIBUTION_SIZE, LEGEND_ROW_HEIGHT] = [18, 7, 5];
+/** Where a scale bar goes unless its spec says. */
+export const SCALE_BAR_CORNER: Corner = "bottom-left";
 /** The space around a scale bar in its box, in mm. */
 export const BAR_PAD = 1;
 
@@ -121,9 +127,9 @@ export function pageLayout(spec: PageSpec): PageLayout {
   if (!(typeof margin === "number" && margin >= 0)) fail(`a margin must be a number of mm, 0 or more: ${margin}`);
   const dpi = positive(spec.dpi ?? 300, "dpi", 2400);
 
-  const strip = (text: { size?: number } | null | undefined, size: number): number => (text ? positive(text.size ?? size, "a text size in points", 200) * MM_PER_POINT * 1.4 : 0);
-  const titleHeight = strip(spec.title, 18);
-  const creditHeight = strip(spec.attribution, 7);
+  const strip = (text: { size?: number } | null | undefined, size: number): number => (text ? positive(text.size ?? size, "a text size in points", 200) * MM_PER_POINT * STRIP_HEIGHT : 0);
+  const titleHeight = strip(spec.title, TITLE_SIZE);
+  const creditHeight = strip(spec.attribution, ATTRIBUTION_SIZE);
   const top = margin + (titleHeight ? titleHeight + GAP : 0);
   const bottom = margin + (creditHeight ? creditHeight + GAP : 0);
   const frame = { x: margin, y: top, width: page.width - 2 * margin, height: page.height - top - bottom };
@@ -146,10 +152,10 @@ export function pageLayout(spec: PageSpec): PageLayout {
     frame,
     title: titleHeight ? { x: margin, y: margin, width: frame.width, height: titleHeight } : null,
     attribution: creditHeight ? { x: margin, y: frame.y + frame.height + GAP, width: frame.width, height: creditHeight } : null,
-    scaleBar: bar ? inCorner(frame, corner(bar.corner, "bottom-left"), positive(bar.maxWidth ?? 50, "a scale bar's width in mm", 5000), SCALE_BAR_HEIGHT) : null,
+    scaleBar: bar ? inCorner(frame, corner(bar.corner, SCALE_BAR_CORNER), positive(bar.maxWidth ?? 50, "a scale bar's width in mm", 5000), SCALE_BAR_HEIGHT) : null,
     northArrow: arrow ? inCorner(frame, corner(arrow.corner, "top-right"), arrowSize, arrowSize) : null,
     legend: legend
-      ? inCorner(frame, corner(legend.corner, "bottom-right"), positive(legend.width ?? 50, "a legend's width in mm", 5000), rows * positive(legend.rowHeight ?? 5, "a legend's row height in mm", 500) + 2 * GAP)
+      ? inCorner(frame, corner(legend.corner, "bottom-right"), positive(legend.width ?? 50, "a legend's width in mm", 5000), rows * positive(legend.rowHeight ?? LEGEND_ROW_HEIGHT, "a legend's row height in mm", 500) + 2 * GAP)
       : null,
     css,
     pixels,
@@ -157,17 +163,20 @@ export function pageLayout(spec: PageSpec): PageLayout {
   };
 }
 
-const EARTH_CIRCUMFERENCE = 40075016.686;
+/** The equator's length in m: 2π times `MERCATOR_RADIUS` of tiles/geo.ts (this file stays import-free). */
+const EARTH_CIRCUMFERENCE = 2 * Math.PI * 6378137;
+/** A tile's width in CSS px at its zoom. */
+const TILE_SIZE = 512;
 const METERS_PER_CSS_PIXEL = MM_PER_INCH / 1000 / CSS_DPI;
 
 /** The scale's denominator on paper (1 : n) of a mercator map at `zoom` and latitude `lat`, a CSS pixel being 1/96 inch. */
 export function scaleAtZoom(zoom: number, lat: number): number {
-  return (EARTH_CIRCUMFERENCE * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom) / METERS_PER_CSS_PIXEL;
+  return (EARTH_CIRCUMFERENCE * Math.cos((lat * Math.PI) / 180)) / (TILE_SIZE * 2 ** zoom) / METERS_PER_CSS_PIXEL;
 }
 
 /** The zoom at which a mercator map at latitude `lat` prints at 1 : `scale`. */
 export function zoomAtScale(scale: number, lat: number): number {
-  return Math.log2((EARTH_CIRCUMFERENCE * Math.cos((lat * Math.PI) / 180)) / (512 * scale * METERS_PER_CSS_PIXEL));
+  return Math.log2((EARTH_CIRCUMFERENCE * Math.cos((lat * Math.PI) / 180)) / (TILE_SIZE * scale * METERS_PER_CSS_PIXEL));
 }
 
 /** `meters`: a round distance (1, 2 or 5 times a power of ten); `width`: its length on paper in mm; `label` in m or km. */

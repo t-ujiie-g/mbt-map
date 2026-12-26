@@ -3,6 +3,10 @@
 const MAX_PRINT_VALUES : Int32 = 1 << 22
 
 ///|
+/// Most layers one print request names.
+const MAX_PRINT_LAYERS : Int32 = 65536
+
+///|
 const LN_2 : Double = 0.6931471805599453
 
 ///|
@@ -28,20 +32,20 @@ fn read_print_request(r : @core.ByteReader) -> PrintRequest? {
   let grow = r.f64()
   let frame = (r.f64(), r.f64(), r.f64(), r.f64())
   let n = r.u32()
-  guard r.ok() && n >= 0 && n <= MAX_QUERY_ITEMS else { return None }
+  guard r.ok() && n >= 0 && n <= MAX_PRINT_LAYERS else { return None }
   let layers = Array::makei(n, _ => r.u32())
   guard r.done() &&
     zoom >= 0.0 &&
     zoom <= 30.0 &&
     pixels > 0.0 &&
-    pixels < 1.0e7 &&
+    pixels < @pdf.MAX_NUMBER &&
     grow >= 0.0 &&
-    grow < 1.0e7 &&
-    bearing == bearing else {
+    grow < @pdf.MAX_NUMBER &&
+    !bearing.is_nan() else {
     return None
   }
   for v in matrix {
-    guard v.abs() < 1.0e7 else { return None }
+    guard v.abs() < @pdf.MAX_NUMBER else { return None }
   }
   Some({ zoom, pixels, bearing, matrix, grow, frame, layers, })
 }
@@ -49,6 +53,7 @@ fn read_print_request(r : @core.ByteReader) -> PrintRequest? {
 ///|
 /// How a path is painted: filled (`width` < 0) or stroked, its color and opacity, a stroke's cap and
 /// join (`@pdf` codes), dashes (lengths in tile units, none for solid) and their phase.
+#derive(Eq)
 priv struct PrintPaint {
   r : Double
   g : Double
@@ -59,19 +64,6 @@ priv struct PrintPaint {
   join : Int32
   dashes : Array[Double]
   phase : Double
-}
-
-///|
-impl Eq for PrintPaint with fn equal(a, b) {
-  a.r == b.r &&
-  a.g == b.g &&
-  a.b == b.b &&
-  a.alpha == b.alpha &&
-  a.width == b.width &&
-  a.cap == b.cap &&
-  a.join == b.join &&
-  a.dashes == b.dashes &&
-  a.phase == b.phase
 }
 
 ///|
@@ -95,7 +87,14 @@ fn PrintBody::flush(self : PrintBody) -> Unit {
   guard self.pending is Some(p) else { return }
   self.pending = None
   if p.width < 0.0 {
-    self.ops.append([@pdf.OP_FILL.to_double(), p.r, p.g, p.b, p.alpha, 0.0])
+    self.ops.append([
+      @pdf.OP_FILL.to_double(),
+      p.r,
+      p.g,
+      p.b,
+      p.alpha,
+      @pdf.RULE_NONZERO.to_double(),
+    ])
   } else {
     self.ops.append([
       @pdf.OP_STROKE.to_double(),
@@ -164,7 +163,9 @@ fn PrintBody::ring(
       continue
     }
     let op = if points == 0 { @pdf.OP_MOVE } else { @pdf.OP_LINE }
-    self.ops.append([op.to_double(), x.to_double() * f, y.to_double() * f])
+    self.ops.push(op.to_double())
+    self.ops.push(x.to_double() * f)
+    self.ops.push(y.to_double() * f)
     points += 1
     px = x
     py = y
@@ -189,7 +190,9 @@ fn PrintBody::line(self : PrintBody, line : @core.Line, closed : Bool) -> Unit {
   }
   for k, p in line {
     let op = if k == 0 { @pdf.OP_MOVE } else { @pdf.OP_LINE }
-    self.ops.append([op.to_double(), p.0, p.1])
+    self.ops.push(op.to_double())
+    self.ops.push(p.0)
+    self.ops.push(p.1)
   }
   if line.length() < (if closed { 3 } else { 2 }) {
     self.ops.truncate(at)
@@ -301,7 +304,7 @@ pub fn TileProcessor::print(
       extent + 2.0 * g,
       extent + 2.0 * g,
       @pdf.OP_CLIP.to_double(),
-      0.0,
+      @pdf.RULE_NONZERO.to_double(),
     ]
     let n = head.length() + body.ops.length() + 1
     if out.length() + n + 2 > MAX_PRINT_VALUES {
@@ -398,8 +401,8 @@ fn TileProcessor::print_layer(
             b: c.b,
             alpha: @cmp.minimum(alpha, 1.0),
             width,
-            cap: 0,
-            join: 1,
+            cap: @pdf.CAP_BUTT,
+            join: @pdf.JOIN_ROUND,
             dashes: [],
             phase: 0.0,
           })
@@ -413,16 +416,12 @@ fn TileProcessor::print_layer(
     }
     _ => {
       let join = match sl.join {
-        Miter => 0
-        Round => 1
-        Bevel => 2
+        Miter => @pdf.JOIN_MITER
+        Round => @pdf.JOIN_ROUND
+        Bevel => @pdf.JOIN_BEVEL
       }
-      if join == 0 {
-        body.ops.append([
-          @pdf.OP_MITER.to_double(),
-          @cmp.maximum(1.0, sl.miter_limit),
-        ])
-      }
+      // Miter joins need their limit, written before the first path painted.
+      let mut miter = join == @pdf.JOIN_MITER
       let floor_zoom = @cmp.maximum(0.0, zoom.floor())
       let stretch = self.trig.exp((zoom - floor_zoom) * LN_2)
       for k in 0..<layer.length() {
@@ -458,9 +457,14 @@ fn TileProcessor::print_layer(
         }
         // MapLibre dashes square caps as butt ones.
         let cap = match sl.cap {
-          Butt => 0
-          Round => 1
-          Square => if dashes.is_empty() { 2 } else { 0 }
+          Butt => @pdf.CAP_BUTT
+          Round => @pdf.CAP_ROUND
+          Square =>
+            if dashes.is_empty() {
+              @pdf.CAP_SQUARE
+            } else {
+              @pdf.CAP_BUTT
+            }
         }
         if !self.decode(layer, i) {
           return None
@@ -469,6 +473,11 @@ fn TileProcessor::print_layer(
           (line_width(width, gap) / 2.0 + offset.abs()) * req.pixels,
         ) else {
           continue
+        }
+        if miter {
+          body.ops.push(@pdf.OP_MITER.to_double())
+          body.ops.push(@cmp.maximum(1.0, sl.miter_limit))
+          miter = false
         }
         body.paint({
           r: c.r,
@@ -504,9 +513,6 @@ fn TileProcessor::print_layer(
         }
       }
       body.flush()
-      if body.pending is None && body.ops.length() == 2 && join == 0 {
-        body.ops.clear()
-      }
     }
   }
   Some((body, matrix))

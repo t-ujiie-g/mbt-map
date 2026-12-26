@@ -39,8 +39,8 @@ window.__differ = (a, b, levels) => {
   return n;
 };
 // The page's PDF as the facts the check reads off it: its size, how it starts and ends, and its dictionaries' text.
-window.__pdf = async ({ tiny, ...options }) => {
-  const blob = await print.toPDF(tiny ? { ...options, font: tinyFont() } : options);
+window.__pdf = async ({ tiny, exclude, ...options }) => {
+  const blob = await (exclude ? createPrint(map, { ...print.state.page, exclude }) : print).toPDF(tiny ? { ...options, font: tinyFont() } : options);
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let text = "";
   for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -56,6 +56,7 @@ window.__pdf = async ({ tiny, ...options }) => {
     widths: text.match(/\/W \[0 \[([^\]]*)\]\]/)?.[1].trim(),
     characters: text.match(/<[0-9A-F]{4}> <[0-9A-F]{4,8}>(?=\n(?!endcodespacerange))/g)?.map((m) => String.fromCharCode(parseInt(m.slice(8, 12), 16))).join(""),
     title: /\/Title <FEFF/.test(text),
+    titleHex: text.match(/\/Title <([0-9A-F]+)>/)?.[1],
     dated: /\/CreationDate/.test(text),
   };
 };

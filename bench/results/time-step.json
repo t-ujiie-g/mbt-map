@@ -11,9 +11,10 @@
   "results": {
     "points-1000": {
       "mbtmap": {
-        "medianMs": 32.6,
-        "minMs": 30.8,
-        "maxMs": 33.6,
+        "medianMs": 31.4,
+        "minMs": 25.3,
+        "maxMs": 33.5,
+        "callMedianMs": 0.63,
         "drawn": [
           1,
           265,
@@ -22,9 +23,10 @@
         ]
       },
       "maplibre": {
-        "medianMs": 32.6,
-        "minMs": 29.9,
-        "maxMs": 33.5,
+        "medianMs": 32.4,
+        "minMs": 28.7,
+        "maxMs": 33.4,
+        "callMedianMs": 0.13,
         "drawn": [
           1,
           265,
@@ -35,9 +37,10 @@
     },
     "points-10000": {
       "mbtmap": {
-        "medianMs": 32.6,
-        "minMs": 22,
-        "maxMs": 33.3,
+        "medianMs": 32.3,
+        "minMs": 14.4,
+        "maxMs": 33.1,
+        "callMedianMs": 0.52,
         "drawn": [
           39,
           2700,
@@ -46,9 +49,10 @@
         ]
       },
       "maplibre": {
-        "medianMs": 32.7,
-        "minMs": 15.6,
-        "maxMs": 33.9,
+        "medianMs": 32.4,
+        "minMs": 20,
+        "maxMs": 32.7,
+        "callMedianMs": 0.1,
         "drawn": [
           39,
           2700,
@@ -59,9 +63,10 @@
     },
     "points-100000": {
       "mbtmap": {
-        "medianMs": 32.5,
-        "minMs": 19.2,
-        "maxMs": 49.8,
+        "medianMs": 49,
+        "minMs": 20.2,
+        "maxMs": 49.4,
+        "callMedianMs": 0.35,
         "drawn": [
           416,
           27677,
@@ -70,9 +75,10 @@
         ]
       },
       "maplibre": {
-        "medianMs": 82.2,
-        "minMs": 39.9,
-        "maxMs": 239.4,
+        "medianMs": 65.7,
+        "minMs": 40.8,
+        "maxMs": 195.8,
+        "callMedianMs": 0.1,
         "drawn": [
           416,
           27677,
@@ -81,11 +87,38 @@
         ]
       }
     },
+    "layers-8": {
+      "mbtmap": {
+        "medianMs": 32.3,
+        "minMs": 14.8,
+        "maxMs": 32.9,
+        "callMedianMs": 0.92,
+        "drawn": [
+          39,
+          2681,
+          1544,
+          419
+        ]
+      },
+      "maplibre": {
+        "medianMs": 32.6,
+        "minMs": 23.7,
+        "maxMs": 33,
+        "callMedianMs": 0.27,
+        "drawn": [
+          39,
+          2681,
+          1544,
+          419
+        ]
+      }
+    },
     "tiles": {
       "mbtmap": {
-        "medianMs": 66.1,
-        "minMs": 54.1,
-        "maxMs": 131.6,
+        "medianMs": 66,
+        "minMs": 45.6,
+        "maxMs": 66.7,
+        "callMedianMs": 0.83,
         "drawn": [
           416,
           10363,
@@ -94,9 +127,10 @@
         ]
       },
       "maplibre": {
-        "medianMs": 223.2,
-        "minMs": 207,
-        "maxMs": 334.2,
+        "medianMs": 216.7,
+        "minMs": 193.5,
+        "maxMs": 299.1,
+        "callMedianMs": 0.12,
         "drawn": [
           416,
           10363,

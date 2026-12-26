@@ -53,6 +53,11 @@ export interface TimeSlider extends Controller<TimeSliderState> {
 
 const MODES: TimeMode[] = ["instant", "window", "cumulative-from-start", "cumulative-from-end"];
 
+function checkMode(mode: TimeMode): TimeMode {
+  if (!MODES.includes(mode)) throw new Error(`mbt-map: unknown time slider mode: ${mode}`);
+  return mode;
+}
+
 function checkRate(rate: number): number {
   if (!(rate > 0 && Number.isFinite(rate))) throw new Error(`mbt-map: a time slider's rate must be a positive number: ${rate}`);
   return rate;
@@ -71,8 +76,7 @@ class TimeSliderStore extends Store<TimeSliderState> implements TimeSlider {
     if (!Number.isInteger(window) || window < 1 || window > stops.length - 1) {
       throw new Error(`mbt-map: a time slider's window must be a whole number of stops from 1 to ${stops.length - 1}: ${window}`);
     }
-    const mode = options.mode ?? "instant";
-    if (!MODES.includes(mode)) throw new Error(`mbt-map: unknown time slider mode: ${mode}`);
+    const mode = checkMode(options.mode ?? "instant");
     super({
       stops,
       mode,
@@ -147,8 +151,7 @@ class TimeSliderStore extends Store<TimeSliderState> implements TimeSlider {
   }
 
   setMode(mode: TimeMode): void {
-    if (!MODES.includes(mode)) throw new Error(`mbt-map: unknown time slider mode: ${mode}`);
-    this.#place(mode, this.state.index);
+    this.#place(checkMode(mode), this.state.index);
   }
 
   setRate(rate: number): void {
@@ -170,6 +173,12 @@ export interface TimeFields {
   end?: string;
 }
 
+/** Sets the filters of several layers: at once where the map can (mbt-map's), else one by one (MapLibre's). */
+function setFilters(map: Map, filters: [string, unknown][]): void {
+  if (typeof map.setFilters === "function") map.setFilters(filters);
+  else for (const [id, filter] of filters) map.setFilter(id, filter);
+}
+
 /**
  * Keeps `layers` of `map` filtered to `slider`'s extent, each layer's own filter (an expression)
  * still applying, from now until the returned function is called, which gives the filters back.
@@ -178,7 +187,7 @@ export function applyTimeFilter(map: Map, layers: string[], slider: TimeSlider, 
   const own = layers.map((id) => map.getFilter(id));
   const apply = (extent: [number, number]): void => {
     const time = timeFilter(extent, fields.start, fields.end);
-    layers.forEach((id, i) => map.setFilter(id, own[i] == null ? time : ["all", own[i], time]));
+    setFilters(map, layers.map((id, i): [string, unknown] => [id, own[i] == null ? time : ["all", own[i], time]]));
   };
   let shown = slider.state.extent;
   apply(shown);
@@ -187,6 +196,6 @@ export function applyTimeFilter(map: Map, layers: string[], slider: TimeSlider, 
   });
   return () => {
     off();
-    layers.forEach((id, i) => map.getLayer(id) && map.setFilter(id, own[i] ?? undefined));
+    setFilters(map, layers.flatMap((id, i): [string, unknown][] => (map.getLayer(id) ? [[id, own[i] ?? undefined]] : [])));
   };
 }

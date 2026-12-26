@@ -76,7 +76,7 @@ test("pageLayout: refuses pages with no map, bad numbers and images too large", 
 });
 
 test("scaleAtZoom and zoomAtScale: inverse of each other, a CSS pixel 1/96 inch", () => {
-  close(scaleAtZoom(0, 0), 40075016.686 / 512 / (0.0254 / 96), 1e-3);
+  close(scaleAtZoom(0, 0), (2 * Math.PI * 6378137) / 512 / (0.0254 / 96), 1e-3);
   close(scaleAtZoom(10, 60) / scaleAtZoom(10, 0), 0.5, 1e-12);
   close(scaleAtZoom(11, 35) / scaleAtZoom(10, 35), 0.5, 1e-12);
   close(zoomAtScale(25000, 35.68), 13.2306, 1e-4);

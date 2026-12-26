@@ -81,6 +81,13 @@ test("createSwipe: options and orientation", () => {
   assert.throws(() => c.setOrientation("diagonal" as never), /orientation/);
   assert.throws(() => createSwipe({ orientation: "x" as never }), /orientation/);
   assert.equal(c.state.orientation, "vertical");
+  assert.deepEqual(createSwipe({ position: 0 }).state.clip, { before: "inset(0 100% 0 0)", after: "inset(0 0 0 0%)" });
+});
+
+test("createSwipe: a position, key step or page step out of range is refused", () => {
+  for (const position of [Number.NaN, -0.1, 1.1, "0.5" as never]) assert.throws(() => createSwipe({ position }), /position/);
+  for (const keyStep of [0, -0.1, Number.NaN, 2]) assert.throws(() => createSwipe({ keyStep }), /keyStep/);
+  for (const pageStep of [0, -0.1, Number.NaN, 2]) assert.throws(() => createSwipe({ pageStep }), /pageStep/);
 });
 
 test("createSwipe: keys along the divider's axis, pages, Home and End", () => {

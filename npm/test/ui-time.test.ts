@@ -245,3 +245,22 @@ test("applyTimeFilter: spans by start and end; a layer removed meanwhile is left
   remove();
   assert.equal(map.calls.length, 1);
 });
+
+test("applyTimeFilter: a map that sets several filters at once gets one edit a step", () => {
+  const map = { ...fakeMap({ a: undefined, b: ["==", ["get", "kind"], "x"] }), edits: [] as [string, unknown][][] };
+  const batched = Object.assign(map, {
+    setFilters(filters: [string, unknown][]) {
+      map.edits.push(filters);
+      for (const [id, filter] of filters) map.filters[id] = filter;
+    },
+  });
+  const c = createTimeSlider({ stops: { values: [1, 2, 3] } });
+  const remove = applyTimeFilter(batched as never, ["a", "b"], c, { start: "t" });
+  c.next();
+  assert.equal(map.edits.length, 2);
+  assert.deepEqual(map.edits[1], [["a", timeFilter([2, 2], "t")], ["b", ["all", ["==", ["get", "kind"], "x"], timeFilter([2, 2], "t")]]]);
+  delete map.filters.b;
+  remove();
+  assert.deepEqual(map.edits[2], [["a", undefined]]);
+  assert.equal(map.calls.length, 0);
+});

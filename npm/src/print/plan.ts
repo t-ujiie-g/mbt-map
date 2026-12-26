@@ -14,6 +14,15 @@ export interface MapRun {
   layers: PlanLayer[];
 }
 
+/** Why a vector page cannot be printed from a map of `style` at `pitch`, or "". */
+export function flatOnly(map: object, pitch: number): string {
+  const style = map as { terrain?: unknown; projection?: { type?: unknown } };
+  if (pitch !== 0) return "the map is tilted";
+  if (style.terrain) return "the map has terrain";
+  if (style.projection?.type !== undefined && style.projection.type !== "mercator") return "the map is not in mercator";
+  return "";
+}
+
 /** Most images a page's map is drawn in; the layers past the last are drawn in it too. */
 export const MAX_RASTER_RUNS = 3;
 

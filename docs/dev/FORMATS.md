@@ -401,7 +401,8 @@ camera's bearing in radians (for `*-translate-anchor: viewport`); 6 f64, a matri
 f) from `TILE_EXTENT` units to the page's units; f64 how far past the tile a layer whose paints are
 all opaque is drawn, in `TILE_EXTENT` units (to hide seams between tiles); 4 f64, the box worth
 drawing (min x, min y, max x, max y, `TILE_EXTENT` units); u32 count and the style layer indices
-asked for. Layers other than fill and line, and those with a pattern or a gradient, are left out.
+asked for (at most 65,536). Layers other than fill and line, and those with a pattern or a gradient,
+are left out.
 
 ## Print vectors (`worker/print.mbt`)
 
@@ -411,7 +412,8 @@ layer's `*-translate`), the tile's square (grown as the request says) as a clip,
 in `TILE_EXTENT` units with their fills and strokes, and a restore. Features painted alike and
 opaque share a path; each see-through one has its own (MapLibre blends each feature). A fill
 layer's outline is drawn only with `fill-outline-color` (1 CSS px wide); dashes follow MapLibre's
-(an odd count joins its last dash to its first, square caps of dashed lines are butt).
+(an odd count joins its last dash to its first, square caps of dashed lines are butt). A tile
+whose output passes 4,194,304 numbers is refused.
 
 ## GeoJSON worker messages (`geojson_worker/js/worker.mjs`)
 

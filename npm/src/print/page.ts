@@ -1,6 +1,6 @@
 // A page's furniture as a display list for the print worker (docs/dev/FORMATS.md "Print display
 // list"): the map's image, its frame, title, attribution, scale bar, north arrow and legend.
-import { BAR_PAD, GAP, MM_PER_POINT, type PageLayout, type PageSpec, type Rect, type ScaleBar } from "./layout.ts";
+import { ATTRIBUTION_SIZE, BAR_PAD, GAP, LEGEND_ROW_HEIGHT, MM_PER_POINT, SCALE_BAR_CORNER, TITLE_SIZE, type PageLayout, type PageSpec, type Rect, type ScaleBar } from "./layout.ts";
 
 /** The display list's operation codes, `OP_*` of pdf/content.mbt. */
 export const OP = { move: 1, line: 2, curve: 3, close: 4, rect: 5, fill: 6, stroke: 7, image: 8, save: 9, restore: 10, clip: 11, text: 12, transform: 13, dash: 14, miter: 15 } as const;
@@ -150,13 +150,13 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
     const t = await label(spec.text, (spec.size ?? size) * MM_PER_POINT, box.width);
     t.at(right ? box.x + box.width - t.width : box.x, box.y + (box.height - t.height) / 2);
   };
-  await strip(layout.title, page.title, 18, false);
-  await strip(layout.attribution, page.attribution, 7, true);
+  await strip(layout.title, page.title, TITLE_SIZE, false);
+  await strip(layout.attribution, page.attribution, ATTRIBUTION_SIZE, true);
 
   if (layout.scaleBar && bar) {
     const b = layout.scaleBar;
     const width = bar.width + 2 * BAR_PAD;
-    const x = page.scaleBar?.corner?.endsWith("right") ? b.x + b.width - width : b.x;
+    const x = (page.scaleBar?.corner ?? SCALE_BAR_CORNER).endsWith("right") ? b.x + b.width - width : b.x;
     list.rect({ x, y: b.y, width, height: b.height }).fill([1, 1, 1, 0.8]);
     (await label(bar.label, BAR_TEXT, bar.width)).at(x + BAR_PAD, b.y + BAR_PAD);
     const y = b.y + b.height - BAR_PAD - BAR_HEIGHT;
@@ -181,7 +181,7 @@ export async function drawPage(content: PageContent, tools: PageTools): Promise<
 
   if (layout.legend && page.legend) {
     const g = layout.legend;
-    const rowHeight = page.legend.rowHeight ?? 5;
+    const rowHeight = page.legend.rowHeight ?? LEGEND_ROW_HEIGHT;
     list.shape(() => list.rect(g), [1, 1, 1, 0.85], BLACK);
     const items = page.legend.items ?? [];
     for (let i = 0; i < items.length && GAP + (i + 1) * rowHeight <= g.height - GAP + 1e-9; i++) {

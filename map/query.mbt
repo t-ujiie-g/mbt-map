@@ -48,9 +48,14 @@ extern "js" fn add_result(
   y : Int32,
   wrap : Int32,
   hits : JsValue,
-  msg : JsValue,
+  ops : JsValue,
 ) -> Unit =
-  #|(r, z, x, y, wrap, hits, m) => { r.push({ z, x, y, wrap, hits: Array.isArray(hits) ? hits : [], ops: m && m.ops instanceof ArrayBuffer ? m.ops : null }) }
+  #|(r, z, x, y, wrap, hits, ops) => { r.push({ z, x, y, wrap, hits: Array.isArray(hits) ? hits : [], ops }) }
+
+///|
+/// A print answer's display lists (an ArrayBuffer), or null.
+extern "js" fn ops_of(msg : JsValue) -> JsValue =
+  #|(m) => m && m.ops instanceof ArrayBuffer ? m.ops : null
 
 ///|
 extern "js" fn hits_of(msg : JsValue) -> JsValue =
@@ -154,7 +159,7 @@ fn Map::on_query(self : Map, msg : JsValue) -> Unit {
   self.waiting.remove(part)
   guard self.waiting.get(p.query) is Some(Query(q)) else { return }
   let mut hits = hits_of(msg)
-  let mut kept = msg
+  let mut ops = ops_of(msg)
   if p.style is Some(s) {
     if physical_equal(s, self.style) {
       for i in 0..<hit_count(hits) {
@@ -165,10 +170,10 @@ fn Map::on_query(self : Map, msg : JsValue) -> Unit {
       }
     } else {
       hits = drop_hits(hits, _ => false)
-      kept = hits
+      ops = js_null()
     }
   }
-  add_result(q.results, p.tile.z, p.tile.x, p.tile.y, p.wrap, hits, kept)
+  add_result(q.results, p.tile.z, p.tile.x, p.tile.y, p.wrap, hits, ops)
   q.left -= 1
   self.finish_query(p.query)
 }

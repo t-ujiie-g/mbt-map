@@ -1,13 +1,28 @@
 ///|
 /// Largest font file read.
-pub const MAX_FONT_BYTES : Int32 = 64 * 1024 * 1024
+const MAX_FONT_BYTES : Int32 = 64 * 1024 * 1024
 
 ///|
 /// Most tables a file's directory lists, and most encodings its `cmap` does.
 const MAX_RECORDS : Int32 = 512
 
 ///|
-/// A TrueType font: its file and where the tables used are.
+/// The sfnt version of a TrueType file (OpenType's 0x00010000).
+const TRUETYPE : Int32 = 0x00010000
+
+///|
+/// Offsets in `head` of `checksumAdjustment` and `indexToLocFormat`, and in `hhea` of `numberOfHMetrics`.
+const HEAD_CHECKSUM_ADJUSTMENT : Int32 = 8
+
+///|
+const HEAD_INDEX_TO_LOC_FORMAT : Int32 = 50
+
+///|
+const HHEA_METRICS : Int32 = 34
+
+///|
+/// A TrueType font: its file and where the tables used are; `cmap` is where the `cmap` subtable
+/// read starts, in its format `cmap_format` (4 or 12).
 pub struct Font {
   priv data : Data
   priv head : Span
@@ -24,7 +39,6 @@ pub struct Font {
   priv prep : Span
   priv long_loca : Bool
   priv metrics : Int32
-  /// Where the `cmap` subtable read is, and its format (4 or 12).
   priv cmap : Int32
   priv cmap_format : Int32
   units_per_em : Int32
@@ -83,7 +97,7 @@ pub fn Font::parse(bytes : Bytes) -> Result[Font, String] {
   if kind == tag_woff || kind == tag_woff2 {
     return Err("a WOFF file: the TrueType file is needed")
   }
-  guard kind == 0x00010000 || kind == tag_true else {
+  guard kind == TRUETYPE || kind == tag_true else {
     return Err("not a TrueType font")
   }
   let count = data.u16(4)
@@ -125,7 +139,7 @@ pub fn Font::parse(bytes : Bytes) -> Result[Font, String] {
   }
   guard data.ok &&
     head.len >= 54 &&
-    hhea.len >= 36 &&
+    hhea.len >= HHEA_METRICS + 2 &&
     maxp.len >= 6 &&
     hmtx.len >= 4 &&
     cmap.len >= 4 else {
@@ -139,9 +153,9 @@ pub fn Font::parse(bytes : Bytes) -> Result[Font, String] {
     }
   }
   let units_per_em = data.u16(head.start + 18)
-  let format = data.u16(head.start + 50)
+  let format = data.u16(head.start + HEAD_INDEX_TO_LOC_FORMAT)
   let glyphs = data.u16(maxp.start + 4)
-  let metrics = data.u16(hhea.start + 34)
+  let metrics = data.u16(hhea.start + HHEA_METRICS)
   let long_loca = format == 1
   guard data.ok &&
     units_per_em >= 16 &&
@@ -339,6 +353,7 @@ const SYMBOLIC : Int32 = 1 << 2
 const ITALIC : Int32 = 1 << 6
 
 ///|
+/// The font descriptor's facts of the font.
 pub fn Font::description(self : Font) -> Description {
   let d = self.data
   let head = self.head.start
@@ -382,7 +397,7 @@ pub fn Font::description(self : Font) -> Description {
 }
 
 ///|
-/// Longest name taken from a font.
+/// Longest name taken from a font (`MAX_FONT_NAME` of pdf/font.mbt).
 const MAX_NAME : Int32 = 63
 
 ///|

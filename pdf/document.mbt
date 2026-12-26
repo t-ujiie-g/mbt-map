@@ -41,7 +41,7 @@ pub const MAX_FILE_BYTES : Int64 = 9_999_999_999L
 
 ///|
 /// Largest page side in millimeters: readers stop at 14,400 points (ISO 32000-1 annex C).
-pub const MAX_PAGE_MM : Double = 5080.0
+const MAX_PAGE_MM : Double = 5080.0
 
 ///|
 /// Most UTF-16 code units of a title.
@@ -180,20 +180,19 @@ pub fn document(
   }
   if content.fill_alphas.length() + content.stroke_alphas.length() > 0 {
     out.text("/ExtGState << ")
-    for
-      alphas in [
-        ("/F", "/ca ", content.fill_alphas),
-        ("/S", "/CA ", content.stroke_alphas),
-      ] {
-      for alpha in alphas.2 {
-        out.text(alphas.0)
+    // `/F` states set the opacity of fills (`ca`), `/S` states that of strokes (`CA`).
+    let states = (name : String, key : String, alphas : Array[Int32]) => {
+      for alpha in alphas {
+        out.text(name)
         out.int(alpha.to_int64())
         out.text(" << ")
-        out.text(alphas.1)
+        out.text(key)
         out.number(alpha.to_double() / 255.0)
         out.text(">> ")
       }
     }
+    states("/F", "/ca ", content.fill_alphas)
+    states("/S", "/CA ", content.stroke_alphas)
     out.text(">> ")
   }
   if font is Some(_) {
@@ -257,7 +256,7 @@ pub fn document(
     let mut place = 1_000_000_000L
     while place > 0L {
       out.buf.push((offset / place % 10L).to_int().to_byte() + b'0')
-      place = place / 10L
+      place /= 10L
     }
     out.text(" 00000 n \n")
   }

@@ -62,7 +62,11 @@ function render(s) {
       return item;
     }),
   );
-  localStorage.setItem(KEY, JSON.stringify(bookmarks));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(bookmarks));
+  } catch {
+    // Storage off or full: the list lasts as long as the page.
+  }
 }
 render(bookmarks.state);
 bookmarks.subscribe(render);

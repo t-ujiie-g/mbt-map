@@ -50,6 +50,15 @@ test("MAX_TITLE, MAX_TEXT_GLYPHS: the limits of pdf/document.mbt and pdf/content
   assert.equal(limit("../src/print/pdf.ts", /const MAX_TEXT_GLYPHS = (\d+);/), limit("../../pdf/content.mbt", /pub const MAX_TEXT_GLYPHS : Int32 = (\d+)/));
 });
 
+test("the print worker's mirrors: MAX_IMAGE_SIDE of pdf/document.mbt and the image kinds pdf_worker/pdf.mbt reads", () => {
+  const worker = readFileSync(new URL("../../pdf_worker/js/worker.mjs", import.meta.url), "utf8");
+  const side = readFileSync(new URL("../../pdf/document.mbt", import.meta.url), "utf8").match(/pub const MAX_IMAGE_SIDE : Int32 = 1 << (\d+)/)![1];
+  assert.match(worker, new RegExp(`const MAX_IMAGE_SIDE = 1 << ${side};`));
+  const kinds = readFileSync(new URL("../../pdf_worker/pdf.mbt", import.meta.url), "utf8").match(/match n\.int\(0L, 2L\) \{\s*0L => (\w+)\s*1L => (\w+)\s*_ => (\w+)/)!;
+  assert.deepEqual(kinds.slice(1), ["Rgb", "Gray", "Jpeg"]);
+  assert.match(worker, /const \[RGB, GRAY, JPEG\] = \[0, 1, 2\];/);
+});
+
 test("drawPage: with a font, strings it can draw are glyphs on a baseline and the others images", async () => {
   // Half the size a character; a line 1.3 sizes high with the font's 0.8 above and 0.2 below the baseline in its middle.
   const t = tools();

@@ -49,8 +49,11 @@ export async function printChecks(page) {
     await print.toPDF({ vector: true }).catch((e) => (tilted = e.message));
     map.jumpTo({ pitch: 0 });
     const vector = await window.__pdf({ vector: true });
+    // A title of characters past the BMP, written as UTF-16 pairs; the page without its circles and labels.
+    const astral = await window.__pdf({ title: "𠮷野家 😀", date: null });
+    const excluded = await window.__pdf({ vector: true, exclude: ["elevation", "symbol", "label", "label-vertical"] });
     return {
-      vector, tilted,
+      vector, tilted, astral: astral.titleHex, excluded: excluded.images.length,
       pdf, jpeg, busy, wrong, afterWrong: afterWrong.objects, lettered, notFont, afterNotFont: [afterNotFont.objects, afterNotFont.fonts],
       first, bounds, second, size: image.size, parts: image.parts.length, printingInParts: image.progress.every(Boolean), pixels, differ, split, wholeParts: whole.parts.length,
       scaled, smallSize: small.size, refused, kept: print.state.page.paper, label: print.state.bar.label,
@@ -81,7 +84,8 @@ export async function printChecks(page) {
     [...r.lettered.characters].sort().join("") === [...new Set(r.label + "Park")].sort().join("") && r.lettered.widths.split(" ").length === new Set(r.label + "Park").size + 1 &&
     r.notFont === "mbt-map: print: not a TrueType font" && r.afterNotFont[0] === 12 && r.afterNotFont[1] === null &&
     r.vector.head === "%PDF-1.4" && r.vector.images.length === 8 && r.vector.images[0] === "/Width 718 /Height 1002 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode" &&
-    r.vector.images[1].includes("DeviceGray") && r.tilted === "mbt-map: a vector page needs a flat map: the map is tilted";
+    r.vector.images[1].includes("DeviceGray") && r.tilted === "mbt-map: a vector page needs a flat map: the map is tilted" &&
+    r.astral === "FEFFD842DFB791CE5BB60020D83DDE00" && r.excluded === r.vector.images.length - 2;
   const { first, scaled, bounds, pdf, jpeg, lettered, vector, ...rest } = r;
   return [ok, { ...rest, firstZoom: first.zoom, firstPixels: first.layout.pixels, scaledZoom: scaled.zoom, scaledPixels: scaled.layout.pixels, frameMeters: meters, bar: scaled.bar, pdf: [pdf.size, pdf.objects, pdf.box, pdf.images.length], jpeg: [jpeg.size, jpeg.images[0]], lettered: [lettered.objects, lettered.fonts?.[0], lettered.characters, lettered.widths], vector: [vector.size, vector.objects, vector.images.length] }];
 }

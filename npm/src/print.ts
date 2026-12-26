@@ -1,6 +1,7 @@
 // `mbt-map/print`: a headless print controller (VISION §6). It lays a page out (paper, margins,
 // resolution, scale, where the furniture goes) and draws the map for it at the page's resolution.
-import type { Map, MapOptions, StyleSpecification } from "./index";
+import type { Map, MapOptions } from "./index";
+import type { PrintPages } from "./print/pdf.ts";
 import { Store, type Controller } from "./ui/controller.ts";
 import { BAR_PAD, pageLayout, scaleAtZoom, scaleBar, zoomAtScale, type PageLayout, type PageSpec, type ScaleBar } from "./print/layout.ts";
 
@@ -89,18 +90,6 @@ export interface Print extends Controller<PrintState> {
   toPDF(options?: PdfOptions): Promise<Blob>;
 }
 
-/**
- * What a print draws with: the style printed, the map's pitch, `render` (the map, or only the
- * `layers` named, in parts) and `vectors` (the print display lists of the fill and line `layers`
- * named, placed on the page by `place`, from CSS px of the frame to mm).
- */
-export interface PrintPages {
-  style: StyleSpecification;
-  pitch: number;
-  render(part: PrintPart, maxSize?: number, layers?: string[]): Promise<{ width: number; height: number }>;
-  vectors(layers: string[], place: number[], grow: number): Promise<{ layers: string[]; tiles: ArrayBuffer[] }>;
-}
-
 /** The PDF half of the entry, loaded with the first `toPDF`. */
 let pdf: Promise<typeof import("./print/pdf.ts")> | undefined;
 
@@ -163,7 +152,6 @@ class PrintStore extends Store<PrintState> implements Print {
     style.layers = style.layers.filter((layer) => !this.#exclude.includes((layer as { id: string }).id));
     const { layout, zoom } = this.state;
     const view = { center: map.getCenter(), zoom, bearing: map.getBearing(), pitch: map.getPitch() };
-    // The style with only the layers named.
     const only = (ids?: string[]) => (ids ? { ...style, layers: style.layers.filter((l) => ids.includes((l as { id: string }).id)) } : style);
     this.set({ printing: true, progress: 0 });
     try {

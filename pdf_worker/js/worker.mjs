@@ -8,8 +8,10 @@ import { MAX_PRINT_PIXELS } from "../../npm/src/print/layout.ts";
 const MAX_MASK_PIXELS = 16_000_000;
 /** Longest text looked up in the page's font at once, in UTF-16 code units. */
 const MAX_TEXT = 10_000;
-/** `@pdf.ImageKind` as `document` reads it. */
+/** `@pdf.ImageKind` as `document` (pdf_worker/pdf.mbt) reads it. */
 const [RGB, GRAY, JPEG] = [0, 1, 2];
+/** Widest and tallest image, `MAX_IMAGE_SIDE` of pdf/document.mbt. */
+const MAX_IMAGE_SIDE = 1 << 20;
 
 const decoder = new TextDecoder();
 let wasm = null;
@@ -88,14 +90,14 @@ const OPS = {
   // `text` in the page's font: an Int32Array's buffer of a glyph (0: not to be drawn from the font) and an advance a character.
   measure({ text }) {
     check(typeof text === "string" && text.length <= MAX_TEXT);
-    writeInput(wasm, [new Uint8Array(Float64Array.from(text, (_, i) => text.charCodeAt(i)).buffer)], "the text");
+    writeInput(wasm, [new Uint8Array(Float64Array.from({ length: text.length }, (_, i) => text.charCodeAt(i)).buffer)], "the text");
     return output(wasm.measure()).buffer;
   },
 
   // Starts an image whose parts follow; its place among the page's images. An `overlay` keeps
   // its opacity (a soft mask) instead of lying on white.
   image({ width, height, format, quality, overlay = false }) {
-    check(!open && isSize(width, 1 << 20) && isSize(height, 1 << 20) && width * height <= MAX_PRINT_PIXELS);
+    check(!open && isSize(width, MAX_IMAGE_SIDE) && isSize(height, MAX_IMAGE_SIDE) && width * height <= MAX_PRINT_PIXELS);
     check(format === "flate" || format === "jpeg");
     check(quality === undefined || (typeof quality === "number" && quality >= 0 && quality <= 1));
     check(overlay === false || (overlay === true && format === "flate"));
@@ -193,7 +195,7 @@ const OPS = {
 
   // An image of one color whose opacity is `alpha`, a byte per pixel (text drawn by the page); its place.
   async mask({ width, height, alpha, color }) {
-    check(!open && isSize(width, 1 << 20) && isSize(height, 1 << 20) && width * height <= MAX_MASK_PIXELS);
+    check(!open && isSize(width, MAX_IMAGE_SIDE) && isSize(height, MAX_IMAGE_SIDE) && width * height <= MAX_MASK_PIXELS);
     check(alpha instanceof ArrayBuffer && alpha.byteLength === width * height);
     check(Array.isArray(color) && color.length === 3 && color.every((c) => Number.isInteger(c) && c >= 0 && c <= 255));
     const flat = new Uint8Array(width * height * 3);
@@ -217,7 +219,7 @@ const OPS = {
     const content = await deflated(output(wasm.content(images.length)));
     const file = output(wasm.font_file());
     const font = file.length ? await deflated(file) : null;
-    const codes = (s) => [s.length, ...Array.from(s, (_, i) => s.charCodeAt(i))];
+    const codes = (s) => [s.length, ...Array.from({ length: s.length }, (_, i) => s.charCodeAt(i))];
     const numbers = [width, height, content.size, 1, images.length, ...images.flatMap((im) => [im.width, im.height, im.kind, im.blob.size, im.mask]), ...codes(title), ...codes(date), font ? font.size : -1];
     writeInput(wasm, [new Uint8Array(new Float64Array(numbers).buffer)], "the document");
     const out = output(wasm.document());

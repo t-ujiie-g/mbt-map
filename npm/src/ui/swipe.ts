@@ -79,21 +79,28 @@ function checkOrientation(orientation: SwipeOrientation): SwipeOrientation {
   return orientation;
 }
 
+function checkStep(step: number, what: string): number {
+  if (!(typeof step === "number" && step > 0 && step <= 1)) throw new Error(`mbt-map: a swipe's ${what} must be a number over 0, at most 1: ${step}`);
+  return step;
+}
+
 class SwipeStore extends Store<SwipeState> implements Swipe {
   #keyStep: number;
   #pageStep: number;
 
   constructor(options: SwipeOptions) {
-    super({ position: 0.5, orientation: checkOrientation(options.orientation ?? "vertical"), dragging: false, clip: { before: "", after: "" }, valueNow: 50 });
-    this.#keyStep = options.keyStep ?? 0.02;
-    this.#pageStep = options.pageStep ?? 0.1;
-    this.#place(options.position ?? 0.5, this.state.orientation);
+    const orientation = checkOrientation(options.orientation ?? "vertical");
+    const position = options.position ?? 0.5;
+    if (!(typeof position === "number" && position >= 0 && position <= 1)) throw new Error(`mbt-map: a swipe's position must be a number from 0 to 1: ${position}`);
+    super({ position, orientation, dragging: false, clip: swipeClip(orientation, position), valueNow: Math.round(position * 100) });
+    this.#keyStep = checkStep(options.keyStep ?? 0.02, "keyStep");
+    this.#pageStep = checkStep(options.pageStep ?? 0.1, "pageStep");
   }
 
   #place(position: number, orientation: SwipeOrientation): void {
     if (typeof position !== "number" || Number.isNaN(position)) return;
     const p = Math.min(Math.max(position, 0), 1);
-    if (p === this.state.position && orientation === this.state.orientation && this.state.clip.before) return;
+    if (p === this.state.position && orientation === this.state.orientation) return;
     this.set({ position: p, orientation, clip: swipeClip(orientation, p), valueNow: Math.round(p * 100) });
   }
 
@@ -113,21 +120,16 @@ class SwipeStore extends Store<SwipeState> implements Swipe {
     if (event.isComposing || event.keyCode === 229) return false;
     const [back, forth] = this.state.orientation === "vertical" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
     const { position } = this.state;
-    const to =
-      event.key === back
-        ? position - this.#keyStep
-        : event.key === forth
-          ? position + this.#keyStep
-          : event.key === "PageUp"
-            ? position - this.#pageStep
-            : event.key === "PageDown"
-              ? position + this.#pageStep
-              : event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? 1
-                  : null;
-    if (to === null) return false;
+    const keys: Record<string, number> = {
+      [back]: position - this.#keyStep,
+      [forth]: position + this.#keyStep,
+      PageUp: position - this.#pageStep,
+      PageDown: position + this.#pageStep,
+      Home: 0,
+      End: 1,
+    };
+    const to = Object.hasOwn(keys, event.key) ? keys[event.key] : undefined;
+    if (to === undefined) return false;
     event.preventDefault?.();
     this.setPosition(to);
     return true;

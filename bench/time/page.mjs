@@ -1,6 +1,8 @@
 // One engine (`?engine=mbtmap|maplibre`) and one scene (`?scene=`) for bench/time/run.mjs:
-// `window.__step(k)` gives the scene's layer the time filter of extent [0, k] and resolves at `idle`.
-import { timeFilter } from "/npm/dist/ui.js";
+// `window.__step(k)` gives the scene's layers the time filter of extent [0, k] and resolves at `idle`
+// with the milliseconds until then and those the call itself took. `layers-8` steps a slider through `applyTimeFilter`
+// (from its last stop: a step to where it stands changes nothing and brings no `idle`).
+import { applyTimeFilter, createTimeSlider, timeFilter } from "/npm/dist/ui.js";
 
 const params = new URLSearchParams(location.search);
 const engine = params.get("engine");
@@ -20,7 +22,20 @@ function points(n) {
 let style;
 let layer;
 let field;
-if (scene === "tiles") {
+let layers = [];
+if (scene === "layers-8") {
+  layers = Array.from({ length: 8 }, (_, i) => `points-${i}`);
+  style = {
+    version: 8,
+    sources: { points: { type: "geojson", data: points(10000) } },
+    layers: [
+      { id: "bg", type: "background", paint: { "background-color": "#ffffff" } },
+      ...layers.map((id, i) => ({ id, type: "circle", source: "points", paint: { "circle-radius": 8 - i, "circle-color": `hsl(${i * 45}, 70%, 50%)` } })),
+    ],
+  };
+  layer = layers[7];
+  field = "t";
+} else if (scene === "tiles") {
   style = JSON.parse((await (await fetch("/bench/pages/basic/style.json")).text()).replaceAll('"/bench/', `"${location.origin}/bench/`));
   style.layers = style.layers.filter((l) => l.type !== "symbol");
   layer = "road";
@@ -44,11 +59,18 @@ const map = new Map(engine === "maplibre" ? { ...options, fadeDuration: 0 } : op
 const idle = () => new Promise((resolve) => map.once("idle", resolve));
 await idle();
 
+const slider = layers.length ? createTimeSlider({ stops: { values: Array.from({ length: 100 }, (_, i) => i) }, mode: "cumulative-from-start", index: 99 }) : null;
+if (slider) {
+  applyTimeFilter(map, layers, slider, { start: field });
+  await idle();
+}
 window.__step = async (k) => {
   const t0 = performance.now();
-  map.setFilter(layer, timeFilter([0, k], field));
+  if (slider) slider.setIndex(k);
+  else map.setFilter(layer, timeFilter([0, k], field));
+  const call = performance.now() - t0;
   await idle();
-  return performance.now() - t0;
+  return [performance.now() - t0, call];
 };
 window.__drawn = async () => (await map.queryRenderedFeatures({ layers: [layer] })).length;
 window.__ready = true;
