@@ -579,3 +579,23 @@ test "a subset keeps an hhea longer than its 36 bytes, the metrics count in plac
   assert_eq(words(hhea)[17], 3)
   assert_eq(hhea[36:].to_owned(), [1, 2, 3, 4])
 }
+
+///|
+test "a subset larger than its file, outlines shared through loca, is refused" {
+  let glyf = of(tables(big=2000), "glyf")
+  let loca : Array[Byte] = []
+  for v in [0, glyf.length(), 0, glyf.length(), 0, glyf.length(), glyf.length()] {
+    be32(loca, v)
+  }
+  let shared = tables(big=2000).map(t => {
+    if t.0 == "loca" {
+      ("loca", loca)
+    } else {
+      t
+    }
+  })
+  let f = font(shared)
+  assert_true(f.subset([]) is Ok(_))
+  assert_true(f.subset([2]) is Err("malformed font"))
+  assert_true(font(tables(big=2000)).subset([1, 2, 3, 4, 5]) is Ok(_))
+}

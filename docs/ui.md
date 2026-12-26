@@ -568,7 +568,7 @@ Named cameras to go back to. The controller holds the list; your app keeps it (`
 | Option | Description |
 |---|---|
 | `bookmarks` | The first list: what `toJSON` gave, or its JSON text. Checked as `load` checks it. |
-| `limit` | The most bookmarks held. Default 1000. |
+| `limit` | The most bookmarks held, a whole number from 1. Default 1000. |
 | `animate` | How `goTo` moves: `"fly"` (default), `"ease"` or `"jump"`. |
 
 State: `bookmarks` (`{ id, name, center: [lng, lat], zoom, bearing, pitch }[]`) and `active` (the id of the bookmark whose camera the map is on, or null). Operations: `add(name?)` (bookmarks the camera now and returns the id), `remove(id)`, `rename(id, name)`, `move(id, index)`, `update(id)` (gives it the camera now), `goTo(id)`, `toJSON()` and `load(json)`.

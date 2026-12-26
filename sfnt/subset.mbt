@@ -113,10 +113,15 @@ pub fn Font::subset(
       glyphs.push(glyph)
     }
   }
-  // Short offsets count pairs of bytes, so they reach 2 * 65535.
+  // Short offsets count pairs of bytes, so they reach 2 * 65535. Outlines that do not overlap fit in
+  // their file with the padding (`hmtx` holds more bytes than there are glyphs): a larger subset is
+  // a `loca` pointing glyphs at the same bytes to blow it up.
   let mut size = 0
   for glyph in glyphs {
-    guard self.outline(glyph) is Some((_, len)) else { return malformed }
+    guard self.outline(glyph) is Some((_, len)) &&
+      len + len % 2 <= d.bytes.length() - size else {
+      return malformed
+    }
     size += len + len % 2
   }
   let long = size > 2 * 0xFFFF

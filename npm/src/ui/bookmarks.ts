@@ -91,8 +91,12 @@ class BookmarksStore extends Store<BookmarksState> implements Bookmarks {
   constructor(map: Map, options: BookmarksOptions) {
     super({ bookmarks: [], active: null });
     this.#map = map;
-    this.#limit = options.limit ?? 1000;
-    this.#animate = options.animate ?? "fly";
+    const limit = options.limit ?? 1000;
+    if (!(Number.isInteger(limit) && limit >= 1)) fail(`a bookmark limit must be a whole number from 1: ${limit}`);
+    const animate = options.animate ?? "fly";
+    if (!["fly", "ease", "jump"].includes(animate)) fail(`unknown bookmark animation: ${animate}`);
+    this.#limit = limit;
+    this.#animate = animate;
     if (options.bookmarks !== undefined) this.load(options.bookmarks);
     this.listen(map, "moveend", () => this.#put(this.state.bookmarks));
   }

@@ -231,4 +231,6 @@ test("createBookmarks: toJSON and load round-trip; a bad list keeps the old one;
   c.load(json);
   assert.deepEqual(c.toJSON(), JSON.parse(json));
   assert.throws(() => createBookmarks(map as never, { bookmarks: "nope" }), SyntaxError);
+  for (const limit of [0, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) assert.throws(() => createBookmarks(map as never, { limit }), /bookmark limit/);
+  assert.throws(() => createBookmarks(map as never, { animate: "warp" as never }), /animation/);
 });
