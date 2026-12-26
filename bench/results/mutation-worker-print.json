@@ -1,0 +1,458 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+    "node": "v22.23.4"
+  },
+  "package": "worker",
+  "files": [
+    "print.mbt"
+  ],
+  "target": "js",
+  "tests": 60,
+  "generated": 330,
+  "sampled": 330,
+  "seed": null,
+  "killed": 294,
+  "timeout": 4,
+  "crash": 0,
+  "survived": 24,
+  "invalid": 8,
+  "score": 0.9254658385093167,
+  "seconds": 2992,
+  "perTest": {
+    "budget_wbtest.mbt: a layer's budget refuses features past MAX_PACKED_BYTES before and after tessellating": {
+      "kills": 0,
+      "unique": 0
+    },
+    "caps_wbtest.mbt: an entry names at most MAX_FONTS fonts; labels past them take the map's": {
+      "kills": 0,
+      "unique": 0
+    },
+    "caps_wbtest.mbt: features past MAX_FEATURE_DASHES patterns, or with longer ones, draw solid": {
+      "kills": 0,
+      "unique": 0
+    },
+    "circles_test.mbt: circle layers pack one quad per point and share buffers like other kinds": {
+      "kills": 0,
+      "unique": 0
+    },
+    "circles_test.mbt: heatmap layers pack circle quads with their weights per vertex": {
+      "kills": 0,
+      "unique": 0
+    },
+    "circles_test.mbt: heatmaps reading feature state go by group, with their features' ranges": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: symbol layers pack their points' labels with the layer's layout": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: labels whose text has no value are left out": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: formatted text-fields pack their sections with scale and vertical align": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: labels along lines carry their features' lines": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: variable anchors follow the layout, each with its offset in ems": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: vertical writing and sort keys reach the labels": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: icons pack their layout, then each label's image parts, size one zoom deeper and rotation": {
+      "kills": 0,
+      "unique": 0
+    },
+    "labels_test.mbt: labels carry their font, case, letter spacing and rotation, and sections their font and color": {
+      "kills": 0,
+      "unique": 0
+    },
+    "lines_test.mbt: dashed lines pack their distances and share buffers only with dashed lines": {
+      "kills": 0,
+      "unique": 0
+    },
+    "lines_test.mbt: lines dashed by feature pack their patterns at the tile's zoom and either side": {
+      "kills": 0,
+      "unique": 0
+    },
+    "lines_test.mbt: gradient lines pack their progress, rows and line metrics": {
+      "kills": 0,
+      "unique": 0
+    },
+    "lines_test.mbt: offset lines pack their offset normals and share buffers only with offset lines": {
+      "kills": 0,
+      "unique": 0
+    },
+    "print_test.mbt: print draws each asked fill and line layer clipped to its tile, through the matrix": {
+      "kills": 100,
+      "unique": 6
+    },
+    "print_test.mbt: print shares one path among opaque features painted alike and keeps see-through ones apart": {
+      "kills": 93,
+      "unique": 6
+    },
+    "print_test.mbt: print writes MapLibre's dashes in PDF's terms: odd counts joined, square caps butt": {
+      "kills": 95,
+      "unique": 5
+    },
+    "print_test.mbt: print moves gapped and offset lines aside, and layers by their translate": {
+      "kills": 80,
+      "unique": 3
+    },
+    "print_test.mbt: print leaves out features off the frame, layers it cannot draw, and features not drawn": {
+      "kills": 48,
+      "unique": 3
+    },
+    "print_test.mbt: print refuses a malformed request or tile": {
+      "kills": 12,
+      "unique": 5
+    },
+    "print_test.mbt: print leaves out lines too wide for a page and draws dashes too long for it solid": {
+      "kills": 57,
+      "unique": 0
+    },
+    "print_test.mbt: print takes no layers or 65536 of them and zooms 0 to 30, not numbers as large as a page's largest": {
+      "kills": 38,
+      "unique": 7
+    },
+    "print_test.mbt: print paints opaque features alike as one path after one miter limit, see-through ones each": {
+      "kills": 96,
+      "unique": 6
+    },
+    "print_test.mbt: print moves a layer through its whole matrix, turned by the bearing when on the viewport": {
+      "kills": 61,
+      "unique": 12
+    },
+    "print_test.mbt: print keeps features whose reach crosses into the frame, not those that meet its edge": {
+      "kills": 62,
+      "unique": 15
+    },
+    "print_test.mbt: print leaves out lines reaching 10^6 units, and scales widths, gaps and dashes by pixels": {
+      "kills": 106,
+      "unique": 5
+    },
+    "print_test.mbt: print refuses a tile that would print more than 2^22 numbers": {
+      "kills": 25,
+      "unique": 3
+    },
+    "print_wbtest.mbt: ring: a closed ring's repeated last point and repeated points are left out, short rings dropped": {
+      "kills": 57,
+      "unique": 13
+    },
+    "print_wbtest.mbt: line: a closed line's repeated last point is left out, short lines dropped": {
+      "kills": 25,
+      "unique": 15
+    },
+    "print_wbtest.mbt: pdf_dashes: gaps make dashes, an odd count's last joins the first, long ones draw solid": {
+      "kills": 45,
+      "unique": 8
+    },
+    "print_wbtest.mbt: paint: opaque paths painted alike share their paint, see-through ones do not": {
+      "kills": 9,
+      "unique": 0
+    },
+    "processor_test.mbt: process packs fill and line layers of the source in style order": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: zoom ranges are checked against the tile zoom": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: coordinates beyond Int16 are clamped": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: malformed tiles and styles fail with a message": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: layers with the same geometry share one buffer": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: layers are rescaled to TILE_EXTENT": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: data-driven paint goes per vertex, and a layer sharing its geometry gets its own": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: property filters select features": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: within and distance read the feature's geometry in the tile it is processed as": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: GeoJSON sources draw from columnar tiles, with filters and properties": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: malformed columnar tiles fail with a message": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: dem_tile reads a raster-dem source's tiles and refuses others": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: fill-extrusion layers pack walls, roofs and per-feature heights": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: expressions read ids, compute and convert through the processor's hooks": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: sort keys order features within the tile, and circles pack their runs of equal keys": {
+      "kills": 0,
+      "unique": 0
+    },
+    "processor_test.mbt: features past MAX_GROUPS take the last group": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: query finds what is drawn under a point: fills, lines within half their width, circles": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: query finds heatmap points within their radius on the map": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: query keeps to the layers asked for, passes the filter, and returns the labels named": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: query refuses a malformed request or tile": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: source_features gives a source layer's features that pass the filter, layer -1": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: feature_ranges lists each feature's indices in layers whose paint reads the state": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: query results carry promoted ids": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: a fill's ranges also cover its outline, so it follows the state too": {
+      "kills": 0,
+      "unique": 0
+    },
+    "query_test.mbt: GeoJSON features' ranges take their ids, or the promoted property": {
+      "kills": 0,
+      "unique": 0
+    }
+  },
+  "survivors": [
+    {
+      "file": "print.mbt",
+      "line": 93,
+      "op": "rel",
+      "from": "<",
+      "to": "<=",
+      "code": "if p.width < 0.0 {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 126,
+      "op": "rel",
+      "from": ">=",
+      "to": ">",
+      "code": "if p.width >= 0.0 && (p.dashes != self.dashes || p.phase != self.phase) {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 152,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut px = 0"
+    },
+    {
+      "file": "print.mbt",
+      "line": 153,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "let mut py = 0"
+    },
+    {
+      "file": "print.mbt",
+      "line": 156,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "end - start > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 156,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "end - start > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 156,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "end - start > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 156,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "end - start > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 157,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "coords[start * 2] == coords[end * 2 - 2] &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 158,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "coords[start * 2 + 1] == coords[end * 2 - 1] {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 158,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "coords[start * 2 + 1] == coords[end * 2 - 1] {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 189,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "line.length() > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 189,
+      "op": "int",
+      "from": "1",
+      "to": "0",
+      "code": "line.length() > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 189,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "line.length() > 1 &&"
+    },
+    {
+      "file": "print.mbt",
+      "line": 279,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "x~ : Int32 = 0,"
+    },
+    {
+      "file": "print.mbt",
+      "line": 280,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "y~ : Int32 = 0,"
+    },
+    {
+      "file": "print.mbt",
+      "line": 301,
+      "op": "int",
+      "from": "0",
+      "to": "1",
+      "code": "guard body.ops.length() > 0 else { continue }"
+    },
+    {
+      "file": "print.mbt",
+      "line": 317,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "if out.length() + n + 2 > MAX_PRINT_VALUES {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 317,
+      "op": "arith",
+      "from": "+",
+      "to": "-",
+      "code": "if out.length() + n + 2 > MAX_PRINT_VALUES {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 317,
+      "op": "int",
+      "from": "2",
+      "to": "3",
+      "code": "if out.length() + n + 2 > MAX_PRINT_VALUES {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 317,
+      "op": "rel",
+      "from": ">",
+      "to": ">=",
+      "code": "if out.length() + n + 2 > MAX_PRINT_VALUES {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 373,
+      "op": "arith",
+      "from": "*",
+      "to": "/",
+      "code": "let y = g.coords[k * 2 + 1].to_double() * f"
+    },
+    {
+      "file": "print.mbt",
+      "line": 500,
+      "op": "if",
+      "from": "gap <= 0.0 && offset == 0.0",
+      "to": "false",
+      "code": "if gap <= 0.0 && offset == 0.0 {"
+    },
+    {
+      "file": "print.mbt",
+      "line": 500,
+      "op": "rel",
+      "from": "<=",
+      "to": "<",
+      "code": "if gap <= 0.0 && offset == 0.0 {"
+    }
+  ]
+}

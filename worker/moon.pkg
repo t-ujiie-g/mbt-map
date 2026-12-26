@@ -24,6 +24,7 @@ options(
     "store_array.mbt": [ "not", "wasm-gc" ],
     "budget_wbtest.mbt": [ "not", "wasm-gc" ],
     "caps_wbtest.mbt": [ "not", "wasm-gc" ],
+    "print_wbtest.mbt": [ "not", "wasm-gc" ],
   },
   link: { "wasm-gc": { "export-memory-name": "memory" } },
 )
@@ -34,4 +35,5 @@ import {
   "t-ujiie-g/mbtmap_engine/tiler",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
+  "moonbitlang/core/math",
 } for "test"

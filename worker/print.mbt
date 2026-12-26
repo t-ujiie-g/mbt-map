@@ -233,7 +233,8 @@ fn pdf_dashes(
   let mut gaps = false
   for i, v in pattern {
     total += v
-    if i % 2 == 1 && v > 0.0 && (!odd || i < n - 1) {
+    // An odd count's last length is a dash: its index is even.
+    if i % 2 == 1 && v > 0.0 {
       gaps = true
     }
     if !odd || i < n - 1 {

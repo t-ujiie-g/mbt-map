@@ -1,6 +1,6 @@
 // Mutation testing of MoonBit packages in a throwaway git worktree: which small changes to
 // the code no test notices, and what each test is the only one to catch.
-// Usage: node mutation/run.mjs <package dir>... [--sample=150] [--seed=1] [--target=wasm-gc] [--list]
+// Usage: node mutation/run.mjs <package dir>... [--sample=150] [--seed=1] [--target=wasm-gc] [--files=a.mbt,b.mbt] [--list]
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,9 +13,10 @@ const packages = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const sampleSize = Number(arg("sample", 150));
 const seed = Number(arg("seed", 1));
 const target = arg("target", "wasm-gc");
+const only = arg("files", "") ? arg("files", "").split(",") : null;
 const listOnly = process.argv.includes("--list");
 if (packages.length === 0) {
-  console.error("usage: node mutation/run.mjs <package dir>... [--sample=150] [--seed=1] [--target=wasm-gc] [--list]");
+  console.error("usage: node mutation/run.mjs <package dir>... [--sample=150] [--seed=1] [--target=wasm-gc] [--files=a.mbt,b.mbt] [--list]");
   process.exit(2);
 }
 
@@ -23,6 +24,7 @@ const isTest = (f) => /_(wb)?test\.mbt$/.test(f);
 const sourcesOf = (dir) =>
   readdirSync(dir)
     .filter((f) => f.endsWith(".mbt") && !isTest(f) && (target === "js" || !/_js\.mbt$/.test(f)))
+    .filter((f) => !only || only.includes(f))
     .sort();
 const testNamesOf = (dir) =>
   readdirSync(dir)
@@ -130,6 +132,7 @@ async function runPackage(pkg) {
   for (const [name, t] of Object.entries(perTest)) if (t.unique === 0) console.log(`  ${name}: kills ${t.kills}, unique 0`);
   return {
     package: pkg,
+    files: only ?? undefined,
     target,
     tests: Number(totals(base.out)[1]),
     generated: all.length,
@@ -154,7 +157,8 @@ try {
     const summary = await runPackage(pkg.replace(/\/$/, ""));
     if (!summary) continue;
     const env = { moon: execFileSync("moon", ["version"], { encoding: "utf8" }).trim(), node: process.version };
-    const file = path.join(ROOT, "bench/results", `mutation-${summary.package.replaceAll("/", "-")}.json`);
+    const part = only ? "-" + only.map((f) => f.replace(/\.mbt$/, "")).join("-") : "";
+    const file = path.join(ROOT, "bench/results", `mutation-${summary.package.replaceAll("/", "-")}${part}.json`);
     writeFileSync(file, JSON.stringify({ env, ...summary }, null, 2) + "\n");
   }
 } finally {

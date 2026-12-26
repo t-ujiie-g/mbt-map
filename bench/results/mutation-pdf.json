@@ -1,0 +1,187 @@
+{
+  "env": {
+    "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+    "node": "v22.23.4"
+  },
+  "package": "pdf",
+  "target": "wasm-gc",
+  "tests": 31,
+  "generated": 672,
+  "sampled": 672,
+  "seed": null,
+  "killed": 649,
+  "timeout": 3,
+  "crash": 0,
+  "survived": 5,
+  "invalid": 15,
+  "score": 0.9923896499238964,
+  "seconds": 6738,
+  "perTest": {
+    "pdf_test.mbt: content: an empty page is turned to run from its top-left corner": {
+      "kills": 27,
+      "unique": 0
+    },
+    "pdf_test.mbt: content: paths, a fill and a stroke, lengths in points": {
+      "kills": 127,
+      "unique": 12
+    },
+    "pdf_test.mbt: content: an opacity is set when it changes, and again after a restore": {
+      "kills": 100,
+      "unique": 2
+    },
+    "pdf_test.mbt: content: an image is placed upright and opaque; a clip ends its path": {
+      "kills": 102,
+      "unique": 10
+    },
+    "pdf_test.mbt: content: refuses what is not a drawing": {
+      "kills": 107,
+      "unique": 29
+    },
+    "pdf_test.mbt: document: a page of content alone": {
+      "kills": 70,
+      "unique": 8
+    },
+    "pdf_test.mbt: document: images, opacities, a title and a date; the table points at every object": {
+      "kills": 164,
+      "unique": 8
+    },
+    "pdf_test.mbt: document: refuses pages, lengths, images, titles and dates it cannot write": {
+      "kills": 53,
+      "unique": 11
+    },
+    "pdf_test.mbt: content: text in the font's glyphs, turned upright, with its color and opacity": {
+      "kills": 109,
+      "unique": 5
+    },
+    "pdf_test.mbt: content: refuses text it cannot write": {
+      "kills": 93,
+      "unique": 11
+    },
+    "pdf_test.mbt: text_glyphs: every text's glyphs in order, up to what is not a drawing": {
+      "kills": 39,
+      "unique": 5
+    },
+    "pdf_test.mbt: document: a font for the page's text, with the characters of its glyphs": {
+      "kills": 177,
+      "unique": 34
+    },
+    "pdf_test.mbt: document: the characters of many glyphs come in blocks of a hundred": {
+      "kills": 68,
+      "unique": 7
+    },
+    "pdf_test.mbt: document: refuses text without a font, and fonts it cannot write": {
+      "kills": 82,
+      "unique": 14
+    },
+    "pdf_test.mbt: content: a transform sets the units of lengths until its save is restored": {
+      "kills": 108,
+      "unique": 0
+    },
+    "pdf_test.mbt: content: dashes and a miter limit in the units in force, then a solid line": {
+      "kills": 126,
+      "unique": 7
+    },
+    "pdf_test.mbt: content: refuses transforms, dashes and miter limits it cannot write": {
+      "kills": 86,
+      "unique": 19
+    },
+    "pdf_test.mbt: content: strokes take every cap and join, a zero width and their own color; a line may follow a rectangle": {
+      "kills": 100,
+      "unique": 7
+    },
+    "pdf_test.mbt: content: only whole codes from 1 to 15 are operations; a path or point ends where its paint does": {
+      "kills": 31,
+      "unique": 5
+    },
+    "pdf_test.mbt: content: saves nest 24 deep, no deeper": {
+      "kills": 33,
+      "unique": 2
+    },
+    "pdf_test.mbt: content: a restore forgets the opacity, so the next paint sets it even to zero": {
+      "kills": 91,
+      "unique": 2
+    },
+    "pdf_test.mbt: content: a shear is a transform; a dash may not be negative; a miter limit may be 1": {
+      "kills": 87,
+      "unique": 3
+    },
+    "pdf_test.mbt: content: text glyphs run from 0 to 65535; its green and blue are checked": {
+      "kills": 110,
+      "unique": 3
+    },
+    "pdf_test.mbt: text_glyphs: walks past other operations, dash lists up to 64 and texts up to 4096 glyphs": {
+      "kills": 52,
+      "unique": 12
+    },
+    "pdf_test.mbt: document: takes pages, images, masks, titles and files at their limits": {
+      "kills": 76,
+      "unique": 18
+    },
+    "pdf_test.mbt: document: opacities of strokes alone, or of one fill, are declared": {
+      "kills": 70,
+      "unique": 2
+    },
+    "pdf_test.mbt: document: takes fonts at the edges of their names, metrics, glyphs and characters": {
+      "kills": 116,
+      "unique": 23
+    },
+    "text_wbtest.mbt: number: up to six decimals, trailing zeros dropped, a space after": {
+      "kills": 36,
+      "unique": 0
+    },
+    "text_wbtest.mbt: int: digits and a sign": {
+      "kills": 16,
+      "unique": 0
+    },
+    "text_wbtest.mbt: usable: finite and within MAX_NUMBER": {
+      "kills": 3,
+      "unique": 1
+    },
+    "text_wbtest.mbt: is_date: D:, fourteen digits, Z": {
+      "kills": 15,
+      "unique": 2
+    }
+  },
+  "survivors": [
+    {
+      "file": "content.mbt",
+      "line": 344,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "p.fill_alpha = -1"
+    },
+    {
+      "file": "content.mbt",
+      "line": 345,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "p.stroke_alpha = -1"
+    },
+    {
+      "file": "content.mbt",
+      "line": 432,
+      "op": "int",
+      "from": "1",
+      "to": "2",
+      "code": "-1"
+    },
+    {
+      "file": "document.mbt",
+      "line": 256,
+      "op": "int",
+      "from": "1_000_000_000L",
+      "to": "1000000001L",
+      "code": "let mut place = 1_000_000_000L"
+    },
+    {
+      "file": "font.mbt",
+      "line": 118,
+      "op": "arith",
+      "from": "-",
+      "to": "+",
+      "code": "out.hex16(0xDC00 + ((u - 0x10000) & 0x3FF))"
+    }
+  ]
+}
