@@ -22,17 +22,14 @@ fn Out::int(self : Out, v : Int64) -> Unit {
   if v < 0L {
     self.buf.push(b'-')
   }
-  let digits : Array[Byte] = []
-  let mut rest = v.abs()
-  while true {
-    digits.push((rest % 10L).to_int().to_byte() + b'0')
-    rest = rest / 10L
-    if rest == 0L {
-      break
-    }
+  let rest = v.abs()
+  let mut place = 1L
+  while rest / place >= 10L {
+    place *= 10L
   }
-  for i = digits.length() - 1; i >= 0; i = i - 1 {
-    self.buf.push(digits[i])
+  while place > 0L {
+    self.buf.push((rest / place % 10L).to_int().to_byte() + b'0')
+    place /= 10L
   }
 }
 

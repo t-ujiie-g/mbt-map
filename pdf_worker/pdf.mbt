@@ -39,6 +39,10 @@ priv struct Loaded {
 let loaded : Ref[Loaded?] = Ref(None)
 
 ///|
+/// Most UTF-16 units of a date read (a valid one, as `@pdf` checks it, has 17).
+const MAX_DATE : Int32 = 32
+
+///|
 /// The font's glyphs the last content used, as a font of their own.
 let embedded : Ref[@sfnt.Subset?] = Ref(None)
 
@@ -66,6 +70,7 @@ pub fn font() -> Int32 {
 pub fn no_font() -> Unit {
   loaded.val = None
   embedded.val = None
+  drawn.val = None
 }
 
 ///|
@@ -253,7 +258,7 @@ pub fn document() -> Int32 {
     images.push({ width, height, kind, length, mask, })
   }
   let title = n.text(@pdf.MAX_TITLE)
-  let date = n.text(32)
+  let date = n.text(MAX_DATE)
   let font_length = n.int(-1L, @pdf.MAX_FILE_BYTES)
   let font = embedded_font(font_length)
   guard (font_length >= 0L) == (font is Some(_)) else {

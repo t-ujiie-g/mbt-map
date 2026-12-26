@@ -53,7 +53,7 @@ fn view_box(
   height : Double,
 ) -> (Double, Double, Double, Double)? {
   let det = t[0] * t[3] - t[1] * t[2]
-  guard det != 0.0 && det == det else { return None }
+  guard det != 0.0 && !det.is_nan() else { return None }
   let back = (px : Double, py : Double) => {
     let x = px - t[4]
     let y = py - t[5]
@@ -94,11 +94,9 @@ extern "js" fn set_result_layers(
   #|(r, ids) => { r.layers = ids }
 
 ///|
-/// The fill and line layers `layers` (ids) of the tiles drawn in the last frame, drawn for print by
-/// the workers (docs/dev/FORMATS.md "Print request", "Print vectors"): `page` (a, b, c, d, e, f)
-/// takes CSS px of the view to the page's units, `grow` (CSS px) is how far all-opaque layers reach
-/// past each tile. `done` gets each tile's `ops` and, as `layers`, the style's layer ids by index.
-/// Returns why it cannot run, or "".
+/// The fill and line `layers` of the last frame's tiles drawn for print by the workers, `page` taking
+/// CSS px to the page's units, opaque layers reaching `grow` CSS px past a tile (docs/dev/FORMATS.md
+/// "Print request", "Print vectors"); `done` gets the answers. Returns why it cannot run, or "".
 pub fn Map::query_print(
   self : Map,
   layers : Array[String],

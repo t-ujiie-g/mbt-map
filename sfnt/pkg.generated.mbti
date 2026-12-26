@@ -2,8 +2,6 @@
 package "t-ujiie-g/mbtmap_engine/sfnt"
 
 // Values
-pub const MAX_FONT_BYTES : Int32 = 67108864
-
 pub fn needs_shaping(Int32) -> Bool
 
 // Errors

@@ -249,9 +249,20 @@ fn Map::base_background(self : Map, zoom : Double) -> Int32? {
 ///|
 /// The color the frame starts from: the base background's over white.
 fn Map::background(self : Map) -> (Double, Double, Double) {
-  let zoom = self.transform.camera.zoom
-  guard self.base_background(zoom) is Some(i) else { return (1.0, 1.0, 1.0) }
-  let p = paint_of(self.style.layers[i], zoom, JsProps::none())
+  match self.base_background(self.transform.camera.zoom) {
+    Some(i) => self.background_color(i)
+    None => (1.0, 1.0, 1.0)
+  }
+}
+
+///|
+/// Background layer `i`'s color over white.
+fn Map::background_color(self : Map, i : Int32) -> (Double, Double, Double) {
+  let p = paint_of(
+    self.style.layers[i],
+    self.transform.camera.zoom,
+    JsProps::none(),
+  )
   (p.r * p.a + 1.0 - p.a, p.g * p.a + 1.0 - p.a, p.b * p.a + 1.0 - p.a)
 }
 
@@ -457,19 +468,19 @@ fn Map::draw_frame(
   self.draw_shadow_map(draws_of)
   self.prerender_custom()
   self.prepare_relief(draws_of)
-  if globe {
-    // Space around the globe stays clear, as MapLibre leaves it.
-    self.renderer.clear(0.0, 0.0, 0.0, alpha=0.0)
-  } else if self.base_background(t.camera.zoom) is None {
-    // Without a background the frame starts clear, as MapLibre's does.
-    self.renderer.clear(0.0, 0.0, 0.0, alpha=0.0)
-    self.draw_sky(dpr)
-  } else {
-    let (r, g, b) = self.background()
-    self.renderer.clear(r, g, b)
+  let zoom = t.camera.zoom
+  let base = self.base_background(zoom)
+  // Space around the globe stays clear, as MapLibre leaves it, and so does a frame without a background.
+  match base {
+    Some(i) if !globe => {
+      let (r, g, b) = self.background_color(i)
+      self.renderer.clear(r, g, b)
+    }
+    _ => self.renderer.clear(0.0, 0.0, 0.0, alpha=0.0)
+  }
+  if !globe {
     self.draw_sky(dpr)
   }
-  let zoom = t.camera.zoom
   if terrain is Some(src) {
     self.render_terrain(src, draws_of, dpr)
   } else {
@@ -479,7 +490,6 @@ fn Map::draw_frame(
   let light = self.extrusion_light()
   let mut globe_depth = false
   let mut ground_shadows = terrain is Some(_)
-  let base = self.base_background(zoom)
   for index, layer in self.style.layers {
     // The ground's shadows go under the first layer that may cast them.
     if !ground_shadows &&

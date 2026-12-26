@@ -1,6 +1,6 @@
-// The showcase's Time & print tab: the stations by the year they opened (the clusters' counts follow the
-// slider), a bookmark's round trip, the photos swiped in and the overview map, and a small page as a PDF
-// (as paths, refused once tilted).
+// The showcase's Time & print tab: the stations by the year they opened (the source's stations follow the
+// slider), a bookmark's round trip, the photos swiped in (the divider only on this tab) and the overview map,
+// and a small page as a PDF (as paths, refused once tilted).
 import { openTab } from "./step.mjs";
 
 export async function showcaseTimeChecks(page) {
@@ -33,7 +33,19 @@ export async function showcaseTimeChecks(page) {
     c.compare.toggle();
     await window.__compare.once("idle");
     const clipped = window.__compare.getContainer().style.clipPath;
-    const divider = !document.querySelector(".compare-divider")?.hidden;
+    const shownDivider = () => {
+      const d = document.querySelector(".compare-divider");
+      return !!d && !d.hidden && d.getClientRects().length > 0;
+    };
+    const divider = shownDivider();
+    const tab = async (id) => {
+      document.querySelector(`.tabs button[data-tab=${id}]`).click();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    };
+    await tab("explore");
+    const dividerAway = shownDivider();
+    const frameAway = document.querySelector(".print-frame")?.classList.contains("shown");
+    await tab("time");
     c.compare.toggle();
     c.overview.toggle();
     await new Promise((resolve) => (window.__overview.state.footprint.length ? resolve() : window.__overview.subscribe(resolve)));
@@ -51,11 +63,11 @@ export async function showcaseTimeChecks(page) {
     await c.page.make();
     const tilted = c.page.state.error;
     c.page.change((p) => p.setPage({ paper: "A3", dpi: 300 }));
-    return { all, in1890, year, back, frameShown, before, returned, after: c.bookmarks.state.bookmarks.length, clipped, divider, footprint, left, printed, tilted };
+    return { all, in1890, year, back, frameShown, before, returned, after: c.bookmarks.state.bookmarks.length, clipped, divider, dividerAway, frameAway, footprint, left, printed, tilted };
   });
   const ok =
     r.all === 30 && r.in1890 === 7 && r.year === "Opened by 1890" && r.back === 30 && r.frameShown && r.returned && r.after === r.before &&
-    /^inset/.test(r.clipped) && r.divider && r.footprint > 3 && r.left === 0 &&
+    /^inset/.test(r.clipped) && r.divider && !r.dividerAway && !r.frameAway && r.footprint > 3 && r.left === 0 &&
     r.printed.type === "application/pdf" && r.printed.size > 1000 && !r.printed.error && / MB in /.test(r.printed.status) &&
     /^mbt-map: a vector page needs a flat map: the map (is tilted|has terrain)$/.test(r.tilted);
   return { ok, ...r };

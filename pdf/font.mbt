@@ -1,8 +1,7 @@
 ///|
-/// A TrueType font file put in the page for its text (`OP_TEXT`), which holds the glyphs 0 to
-/// `widths.length() - 1`. Lengths are thousandths of the font's size; `flags` as ISO 32000-1
-/// table 123. `unicode` is the character each glyph stands for (0: none); the file's stream is
-/// `length` bytes of zlib, `raw_length` before compression.
+/// A TrueType font file for the page's text (`OP_TEXT`) holding glyphs 0 to `widths.length() - 1`:
+/// lengths in thousandths of its size, `flags` as ISO 32000-1 table 123, `unicode` each glyph's
+/// character (0: none), its stream `length` bytes of zlib (`raw_length` before compression).
 pub(all) struct EmbeddedFont {
   name : String
   flags : Int32
@@ -19,7 +18,7 @@ pub(all) struct EmbeddedFont {
 
 ///|
 /// Longest font name, and the largest magnitude of a font's metric.
-pub const MAX_FONT_NAME : Int32 = 63
+const MAX_FONT_NAME : Int32 = 63
 
 ///|
 const MAX_METRIC : Int32 = 100_000
@@ -37,7 +36,7 @@ fn font_error(font : EmbeddedFont) -> String? {
       (c == '-' || c is ('0'..<='9') || c is ('A'..<='Z') || c is ('a'..<='z'))
   }
   let mut sized = font.widths.length() >= 1 &&
-    font.widths.length() <= 0xFFFF &&
+    font.widths.length() <= MAX_GLYPH_ID &&
     font.unicode.length() == font.widths.length()
   for w in font.widths {
     sized = sized && w >= 0 && w <= MAX_METRIC
@@ -86,9 +85,10 @@ fn subset_tag(font : EmbeddedFont) -> String {
 
 ///|
 fn Out::hex16(self : Out, v : Int32) -> Unit {
-  for shift in [12, 8, 4, 0] {
-    self.buf.push(hex((v >> shift) & 15))
-  }
+  self.buf.push(hex((v >> 12) & 15))
+  self.buf.push(hex((v >> 8) & 15))
+  self.buf.push(hex((v >> 4) & 15))
+  self.buf.push(hex(v & 15))
 }
 
 ///|

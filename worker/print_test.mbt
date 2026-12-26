@@ -4,13 +4,14 @@
 fn print_request(
   layers : Array[Int32],
   zoom~ : Double = 14.0,
+  pixels~ : Double = 1.0,
   bearing~ : Double = 0.0,
   matrix~ : Array[Double] = [1, 0, 0, 1, 0, 0],
   grow~ : Double = 0.0,
   frame~ : Array[Double] = [-1.0e6, -1.0e6, 1.0e6, 1.0e6],
 ) -> Bytes {
   let w = @core.ByteWriter::new()
-  for v in [zoom, 1.0, bearing, ..matrix, grow, ..frame] {
+  for v in [zoom, pixels, bearing, ..matrix, grow, ..frame] {
     w.f64(v)
   }
   w.u32(layers.length())
@@ -224,10 +225,15 @@ test "print refuses a malformed request or tile" {
     bad in [
       b"\x00\x01",
       print_request([0], zoom=-1.0),
+      print_request([0], zoom=30.5),
+      print_request([0], pixels=0.0),
+      print_request([0], pixels=1.0e7),
+      print_request([0], bearing=0.0 / 0.0),
       print_request([0], grow=-1.0),
+      print_request([0], grow=1.0 / 0.0),
       print_request([0], matrix=[1.0e8, 0, 0, 1, 0, 0]),
       print_request([0], matrix=[0.0 / 0.0, 0, 0, 1, 0, 0]),
-      print_request([0], matrix=[0.0 / 0.0, 0, 0, 1, 0, 0]),
+      print_request(Array::make(65537, 0)),
       print_request([0]) + b"\x00",
     ] {
     assert_eq(p.print("a", tile, 14, bad), None)

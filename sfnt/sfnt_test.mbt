@@ -524,3 +524,58 @@ test "characters that need shaping" {
     assert_false(@sfnt.needs_shaping(code))
   }
 }
+
+///|
+/// The tables of `tables()` with `name`'s replaced by `table`.
+fn replaced(name : String, table : Array[Byte]) -> Array[(String, Array[Byte])] {
+  tables().map(t => if t.0 == name { (name, table) } else { t })
+}
+
+///|
+/// A `cmap` of `records` (platform, encoding, subtable), each subtable after the others.
+fn cmap_of(records : Array[(Int32, Int32, Array[Byte])]) -> Array[Byte] {
+  let out : Array[Byte] = []
+  be16(out, 0)
+  be16(out, records.length())
+  let mut offset = 4 + 8 * records.length()
+  for r in records {
+    be16(out, r.0)
+    be16(out, r.1)
+    be32(out, offset)
+    offset += r.2.length()
+  }
+  for r in records {
+    out.append(r.2)
+  }
+  out
+}
+
+///|
+test "the cmap read is full Unicode before the basic plane, Windows before Unicode" {
+  // Each subtable's second copy maps A one glyph further on.
+  let basic = of(tables(), "cmap")[12:].to_owned()
+  let basic_b = basic.copy()
+  basic_b[29] = basic_b[29] + 1
+  let full = of(tables(wide=true), "cmap")[12:].to_owned()
+  let full_b = full.copy()
+  full_b[27] = full_b[27] + 1
+  let a = (records : Array[(Int32, Int32, Array[Byte])]) => {
+    font(replaced("cmap", cmap_of(records))).glyph(65)
+  }
+  assert_eq(a([(0, 3, basic_b), (3, 1, basic)]), 1)
+  assert_eq(a([(3, 1, basic), (0, 3, basic_b)]), 1)
+  assert_eq(a([(3, 1, basic), (0, 4, full_b)]), 2)
+  assert_eq(a([(0, 4, full_b), (3, 10, full)]), 1)
+  assert_eq(a([(3, 10, full), (0, 4, full_b)]), 1)
+}
+
+///|
+test "a subset keeps an hhea longer than its 36 bytes, the metrics count in place" {
+  let s = font(replaced("hhea", of(tables(), "hhea") + [1, 2, 3, 4]))
+    .subset([2])
+    .unwrap()
+  let hhea = read(s.bytes, "hhea")
+  assert_eq(hhea.length(), 40)
+  assert_eq(words(hhea)[17], 3)
+  assert_eq(hhea[36:].to_owned(), [1, 2, 3, 4])
+}

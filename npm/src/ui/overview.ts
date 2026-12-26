@@ -12,9 +12,12 @@ export interface FootprintMap {
   getBounds(): { getWest(): number; getSouth(): number; getEast(): number; getNorth(): number };
 }
 
+/** Most points along a side of a footprint. */
+export const MAX_FOOTPRINT_SAMPLES = 64;
+
 /**
  * The ground `map` shows, as a closed ring of [lng, lat]: `samples` points along each side of the
- * canvas (default 8), those seeing no ground inside `getBounds` pulled toward the center until
+ * canvas (default 8, a whole number from 1 to `MAX_FOOTPRINT_SAMPLES`), those seeing no ground inside `getBounds` pulled toward the center until
  * they do. Longitudes are within half a turn of the center's; a globe view holding a pole has no ring.
  */
 export function viewFootprint(map: FootprintMap, samples = 8): [number, number][] {
@@ -33,7 +36,7 @@ export function viewFootprint(map: FootprintMap, samples = 8): [number, number][
     return Math.abs(back.x - x) <= 1 && Math.abs(back.y - y) <= 1 ? [lng, at.lat] : null;
   };
   const ring: [number, number][] = [];
-  const n = Math.max(1, Math.floor(samples));
+  const n = checkSamples(samples);
   const corners = [[0, 0], [w, 0], [w, h], [0, h]];
   for (let side = 0; side < 4; side++) {
     const [x0, y0] = corners[side];
@@ -116,14 +119,26 @@ class OverviewStore extends Store<OverviewState> implements Overview {
   }
 
   setZoomOffset(zoomOffset: number): void {
-    if (!Number.isFinite(zoomOffset)) throw new Error(`mbt-map: an overview's zoom offset must be a number: ${zoomOffset}`);
-    this.#offset = zoomOffset;
+    this.#offset = checkOffset(zoomOffset);
     this.#follow();
   }
 }
 
+function checkSamples(samples: number): number {
+  if (!(Number.isInteger(samples) && samples >= 1 && samples <= MAX_FOOTPRINT_SAMPLES)) {
+    throw new Error(`mbt-map: a footprint's samples must be a whole number from 1 to ${MAX_FOOTPRINT_SAMPLES}: ${samples}`);
+  }
+  return samples;
+}
+
+function checkOffset(zoomOffset: number): number {
+  if (!Number.isFinite(zoomOffset)) throw new Error(`mbt-map: an overview's zoom offset must be a number: ${zoomOffset}`);
+  return zoomOffset;
+}
+
 /** `overview` is a second `Map` the page made (not interactive, `workerCount: 1`); it is moved with `jumpTo`, never read. */
 export function createOverview(map: Map, overview: Map, options: OverviewOptions = {}): Overview {
-  if (options.zoomOffset !== undefined && !Number.isFinite(options.zoomOffset)) throw new Error(`mbt-map: an overview's zoom offset must be a number: ${options.zoomOffset}`);
+  checkOffset(options.zoomOffset ?? -4);
+  checkSamples(options.samples ?? 8);
   return new OverviewStore(map, overview, options);
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createOverview, viewFootprint } from "../src/ui/overview.ts";
+import { MAX_FOOTPRINT_SAMPLES, createOverview, viewFootprint } from "../src/ui/overview.ts";
 import { MAX_BOOKMARK_NAME, createBookmarks, parseBookmarks } from "../src/ui/bookmarks.ts";
 
 /** A 100 x 100 map where pixel (x, y) is ground (x, -y) below pixel row `horizon`, and above it a point that projects elsewhere. */
@@ -44,7 +44,7 @@ function flatMap(horizon = 0) {
 test("viewFootprint: the canvas's edge when all of it is ground, closed", () => {
   assert.deepEqual(viewFootprint(flatMap(), 2), [[0, -0], [50, -0], [100, -0], [100, -50], [100, -100], [50, -100], [0, -100], [0, -50], [0, -0]]);
   assert.equal(viewFootprint(flatMap()).length, 33);
-  assert.equal(viewFootprint(flatMap(), 0).length, 5);
+  assert.equal(viewFootprint(flatMap(), 1).length, 5);
 });
 
 test("viewFootprint: points above the horizon come down to it, toward the center", () => {
@@ -109,6 +109,11 @@ test("createOverview: followBearing, samples, and a bad offset refused", () => {
   assert.deepEqual(overview.jumps[0], { center: { lng: 50, lat: -50 }, zoom: 8, bearing: 20, pitch: 0 });
   assert.equal(c.state.footprint.length, 5);
   assert.throws(() => createOverview(map as never, overview as never, { zoomOffset: "1" as never }), /zoom offset/);
+  for (const samples of [0, 1.5, Number.NaN, Number.POSITIVE_INFINITY, MAX_FOOTPRINT_SAMPLES + 1]) {
+    assert.throws(() => createOverview(map as never, overview as never, { samples }), /samples/);
+    assert.throws(() => viewFootprint(map, samples), /samples/);
+  }
+  assert.equal(viewFootprint(map, MAX_FOOTPRINT_SAMPLES).length, 4 * MAX_FOOTPRINT_SAMPLES + 1);
 });
 
 test("createOverview: moveTo moves the main map, eased when asked", () => {

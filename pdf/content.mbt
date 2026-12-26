@@ -52,6 +52,35 @@ pub const OP_DASH : Int32 = 14
 pub const OP_MITER : Int32 = 15
 
 ///|
+/// The line caps (PDF's `J`) and joins (`j`) of `OP_STROKE`, and the fill rules of `OP_FILL` and `OP_CLIP`.
+pub const CAP_BUTT : Int32 = 0
+
+///|
+pub const CAP_ROUND : Int32 = 1
+
+///|
+pub const CAP_SQUARE : Int32 = 2
+
+///|
+pub const JOIN_MITER : Int32 = 0
+
+///|
+pub const JOIN_ROUND : Int32 = 1
+
+///|
+pub const JOIN_BEVEL : Int32 = 2
+
+///|
+pub const RULE_NONZERO : Int32 = 0
+
+///|
+pub const RULE_EVEN_ODD : Int32 = 1
+
+///|
+/// The largest glyph id: a font has at most 65,536 glyphs.
+const MAX_GLYPH_ID : Int32 = 0xFFFF
+
+///|
 /// Most lengths of one `OP_DASH`.
 pub const MAX_DASHES : Int32 = 64
 
@@ -65,7 +94,7 @@ pub const MAX_SAVES : Int32 = 24
 
 ///|
 /// PDF points (1/72 inch) per millimeter.
-pub const POINTS_PER_MM : Double = 72.0 / 25.4
+const POINTS_PER_MM : Double = 72.0 / 25.4
 
 ///|
 /// A page's content stream, not compressed, the opacities (0 to 255) its fills and strokes
@@ -78,7 +107,17 @@ pub struct Content {
 }
 
 ///|
-/// How many numbers follow each operation's code; 0 for an unknown code.
+/// The operation whose code is `v`, or 0 when no operation has that code.
+fn op_code(v : Double) -> Int32 {
+  if v >= OP_MOVE.to_double() && v <= OP_MITER.to_double() && v == v.floor() {
+    v.to_int()
+  } else {
+    0
+  }
+}
+
+///|
+/// How many numbers follow each operation's code (`OP_DASH` and `OP_TEXT` have more after them).
 fn arity(op : Int32) -> Int32 {
   match op {
     OP_MOVE | OP_LINE => 2
@@ -131,6 +170,11 @@ fn Painter::stroke_opacity(self : Painter, alpha : Int32) -> Unit {
 }
 
 ///|
+fn rule(v : Double) -> Bool {
+  v == RULE_NONZERO.to_double() || v == RULE_EVEN_ODD.to_double()
+}
+
+///|
 fn unit(v : Double) -> Bool {
   v >= 0.0 && v <= 1.0
 }
@@ -171,14 +215,7 @@ pub fn content(
   let mut has_path = false
   let mut text = false
   while i < ops.length() {
-    let code = ops[i]
-    let op = if code >= 1.0 &&
-      code <= OP_MITER.to_double() &&
-      code == code.floor() {
-      code.to_int()
-    } else {
-      0
-    }
+    let op = op_code(ops[i])
     let n = arity(op)
     guard op != 0 && i + n < ops.length() else {
       return Err("operation \{i}: unknown or cut short")
@@ -221,27 +258,40 @@ pub fn content(
           unit(a[1]) &&
           unit(a[2]) &&
           unit(a[3]) &&
-          (a[4] == 0.0 || a[4] == 1.0) else {
+          rule(a[4]) else {
           return wrong()
         }
         p.fill_opacity((a[3] * 255.0).round().to_int())
         out.number(a[0])
         out.number(a[1])
         out.number(a[2])
-        out.text(if a[4] == 0.0 { "rg\nf\n" } else { "rg\nf*\n" })
+        out.text(
+          if a[4] == RULE_NONZERO.to_double() {
+            "rg\nf\n"
+          } else {
+            "rg\nf*\n"
+          },
+        )
         has_point = false
         has_path = false
       }
       OP_STROKE => {
-        let style = (v : Double) => v == 0.0 || v == 1.0 || v == 2.0
         guard has_path &&
           unit(a[0]) &&
           unit(a[1]) &&
           unit(a[2]) &&
           unit(a[3]) &&
           a[4] >= 0.0 &&
-          style(a[5]) &&
-          style(a[6]) else {
+          (
+            a[5] == CAP_BUTT.to_double() ||
+            a[5] == CAP_ROUND.to_double() ||
+            a[5] == CAP_SQUARE.to_double()
+          ) &&
+          (
+            a[6] == JOIN_MITER.to_double() ||
+            a[6] == JOIN_ROUND.to_double() ||
+            a[6] == JOIN_BEVEL.to_double()
+          ) else {
           return wrong()
         }
         p.stroke_opacity((a[3] * 255.0).round().to_int())
@@ -295,8 +345,14 @@ pub fn content(
         p.stroke_alpha = -1
       }
       OP_CLIP => {
-        guard has_path && (a[0] == 0.0 || a[0] == 1.0) else { return wrong() }
-        out.text(if a[0] == 0.0 { "W\nn\n" } else { "W*\nn\n" })
+        guard has_path && rule(a[0]) else { return wrong() }
+        out.text(
+          if a[0] == RULE_NONZERO.to_double() {
+            "W\nn\n"
+          } else {
+            "W*\nn\n"
+          },
+        )
         has_point = false
         has_path = false
       }
@@ -342,7 +398,7 @@ pub fn content(
         out.number(a[0])
         out.text("M\n")
       }
-      _ => {
+      OP_TEXT => {
         let count = a[7]
         guard !has_path &&
           a[0] > 0.0 &&
@@ -368,18 +424,21 @@ pub fn content(
         length(a[2])
         out.text("Tm\n<")
         for v in ops[i + 1 + n:i + 1 + n + count.to_int()] {
-          let id = if v >= 0.0 && v <= 65535.0 && v == v.floor() {
+          let id = if v >= 0.0 &&
+            v <= MAX_GLYPH_ID.to_double() &&
+            v == v.floor() {
             glyph(v.to_int())
           } else {
             -1
           }
-          guard id >= 0 && id <= 0xFFFF else { return wrong() }
+          guard id >= 0 && id <= MAX_GLYPH_ID else { return wrong() }
           out.hex16(id)
         }
         out.text("> Tj\nET\n")
         text = true
         i += count.to_int()
       }
+      _ => return wrong()
     }
     i += 1 + n
   }
@@ -401,26 +460,28 @@ pub fn text_glyphs(ops : ArrayView[Double]) -> Array[Int32] {
   let glyphs : Array[Int32] = []
   let mut i = 0
   while i < ops.length() {
-    let code = ops[i]
-    guard code >= 1.0 && code <= OP_MITER.to_double() && code == code.floor() else {
-      break
-    }
-    let n = arity(code.to_int())
+    let op = op_code(ops[i])
+    guard op != 0 else { break }
+    let n = arity(op)
     guard i + n < ops.length() else { break }
     i += 1 + n
-    if code.to_int() == OP_DASH {
-      let count = ops[i - 1]
-      guard count >= 0.0 && count <= MAX_DASHES.to_double() else { break }
+    let count = ops[i - 1]
+    if op == OP_DASH {
+      guard count >= 0.0 &&
+        count <= MAX_DASHES.to_double() &&
+        count == count.floor() else {
+        break
+      }
       i += count.to_int()
-    } else if code.to_int() == OP_TEXT {
-      let count = ops[i - 1]
+    } else if op == OP_TEXT {
       guard count >= 1.0 &&
         count <= MAX_TEXT_GLYPHS.to_double() &&
+        count == count.floor() &&
         i + count.to_int() <= ops.length() else {
         break
       }
       for v in ops[i:i + count.to_int()] {
-        if v >= 0.0 && v <= 65535.0 {
+        if v >= 0.0 && v <= MAX_GLYPH_ID.to_double() {
           glyphs.push(v.to_int())
         }
       }

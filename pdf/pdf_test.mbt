@@ -602,6 +602,10 @@ test "content: dashes and a miter limit in the units in force, then a solid line
     @pdf.text_glyphs([14, 0, 2, 12, 1, 12, 1, 0, 0, 0, 0, 0, 1, 1, 5]),
     [5],
   )
+  // Dash counts `content` refuses end the walk as they end the list there.
+  let text = [12.0, 1, 0, 0, 0, 0, 0, 1, 1, 5]
+  assert_eq(@pdf.text_glyphs([14.0, 0, 1.5, 12, 1] + text), [])
+  assert_eq(@pdf.text_glyphs([14.0, 0, 65] + text), [])
 }
 
 ///|

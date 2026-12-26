@@ -168,8 +168,13 @@ pub fn Font::subset(
     hmtx.u16(self.left_bearing(glyph))
   }
   let hhea : Out = { buf: [], }
-  hhea.copy(d, self.hhea.start, self.hhea.len - 2)
+  hhea.copy(d, self.hhea.start, HHEA_METRICS)
   hhea.u16(metrics)
+  hhea.copy(
+    d,
+    self.hhea.start + HHEA_METRICS + 2,
+    self.hhea.len - HHEA_METRICS - 2,
+  )
   let maxp : Out = { buf: [], }
   maxp.u32(0x00010000)
   maxp.u16(glyphs.length())
@@ -177,11 +182,11 @@ pub fn Font::subset(
   // The file's checksum adjustment is written once the file is whole.
   let head : Out = { buf: [], }
   head.copy(d, self.head.start, self.head.len)
-  for i in 8..<12 {
+  for i in HEAD_CHECKSUM_ADJUSTMENT..<(HEAD_CHECKSUM_ADJUSTMENT + 4) {
     head.buf[i] = b'\x00'
   }
-  head.buf[50] = b'\x00'
-  head.buf[51] = if long { b'\x01' } else { b'\x00' }
+  head.buf[HEAD_INDEX_TO_LOC_FORMAT] = b'\x00'
+  head.buf[HEAD_INDEX_TO_LOC_FORMAT + 1] = if long { b'\x01' } else { b'\x00' }
 
   let tables : Array[(String, Array[Byte])] = []
   let copied = (name : String, span : Span) => {
@@ -227,7 +232,7 @@ fn construct(tables : Array[(String, Array[Byte])]) -> Bytes {
   while 2 << selector <= count {
     selector += 1
   }
-  out.u32(0x00010000)
+  out.u32(TRUETYPE)
   out.u16(count)
   out.u16(16 << selector)
   out.u16(selector)
@@ -237,7 +242,7 @@ fn construct(tables : Array[(String, Array[Byte])]) -> Bytes {
   for table in tables {
     let (name, bytes) = table
     if name == "head" {
-      adjustment = offset + 8
+      adjustment = offset + HEAD_CHECKSUM_ADJUSTMENT
     }
     out.u32(tag(name))
     out.u32(checksum(bytes))

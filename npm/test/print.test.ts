@@ -27,7 +27,7 @@ test("createPrint: without a scale the frame is the screen's width of ground", (
   const c = createPrint(fakeMap() as never, { paper: SCREEN, margin: 0 });
   const s = c.state;
   assert.deepEqual([s.layout.css, s.zoom, s.fixedScale, s.bar, s.printing, s.progress], [{ width: 800, height: 600 }, 10, null, null, false, 0]);
-  close(s.scale, 40075016.686 / (512 * 1024) / (0.0254 / 96), 1e-6);
+  close(s.scale, (2 * Math.PI * 6378137) / (512 * 1024) / (0.0254 / 96), 1e-6);
   const expected = [[-0.4, 0.3], [0.4, 0.3], [0.4, -0.3], [-0.4, -0.3], [-0.4, 0.3]];
   s.frame.forEach((p, i) => (close(p[0], expected[i][0]), close(p[1], expected[i][1])));
   const wide = createPrint(fakeMap() as never, { paper: [SCREEN[0] * 2, SCREEN[1]], margin: 0 }).state;
@@ -39,7 +39,7 @@ test("createPrint: without a scale the frame is the screen's width of ground", (
 test("createPrint: a fixed scale sets the zoom; the frame and the bar follow the map", () => {
   const map = fakeMap();
   const c = createPrint(map as never, { paper: "A4", scale: 50000, scaleBar: {} });
-  close(c.state.zoom, Math.log2(40075016.686 / (512 * 50000 * (0.0254 / 96))));
+  close(c.state.zoom, Math.log2((2 * Math.PI * 6378137) / (512 * 50000 * (0.0254 / 96))));
   assert.deepEqual([c.state.scale, c.state.fixedScale, c.state.bar], [50000, 50000, { meters: 2000, width: 40, label: "2 km" }]);
   const { frame, bar, zoom } = c.state;
   let calls = 0;

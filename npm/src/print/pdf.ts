@@ -1,9 +1,10 @@
 // `toPDF` of `mbt-map/print`, loaded with its first call: it sends the map's image and the page's
 // texts to the print worker and has it write the file (docs/dev/FORMATS.md "Print worker messages").
-import type { PdfOptions, PrintPages } from "../print.ts";
+import type { StyleSpecification } from "../index";
+import type { PdfOptions, PrintPart } from "../print.ts";
 import { MM_PER_INCH, type PageLayout, type PageSpec, type ScaleBar } from "./layout.ts";
 import { drawPage, LINE_HEIGHT, type Color, type MapPart, type PageFont, type TextImage } from "./page.ts";
-import { planMap } from "./plan.ts";
+import { flatOnly, planMap, type PlanLayer } from "./plan.ts";
 import { wasmUrl } from "../urls.ts";
 import { WorkerClient } from "../worker-client.ts";
 
@@ -29,19 +30,22 @@ function cssColor(ctx: CanvasRenderingContext2D, css: string): Color {
   return [r / 255, g / 255, b / 255, a / 255];
 }
 
-/** Why a vector page cannot be printed from `pages`' map, or "". */
-function flatOnly(pages: PrintPages): string {
-  const style = pages.style as { terrain?: unknown; projection?: { type?: unknown } };
-  if (pages.pitch !== 0) return "the map is tilted";
-  if (style.terrain) return "the map has terrain";
-  if (style.projection?.type !== undefined && style.projection.type !== "mercator") return "the map is not in mercator";
-  return "";
+/**
+ * What a print draws with: the style printed, the map's pitch, `render` (the map, or only the
+ * `layers` named, in parts) and `vectors` (the print display lists of the fill and line `layers`
+ * named, placed on the page by `place`, from CSS px of the frame to mm).
+ */
+export interface PrintPages {
+  style: StyleSpecification;
+  pitch: number;
+  render(part: PrintPart, maxSize?: number, layers?: string[]): Promise<{ width: number; height: number }>;
+  vectors(layers: string[], place: number[], grow: number): Promise<{ layers: string[]; tiles: ArrayBuffer[] }>;
 }
 
 /** The PDF of a page, its map drawn by `pages`. */
 export async function writePdf(content: { page: PageSpec; layout: PageLayout; bar: ScaleBar | null; bearing: number }, options: PdfOptions, pages: PrintPages): Promise<Blob> {
   const { page, layout } = content;
-  const why = options.vector ? flatOnly(pages) : "";
+  const why = options.vector ? flatOnly(pages.style, pages.pitch) : "";
   if (why) throw new Error(`mbt-map: a vector page needs a flat map: ${why}`);
   const { image = "flate", quality = 0.9, fontFamily = "sans-serif", border = 0.25, date = new Date() } = options;
   client.start(options.workerUrl, new URL("./print-worker.js", import.meta.url), (base) => ({
@@ -68,7 +72,7 @@ export async function writePdf(content: { page: PageSpec; layout: PageLayout; ba
   let map: number | MapPart[];
   let vectors: { layers: string[]; tiles: ArrayBuffer[] } | undefined;
   if (options.vector) {
-    const runs = planMap(pages.style.layers as Parameters<typeof planMap>[0]);
+    const runs = planMap(pages.style.layers as PlanLayer[]);
     const paths = runs.flatMap((r) => (r.raster ? [] : r.layers.filter((l) => l.type !== "background").map((l) => l.id)));
     if (paths.length) {
       const f = layout.frame;

@@ -610,6 +610,11 @@ export class Map {
     return this.#edit((s) => edit.setFilter(s, id, filter));
   }
 
+  /** @internal For `mbt-map/ui`'s `applyTimeFilter`: each [id, filter] as `setFilter` sets it, the style drawn again once. */
+  setFilters(filters: [string, unknown][]): this {
+    return this.#edit((s) => filters.reduce((style, [id, filter]) => edit.setFilter(style, id, filter), s));
+  }
+
   getFilter(id: string): unknown {
     return this.#style ? edit.getFilter(this.#style, id) : undefined;
   }
@@ -1132,7 +1137,7 @@ export class Map {
   }
 
   /**
-   * For `mbt-map/print`: once the view has loaded, the fill and line layers `layers` of its tiles as
+   * @internal For `mbt-map/print`: once the view has loaded, the fill and line layers `layers` of its tiles as
    * print display lists (docs/dev/FORMATS.md "Print vectors"), `page` (a, b, c, d, e, f) taking CSS px
    * to the page's mm; `layers` of the answer are the style's layer ids by index.
    */
@@ -1148,6 +1153,7 @@ export class Map {
   async #settled(options: ToBlobOptions): Promise<{ map: engine.EngineMap; ratio: number; side: number }> {
     const ratio = options.pixelRatio ?? globalThis.devicePixelRatio ?? 1;
     if (!(ratio > 0 && Number.isFinite(ratio))) throw new Error(`mbt-map: pixelRatio must be a positive number: ${ratio}`);
+    if (options.maxSize !== undefined && !(options.maxSize >= 1)) throw new Error(`mbt-map: maxSize must be a number of pixels from 1: ${options.maxSize}`);
     while (!this.#engine || !engine.map_is_idle(this.#engine) || this.#fetching > 0) {
       if (this.#removed) throw new Error("mbt-map: the map was removed");
       await new Promise<void>((resolve) => {

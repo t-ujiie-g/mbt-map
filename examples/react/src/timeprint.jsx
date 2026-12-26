@@ -1,11 +1,23 @@
 // The Time & print tab in React, over the controllers the plain-DOM examples draw with the DOM.
 import { useEffect, useState } from "react";
-import { DPIS, PAPERS, SCALES, printStatus, timePrintControllers } from "../../shared/timeprint.js";
+import { DPI_CHOICES, PAPER_CHOICES, SCALE_CHOICES, printStatus, timePrintControllers } from "../../shared/timeprint.js";
 import { useController } from "./use-controller.js";
 
-/** The tab's controllers made once per map; `styleOf(basemap)` is the showcase's style over that basemap. `shown` while the tab is open. */
+/**
+ * The tab's controllers made once per map and destroyed with it; `styleOf(basemap)` is the showcase's
+ * style over that basemap (read when a map is added, so the first one given serves). `shown` while the tab is open.
+ */
 export function TimePrint({ map, styleOf, shown }) {
-  const [c] = useState(() => timePrintControllers(map, styleOf));
+  const [c, setC] = useState(null);
+  useEffect(() => {
+    const next = timePrintControllers(map, styleOf);
+    setC(next);
+    return () => next.destroy();
+  }, [map]);
+  return c && <TimePrintTab c={c} shown={shown} />;
+}
+
+function TimePrintTab({ c, shown }) {
   const years = useController(c.years);
   const bookmarks = useController(c.bookmarks);
   const compare = useController(c.compare);
@@ -40,7 +52,7 @@ export function TimePrint({ map, styleOf, shown }) {
         <button id="compare" aria-pressed={compare.on} onClick={() => c.compare.toggle()}>Swipe to the aerial photos</button>
         <button id="overview" aria-pressed={overview.on} onClick={() => c.overview.toggle()}>Overview map</button>
       </div>
-      {compare.on && (
+      {compare.on && shown && (
         <div
           className="compare-divider"
           role="separator"
@@ -49,7 +61,10 @@ export function TimePrint({ map, styleOf, shown }) {
           aria-valuenow={swipe.valueNow}
           style={{ left: `${swipe.position * 100}%` }}
           onKeyDown={(e) => c.compare.swipe.key(e.nativeEvent)}
-          onPointerDown={(e) => (e.currentTarget.setPointerCapture(e.pointerId), c.compare.swipe.dragStart())}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            c.compare.swipe.dragStart();
+          }}
           onPointerMove={(e) => c.compare.swipe.dragTo(e.clientX, e.clientY, document.body.getBoundingClientRect())}
           onPointerUp={() => c.compare.swipe.dragEnd()}
           onPointerCancel={() => c.compare.swipe.dragEnd()}
@@ -57,9 +72,9 @@ export function TimePrint({ map, styleOf, shown }) {
       )}
       <h2>Print to PDF</h2>
       <div className="print-form">
-        <label>Paper <select id="print-paper" defaultValue="A3" onChange={(e) => c.page.change((p) => p.setPage({ paper: e.target.value }))}>{PAPERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label>Resolution <select id="print-dpi" defaultValue="300" onChange={(e) => c.page.change((p) => p.setPage({ dpi: Number(e.target.value) }))}>{DPIS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-        <label>Scale <select id="print-scale" defaultValue="" onChange={(e) => c.page.change((p) => p.setScale(e.target.value ? Number(e.target.value) : null))}>{SCALES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Paper <select id="print-paper" value={page.page.paper} onChange={(e) => c.page.change((p) => p.setPage({ paper: e.target.value }))}>{PAPER_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Resolution <select id="print-dpi" value={page.page.dpi} onChange={(e) => c.page.change((p) => p.setPage({ dpi: Number(e.target.value) }))}>{DPI_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+        <label>Scale <select id="print-scale" value={page.fixedScale ?? ""} onChange={(e) => c.page.change((p) => p.setScale(e.target.value ? Number(e.target.value) : null))}>{SCALE_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         <label className="check"><input id="print-vector" type="checkbox" checked={job.vector} onChange={(e) => c.page.setVector(e.target.checked)} /> Lines and areas as paths</label>
       </div>
       <div className="chips">

@@ -6,10 +6,10 @@ import { createBookmarks, createOverview, createSwipe, createTimeSlider, syncMap
 import { DESTINATIONS } from "./places.js";
 import { shownYear, stationsOpenBy } from "./stations.js";
 
-/** The page's choices as [value, label]. */
-export const PAPERS = [["A3", "A3"], ["A4", "A4"]];
-export const DPIS = [[300, "300 dpi"], [150, "150 dpi"]];
-export const SCALES = [["", "The view's width"], ["10000", "1 : 10,000"], ["25000", "1 : 25,000"]];
+/** The page's choices in the form, as [value, label]. */
+export const PAPER_CHOICES = [["A3", "A3"], ["A4", "A4"]];
+export const DPI_CHOICES = [[300, "300 dpi"], [150, "150 dpi"]];
+export const SCALE_CHOICES = [["", "The view's width"], ["10000", "1 : 10,000"], ["25000", "1 : 25,000"]];
 
 const BOOKMARKS_KEY = "mbt-map-showcase-bookmarks";
 
@@ -29,15 +29,30 @@ function store(state) {
   };
 }
 
-/** The stations by the year they opened: a stop every ten years, all of them shown at first. */
+/**
+ * The stations by the year they opened: a stop every ten years, all of them shown at first. The
+ * source's data changes, not a filter, so that the clusters count only the stations shown.
+ */
 function stationYears(map) {
   const slider = createTimeSlider({ stops: { extent: [1870, 2020], interval: 10 }, mode: "cumulative-from-start", rate: 700, settle: () => map.once("idle") });
   slider.setIndex(slider.state.lastIndex);
+  let shown = slider.state.extent;
   slider.subscribe((s) => {
-    shownYear.until = s.index === s.lastIndex ? Infinity : s.extent[1];
+    if (s.extent === shown) return;
+    shown = s.extent;
+    shownYear.until = s.extent[1];
     map.getSource("stations")?.setData(stationsOpenBy(shownYear.until));
   });
   return slider;
+}
+
+/** Keeps `value` in localStorage under `key`, where the browser lets the page store it. */
+function keep(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage off or full: the bookmarks last as long as the page.
+  }
 }
 
 /** Bookmarks of the view, kept in localStorage (a stored list that does not read back is dropped). */
@@ -49,7 +64,7 @@ function viewBookmarks(map) {
   } catch {
     bookmarks = createBookmarks(map, { bookmarks: start });
   }
-  bookmarks.subscribe(() => localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks)));
+  bookmarks.subscribe(() => keep(BOOKMARKS_KEY, JSON.stringify(bookmarks)));
   return bookmarks;
 }
 
@@ -62,7 +77,11 @@ function mapBeside(map, className, style, options = {}) {
   host(map).after(box);
   const Map = map.constructor;
   const other = new Map({ container: box, style, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(), attributionControl: false, ...options });
-  return { other, remove: () => (other.remove(), box.remove()) };
+  const remove = () => {
+    other.remove();
+    box.remove();
+  };
+  return { other, remove };
 }
 
 /**
@@ -74,13 +93,15 @@ function photoCompare(map, styleOf) {
   const c = store({ on: false });
   let shown = null;
   c.swipe = swipe;
+  const hide = () => {
+    shown.unsync();
+    shown.unclip();
+    shown.remove();
+    shown = null;
+  };
   c.toggle = () => {
-    if (shown) {
-      shown.unsync();
-      shown.unclip();
-      shown.remove();
-      shown = null;
-    } else {
+    if (shown) hide();
+    else {
       const beside = mapBeside(map, "compare-map", styleOf("photo"), { interactive: false });
       const clip = (s) => (beside.other.getContainer().style.clipPath = s.clip.after);
       clip(swipe.state);
@@ -89,6 +110,10 @@ function photoCompare(map, styleOf) {
     }
     c.set({ on: !!shown });
   };
+  c.destroy = () => {
+    if (shown) hide();
+    swipe.destroy();
+  };
   return c;
 }
 
@@ -96,17 +121,20 @@ function photoCompare(map, styleOf) {
 function overviewMap(map, styleOf) {
   const c = store({ on: false });
   let shown = null;
+  const hide = () => {
+    shown.overview.destroy();
+    shown.remove();
+    shown = null;
+  };
   c.toggle = () => {
-    if (shown) {
-      shown.overview.destroy();
-      shown.remove();
-      shown = null;
-    } else {
+    if (shown) hide();
+    else {
       const beside = mapBeside(map, "overview-map", styleOf("map"), { interactive: false, workerCount: 1 });
       const small = beside.other;
       const overview = createOverview(map, small, { zoomOffset: -4 });
       const ring = (s) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [s.footprint] } });
       small.once("load").then(() => {
+        if (shown?.overview !== overview) return;
         small.addSource("footprint", { type: "geojson", data: ring(overview.state) });
         small.addLayer({ id: "footprint", type: "line", source: "footprint", paint: { "line-color": "#d14b2f", "line-width": 2 } });
         overview.subscribe((s) => small.getSource("footprint")?.setData(ring(s)));
@@ -116,6 +144,9 @@ function overviewMap(map, styleOf) {
       window.__overview = overview;
     }
     c.set({ on: !!shown });
+  };
+  c.destroy = () => {
+    if (shown) hide();
   };
   return c;
 }
@@ -141,15 +172,20 @@ function pagePrint(map) {
   const ring = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
   svg.append(ring);
   host(map).after(svg);
-  // Not drawn where a corner does not project (off the globe).
+  let frameShown = false;
+  // Not drawn where a corner does not project (off the globe), nor while the tab is closed.
   const draw = () => {
+    if (!frameShown) return;
     const points = print.state.frame.map((p) => map.project(p));
     ring.setAttribute("points", points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) ? points.map((p) => `${p.x},${p.y}`).join(" ") : "");
   };
   map.on("move", draw);
-  print.subscribe(draw);
-  draw();
-  job.showFrame = (on) => svg.classList.toggle("shown", on);
+  const unsubscribe = print.subscribe(draw);
+  job.showFrame = (on) => {
+    frameShown = on;
+    svg.classList.toggle("shown", on);
+    draw();
+  };
   job.setVector = (vector) => job.set({ vector });
   /** Applies a change to the page; a page it refuses is reported and the one before kept. */
   job.change = (apply) => {
@@ -173,14 +209,24 @@ function pagePrint(map) {
     }
   };
   job.print = print;
+  job.destroy = () => {
+    map.off("move", draw);
+    unsubscribe();
+    print.destroy();
+    svg.remove();
+    if (job.state.url) URL.revokeObjectURL(job.state.url);
+  };
   return job;
 }
 
-/** The tab's controllers for `map`; `styleOf(basemap)` is the showcase's style now over that basemap. */
+/**
+ * The tab's controllers for `map`; `styleOf(basemap)` is the showcase's style now over that basemap.
+ * `destroy()` removes what they added to the page.
+ */
 export function timePrintControllers(map, styleOf) {
   const c = { years: stationYears(map), bookmarks: viewBookmarks(map), compare: photoCompare(map, styleOf), overview: overviewMap(map, styleOf), page: pagePrint(map) };
   window.__timePrint = c;
-  return c;
+  return { ...c, destroy: () => Object.values(c).forEach((x) => x.destroy()) };
 }
 
 /** What the print status line says. */
@@ -236,10 +282,11 @@ export function mountTimePrint(c) {
   divider.setAttribute("role", "separator");
   divider.setAttribute("aria-label", "Divider between the map and the photos");
   divider.onkeydown = (e) => compare.swipe.key(e);
-  divider.onpointerdown = (e) => (divider.setPointerCapture(e.pointerId), compare.swipe.dragStart());
+  divider.onpointerdown = (e) => {
+    divider.setPointerCapture(e.pointerId);
+    compare.swipe.dragStart();
+  };
   divider.onpointermove = (e) => compare.swipe.dragTo(e.clientX, e.clientY, document.body.getBoundingClientRect());
-  // The frame shows while this tab is open.
-  for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => page.showFrame(b.dataset.tab === "time"));
   divider.onpointerup = divider.onpointercancel = () => compare.swipe.dragEnd();
   document.body.append(divider);
   const showDivider = (s) => {
@@ -248,21 +295,31 @@ export function mountTimePrint(c) {
   };
   compare.swipe.subscribe(showDivider);
   showDivider(compare.swipe.state);
+  // The print frame and the divider show while this tab is open.
+  let open = false;
   const showToggles = () => {
-    divider.hidden = !compare.state.on;
+    divider.hidden = !(open && compare.state.on);
     $("compare").setAttribute("aria-pressed", String(compare.state.on));
     $("overview").setAttribute("aria-pressed", String(overview.state.on));
   };
   compare.subscribe(showToggles);
   overview.subscribe(showToggles);
   showToggles();
+  for (const b of document.querySelectorAll(".tabs button")) {
+    b.addEventListener("click", () => {
+      open = b.dataset.tab === "time";
+      page.showFrame(open);
+      showToggles();
+    });
+  }
   $("compare").onclick = () => compare.toggle();
   $("overview").onclick = () => overview.toggle();
 
   const print = page.print;
-  $("print-paper").replaceChildren(...PAPERS.map((p) => option(p, "A3")));
-  $("print-dpi").replaceChildren(...DPIS.map((d) => option(d, 300)));
-  $("print-scale").replaceChildren(...SCALES.map((s) => option(s, "")));
+  const { page: spec, fixedScale } = print.state;
+  $("print-paper").replaceChildren(...PAPER_CHOICES.map((p) => option(p, spec.paper)));
+  $("print-dpi").replaceChildren(...DPI_CHOICES.map((d) => option(d, spec.dpi)));
+  $("print-scale").replaceChildren(...SCALE_CHOICES.map((s) => option(s, fixedScale ?? "")));
   $("print-paper").onchange = (e) => page.change((p) => p.setPage({ paper: e.target.value }));
   $("print-dpi").onchange = (e) => page.change((p) => p.setPage({ dpi: Number(e.target.value) }));
   $("print-scale").onchange = (e) => page.change((p) => p.setScale(e.target.value ? Number(e.target.value) : null));
