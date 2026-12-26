@@ -118,4 +118,4 @@ await print.renderMap((rgba, x, y, w, h) => ctx.putImageData(new ImageData(rgba,
 
 What the second map does not get from the first: images added with `addImage`, feature state, custom layers and `mbt-map/3d` layers. Pass request settings again in `mapOptions`. Raster tiles are those of the page's zoom, enlarged by `dpi / 96`, so raster basemaps print softer than vector ones.
 
-The pure functions are exported too: `pageLayout(spec)`, `scaleAtZoom(zoom, lat)`, `zoomAtScale(scale, lat)`, `scaleBar(scale, maxWidth)` and `PAPERS`.
+The pure functions are exported too: `pageLayout(spec)`, `scaleAtZoom(zoom, lat)`, `zoomAtScale(scale, lat)`, `scaleBar(scale, maxWidth)`, `PAPERS` and `MAX_PRINT_PIXELS` (80 million, the largest map image).

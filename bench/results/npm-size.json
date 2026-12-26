@@ -6,7 +6,7 @@
   "rows": [
     {
       "name": "mbt-map",
-      "bytes": 170686,
+      "bytes": 170710,
       "budget": 172000
     },
     {
@@ -66,7 +66,7 @@
     },
     {
       "name": "mbt-map/ui (every controller)",
-      "bytes": 13262,
+      "bytes": 13389,
       "budget": 14000
     },
     {
@@ -96,17 +96,17 @@
     },
     {
       "name": "mbt-map/print",
-      "bytes": 2954,
+      "bytes": 2982,
       "budget": 5000
     },
     {
       "name": "PDF (loaded by mbt-map/print with the first toPDF)",
-      "bytes": 23937,
+      "bytes": 23838,
       "budget": 25000
     },
     {
       "name": "display worker",
-      "bytes": 89344,
+      "bytes": 89271,
       "budget": 100000
     },
     {
@@ -371,17 +371,17 @@
     },
     {
       "name": "mbt-map/ui createTimeSlider alone",
-      "bytes": 1476,
+      "bytes": 1471,
       "budget": 2000
     },
     {
       "name": "mbt-map/ui createSwipe alone",
-      "bytes": 993,
+      "bytes": 1075,
       "budget": 2000
     },
     {
       "name": "mbt-map/ui createOverview alone",
-      "bytes": 1109,
+      "bytes": 1163,
       "budget": 2000
     },
     {

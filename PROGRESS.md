@@ -2,9 +2,9 @@
 
 Where things stand, decisions and open issues. The development history before this repository (Phases 0–20, measurements and reviews) stays in the previous repository `t-ujiie-g/mbmap`; this file starts afresh.
 
-## 現在の状況（2026-11-15）
+## 現在の状況（2026-12-26）
 
-- **いま**（2026-11-22）：0.2.0 を公開した後、0.2.1 の地図の padding（下の「次」）。その前の段：単独で使える移植を mooncakes に出す段（VISION §8「単独の移植」）。(1) `clipper`、(2) `draco`・`lepcc`・`meshopt`・`robust`・`tiff`、(3) `pbf`・`mvt`、(4) `proj`・`geodesic` と共有の `trig` を `ports/` に切り出した、(5) 点検まで済み、11 個とも 0.1.0 を mooncakes に公開した（2026-11-17、ユーザー）。0.1.1 は 2026-11-16 に公開済み。次はテーブルの段階（VISION §8）で、T.1（新しい入口 `mbt-map/table` と 1 つの型 `Table`）、T.2（属性の操作：`select`・`filter`・`derive`・`orderby`・`slice`）、T.3（集計と結合：`groupby`・`rollup`・`join`）、T.4（空間結合と揃え直し：`spatialJoin`・`nearestJoin`・`dissolve({ by })`）、T.4b（描画への直結：ソースの `data` にテーブルを渡す）、T.5（Arrow IPC の読み書き：`fromArrow`・`toArrowIPC`）、T.6（GeoParquet の読み込み：ファイル全体、snappy と gzip）、T.6b（zstd の展開の移植）、T.6c（Parquet を `bbox` と `columns` で絞って範囲リクエストで読む）まで済んだ。
+- **いま**（2026-12-26）：Phase 21（時間・比較・印刷）は 21.1〜21.8 が済んだ（下の Phase 21 の行）。MoonBit の固定版を rc3 に上げた後、Phase 21 の点検に入った（リファクタリング、セキュリティチェック、ミューテーションテストを PR ごとに）。その前の段（2026-11-17 まで）：単独で使える移植 11 個を `ports/` に切り出して mooncakes に公開し、テーブルの段階（T.1〜T.6c）を済ませた。
 - **済んだ段階**（どれも下に日付つきの節がある。決めたことは次の節「進め方と名前の決定」）：
   - 移行：mbmap の Phase 0〜20 とその後の点検（mbmap #165 まで）を、このリポジトリへ移して改名した。
   - MoonBit の API：`mbt-map/moonbit` の入口、型付きの `mbtmap`（地図、カメラ、イベント、生成したスタイルと式）、rabbita の部品 `mbtmap_rabbita` とデモ。
@@ -13,11 +13,11 @@ Where things stand, decisions and open issues. The development history before th
   - 公開の流れ：タグで npm への段階公開と GitHub のリリース、mooncakes は手で。
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
-- **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
+- **次**：Phase 21 の点検の残り（セキュリティチェック、ミューテーションテスト）。その後の版（0.3.0、CHANGELOG の「Unreleased」を改名する）の公開はユーザー。0.2.1・0.2.2 は公開済み。
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。2026-12-25 に rc3（moonc v1.0.0-rc3・moon 0.1.20261218）へ上げた。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
-- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウトと地図画像、21.5 PDF の生成（地図は画像）、21.6 フォントの埋め込み、21.7 線と面のベクトル出力、21.8 例と文書、点検（ベクトル出力まで入れるのは 2026-12-06 のユーザー判断）。21.6 まで済み（下の節）。21.7 も済み（設計の確認 2026-12-19、21.7a と 21.7b）。21.8（3 つのショーケースの「Time & print」タブ、CHANGELOG、README）も済み（2026-12-25）。次は Phase 21 の点検（リファクタリングとセキュリティ、ミューテーションテスト）。
+- **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウトと地図画像、21.5 PDF の生成（地図は画像）、21.6 フォントの埋め込み、21.7 線と面のベクトル出力、21.8 例と文書、点検（ベクトル出力まで入れるのは 2026-12-06 のユーザー判断）。21.6 まで済み（下の節）。21.7 も済み（設計の確認 2026-12-19、21.7a と 21.7b）。21.8（3 つのショーケースの「Time & print」タブ、CHANGELOG、README）も済み（2026-12-25）。点検はリファクタリング（2026-12-26、下の節）から。
 - **未解決**：
   - 実機のスマホ（iOS の Safari、Android の Chrome）でのタッチ操作は未確認。
   - pack test の `npm` の検査が Linux の WebKit で 1 回、ページごとクラッシュした（PR #83 の CI、`trackExportChecks` のあたり。再実行と手元の WebKit では通る）。`toBlob` の待ち方を `toPixels` と共有にした変更と関係があるかは分かっていない。また出たらログを取る。
@@ -34,7 +34,7 @@ Where things stand, decisions and open issues. The development history before th
 
 ## Phase 21：時間・比較・印刷（2026-12-06〜）
 
-範囲・段階・完了条件は 2026-12-06 にユーザーと確認した（VISION §8）：21.1 タイムスライダー、21.2 比較（カメラの同期とスワイプ）、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像で貼る）、21.6 3 つのショーケースと文書、点検。完了条件は A3・300dpi の PDF を作る example。線と面のベクトル出力とフォントの埋め込みは、下の調査を見てから続きの段階に入れるかを決める。`mbt-map/ui` の予算は 10KB から 14KB に上げた（2026-12-06 ユーザー判断。4 つのコントローラで 3〜4KB 増える見込みで、残りが 94 B だった）。
+範囲・段階・完了条件は 2026-12-06 にユーザーと確認した（VISION §8）：21.1 タイムスライダー、21.2 比較（カメラの同期とスワイプ）、21.3 概観図とブックマーク、21.4 印刷のレイアウト、21.5 PDF の生成（地図は画像で貼る）、21.6 3 つのショーケースと文書、点検（後でフォントの埋め込みとベクトル出力を足し、21.6〜21.8 に番号を振り直した）。完了条件は A3・300dpi の PDF を作る example。線と面のベクトル出力とフォントの埋め込みは、下の調査を見てから続きの段階に入れるかを決める。`mbt-map/ui` の予算は 10KB から 14KB に上げた（2026-12-06 ユーザー判断。4 つのコントローラで 3〜4KB 増える見込みで、残りが 94 B だった）。
 
 **始める前の調査（2026-12-06、読み取りだけの 2 本）**
 
@@ -193,6 +193,19 @@ Where things stand, decisions and open issues. The development history before th
 - 確かめ方：pack test の 3 つのショーケースに `bench/npm/checks/showcase-time.mjs` を足した：駅は全部で 30、1890 年で 7（クラスタのソースの中身）、表示が「Opened by 1890」、戻すと 30、印刷の枠が出ている、ブックマークを足して離れてから戻ると `active` になり中心が一致する、写真の地図が `inset(…)` で切られ分割線が出る、概観図の輪に点がある、消すと地図の箱が残らない、A4・96dpi の PDF（画像）が作られ状態の行に大きさと時間が出る、傾けた（3D の）地図のパスの PDF は拒まれる。3 つとも通る（Chromium）。
 - 途中で直したこと：React の `useEffect` が `classList.toggle` の戻り値（真偽値）を後始末として返して落ちていた。地球儀で枠の隅が NaN になり SVG がエラーを出していた。
 - CHANGELOG に「Unreleased」の節（Phase 21 の機能と、背景のないスタイルを透明に描く変更）、README に印刷の行。
+
+**点検 1：リファクタリング（2026-12-26、Mac）**
+
+- 進め方：Phase 21 で足したもの（f271495..2fabca8、126 ファイル）に AGENTS.md §7 の観点を順に当て、所見の一覧を先に作った。範囲ごとに読み取りだけの 4 本（`pdf`・`sfnt`・印刷のワーカー／エンジンの印刷／npm の印刷と UI／例・bench・文書）。ユーザー判断（2026-12-26）：`PrintPages` は export をやめ `Map.printTiles` は `@internal`、タイムスライダーの層ごとの書き換えは今回まとめて直す。
+- 見つけた不具合：
+  - 印刷のワーカーが文字列を UTF-16 の列にするとき、`Array.from(s, (_, i) => s.charCodeAt(i))` がコードポイントで回るのに添字はコード単位で取っていて、BMP の外の文字（𠮷、絵文字）があると 1 つ足りなくなった。地図の文字は最後が落ち、タイトルでは後ろの数がずれて PDF が作れなかった。pack test の `print` に、そういうタイトルの往復を足した。
+  - React のショーケースの Time & print は、副作用のある部品作りを `useState` の初期化でしていて後始末がなく、StrictMode では 2 回作られた。`timePrintControllers` に `destroy()` を足し、`useEffect` で作って消す。
+  - スワイプの分割線と印刷の枠が、html・element ではタブを離れても残った（React は消えた）。どれもタブを開いている間だけ出す（pack test で確かめる）。
+  - `createSwipe({ position: NaN })` で切り抜きが空のまま残った。位置・`keyStep`・`pageStep` を確かめて拒む。`viewFootprint` は `samples: Infinity` で止まらず NaN で壊れた：1〜64 の整数に限った（`MAX_FOOTPRINT_SAMPLES`）。`toPixels` などの `maxSize` に NaN を渡すと NaN の大きさで描こうとした：1 以上を求める。
+- 直したもの：表示リストの op 番号の判定（2 か所を `op_code` に）、線端・結合・塗りの規則の名前つき定数（`@pdf.CAP_*`・`JOIN_*`・`RULE_*`、ワーカーも使う）、グリフ番号の上限、`head`・`hhea` のフィールドの位置、ワーカーの数の上限を `@pdf.MAX_NUMBER` に、印刷のページの既定値（文字の大きさ・凡例の行・縮尺バーの隅）を 1 か所に、地球の周長を `2π × 6378137` に、外から使われない公開の定数 4 つを非公開に。`OP_MITER` を先に書いて後で消すのをやめ、最初の線の前に書く（ベクトルの A4 の PDF は前と同じバイト）。`hhea` を 36 バイトと決めつけず、長い表でも本数を正しい位置に書く。`text_glyphs` の数の判定を `content` とそろえた。`Out::int` の配列をやめた。`map` で印刷の答えを配列で落とす書き方をやめ、背景を探すのを 1 フレーム 1 回に。例の重複（`PAPERS` の名前、既定値 3 か所）、localStorage の書き込みの失敗、印刷のサンプルの隠れた状態。文書：PROGRESS の冒頭、VISION の Phase 21 の行、COMMANDS の `print:golden` の合格条件、FORMATS の上限、ui.md のブックマークの例。
+- タイムスライダー：`applyTimeFilter` は 1 ステップで層ごとに `setFilter` を呼び、そのたびにスタイルを丸ごとコンパイルし直していた。`Map.setFilters`（`@internal`）で 1 回にした（MapLibre の地図では今までどおり 1 層ずつ）。`time:step` に 8 層のシーン（1 万点の円を 8 層）と呼び出しだけの時間を足した。M2・GPU、30 ステップの中央値：呼び出し 3.03 → 0.92 ms、`idle` までは前後とも 32.3 ms（画面の書き換え 2 回分が下限）。1 層のシーンの呼び出しは同じコードで 0.31〜0.63 ms の揺れがある。
+- 直さなかったもの：`map` と `worker` のほぼ同じ行列の合成（まとめるなら `core` へ移すことになり、得るものが小さい）。Print request の書き手（`map`）と読み手（`worker`）の並びをつなぐテスト（`map` は js だけのパッケージで、往復を書く場所がない。FORMATS の節を両方が指す）。印刷の経路の `store_f64` とタイルの 3 回のコピー、塗りの外枠でのデコード 2 回（印刷は 1 回ずつの処理で、効果が小さい）。`pdf_worker/pdf.mbt` の `Numbers` の MoonBit のテスト（pack test と golden が通る）。bench の小さい書き方（`overview.mjs` の `new Function`、`print.mjs` の条件の中のコメント）。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1559、wasm-gc 1572、js 1620、native 1559）、npm のテスト 543 と大きさ（`mbt-map/ui` 13.4KB / 14KB、PDF の部分 23.8KB / 25KB）、`print:golden`・`print:fonts`・`sync:golden`、pack test（`print`・`samples`・3 つのショーケース・`overview`・`compare`）、`time:step`。
 
 ## 地図の padding（0.2.1、2026-11-22〜）
 

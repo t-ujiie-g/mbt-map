@@ -450,7 +450,7 @@ Steps through time and tells which extent of it shows. It takes no map: `applyTi
 
 State: `stops`, `mode`, `index` (the stop the slider stands on, 0 to `lastIndex`), `lastIndex`, `extent` (`[from, to]`, both ends included), `playing`, `rate`, `loop`, `canNext`, `canPrevious`. Operations: `setIndex(index)` (rounded and clamped), `next()`, `previous()`, `play()` (from the first stop when standing on the last), `pause()`, `toggle()`, `setMode(mode)`, `setRate(rate)`, `setLoop(loop)`. Stops that are not two or more finite times, an unknown mode, and a window or rate out of range throw.
 
-`applyTimeFilter(map, layers, slider, fields)` keeps the layers filtered to the slider's extent and returns the function that gives their filters back. `fields.start` names the property holding a feature's time; with `fields.end`, a feature shows wherever its span from `start` to `end` meets the extent. A layer's own filter still applies; it must be an expression, not a legacy filter. `timeFilter(extent, start, end?)` returns the filter expression alone, and `timeStops`, `timeExtent` the stops and the extent of a mode at a stop.
+`applyTimeFilter(map, layers, slider, fields)` keeps the layers filtered to the slider's extent and returns the function that gives their filters back. `fields.start` names the property holding a feature's time; with `fields.end`, a feature shows wherever its span from `start` to `end` meets the extent. A layer's own filter still applies; it must be an expression, not a legacy filter. Each step sets the layers' filters together (the style is drawn again once a step), over any filter set on them meanwhile. `timeFilter(extent, start, end?)` returns the filter expression alone, and `timeStops`, `timeExtent` the stops and the extent of a mode at a stop.
 
 Each step sets the layers' filters, so the tiles of their source are built again: a step is drawn a few frames later, not in the same frame.
 
@@ -491,8 +491,8 @@ Each map has its own WebGL context and workers. For a small second map, `workerC
 |---|---|
 | `position` | Where the divider starts, from 0 to 1. Default 0.5. |
 | `orientation` | `"vertical"` (a vertical divider, the first map left of it; the default) or `"horizontal"` (the first map above it). |
-| `keyStep` | How far an arrow key moves the divider. Default 0.02. |
-| `pageStep` | How far Page Up and Page Down move it. Default 0.1. |
+| `keyStep` | How far an arrow key moves the divider, over 0 and at most 1. Default 0.02. |
+| `pageStep` | How far Page Up and Page Down move it, over 0 and at most 1. Default 0.1. |
 
 State: `position`, `orientation`, `dragging`, `clip` (`{ before, after }`: the `clip-path` of the first map's container and of the second's) and `valueNow` (the position as a whole percentage, for `aria-valuenow`). Operations: `setPosition(position)` (clamped), `setOrientation(orientation)`, `step(delta)`, `key(event)`, `dragStart()`, `dragTo(clientX, clientY, box)` and `dragEnd()`.
 
@@ -541,7 +541,7 @@ Keeps a second, small map on the main map's center a few zoom levels out, and gi
 |---|---|
 | `zoomOffset` | The overview's zoom from the main map's. Default -4. The overview's zoom is never below 0. |
 | `followBearing` | Turn the overview with the main map instead of keeping north up. Default false. |
-| `samples` | Points per side of the footprint. Default 8. |
+| `samples` | Points per side of the footprint, a whole number from 1 to 64 (`MAX_FOOTPRINT_SAMPLES`). Default 8. |
 
 State: `footprint` (a closed ring of `[lng, lat]`) and `zoom` (the overview's). Operations: `moveTo(center, animate?)`, which moves the main map's center (jumps, or eases with `animate`), and `setZoomOffset(zoomOffset)`.
 
@@ -580,12 +580,18 @@ A stored list can come from anywhere, so `load` checks it and copies it key by k
 ```js
 import { createBookmarks } from "mbt-map/ui";
 
-let stored = null;
+// Storage may be off or full, and what it holds may not read back: the page goes on without it.
+let bookmarks;
 try {
-  stored = localStorage.getItem("bookmarks");
-} catch {}
-const bookmarks = createBookmarks(map, { bookmarks: stored ?? [] });
-bookmarks.subscribe(() => localStorage.setItem("bookmarks", JSON.stringify(bookmarks)));
+  bookmarks = createBookmarks(map, { bookmarks: localStorage.getItem("bookmarks") ?? [] });
+} catch {
+  bookmarks = createBookmarks(map);
+}
+bookmarks.subscribe(() => {
+  try {
+    localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
+  } catch {}
+});
 
 addButton.onclick = () => bookmarks.add(nameInput.value || undefined);
 list.onclick = (e) => bookmarks.goTo(e.target.dataset.id);
