@@ -2,7 +2,7 @@
 
 name = "t-ujiie-g/mbtmap"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 

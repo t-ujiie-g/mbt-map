@@ -2,10 +2,10 @@
 
 name = "t-ujiie-g/mvt"
 
-version = "0.1.0"
+version = "0.1.1"
 
 import {
-  "t-ujiie-g/pbf@0.1.0",
+  "t-ujiie-g/pbf@0.1.1",
 }
 
 readme = "README.md"

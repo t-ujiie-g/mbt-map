@@ -2,7 +2,7 @@
 
 name = "t-ujiie-g/proj"
 
-version = "0.1.1"
+version = "0.1.2"
 
 import {
   "t-ujiie-g/trig@0.1.0",
