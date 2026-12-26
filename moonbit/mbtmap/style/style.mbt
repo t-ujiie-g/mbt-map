@@ -1,8 +1,8 @@
 ///|
 /// A style layer (MapLibre's layer specification). The functions named after the layer types
 /// (`fill`, `line`, `circle`, …; `layers.g.mbt`) build one with types; `Layer::json` takes one as written.
-pub struct Layer {
-  priv json : Json
+struct Layer {
+  json : Json
 }
 
 ///|
@@ -33,8 +33,8 @@ pub fn Layer::id(self : Layer) -> String {
 /// A source (MapLibre's source specification). `vector_source`, `raster_source`, `raster_dem_source`,
 /// `geojson_source`, `image_source` and `video_source` (`sources.g.mbt`) build one with types;
 /// `Source::json` takes one as written.
-pub struct Source {
-  priv json : Json
+struct Source {
+  json : Json
 }
 
 ///|
@@ -49,9 +49,9 @@ pub fn Source::to_json(self : Source) -> Json {
 
 ///|
 /// A style: a document at a URL (fetched without credentials), or one written here.
-pub struct Style {
-  priv url : String?
-  priv json : Json
+struct Style {
+  url : String?
+  json : Json
 }
 
 ///|

@@ -43,10 +43,10 @@ pub fn ExtrusionBuffers::num_vertices(self : ExtrusionBuffers) -> Int32 {
 ///|
 /// Extrudes polygon features as MapLibre's fill-extrusion bucket does. Reuse
 /// one instance: its buffers keep their capacity.
-pub struct ExtrusionTessellator {
-  priv fill : FillTessellator
-  priv roof : FillBuffers
-  priv ring : Array[Int32]
+struct ExtrusionTessellator {
+  fill : FillTessellator
+  roof : FillBuffers
+  ring : Array[Int32]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/pbf"
 
 import {
@@ -29,9 +29,7 @@ pub fn PbfError::not_equal(Self, Self) -> Bool
 pub fn PbfError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
-pub struct Reader {
-  // private fields
-}
+type Reader
 pub fn Reader::at_end(Self) -> Bool
 pub fn Reader::enter(Self) -> Int32
 pub fn Reader::error(Self) -> PbfError?
@@ -57,9 +55,7 @@ pub fn Reader::remaining(Self) -> Int32
 pub fn Reader::reset(Self, Int32, Int32) -> Unit
 pub fn Reader::skip(Self, Int32) -> Unit
 
-pub struct Writer {
-  // private fields
-}
+type Writer
 pub fn Writer::new() -> Self
 pub fn Writer::to_bytes(Self) -> Bytes
 pub fn Writer::write_bytes(Self, BytesView) -> Unit

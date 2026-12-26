@@ -64,27 +64,27 @@ fn Seq::flatten(self : Seq, out : Array[Int32]) -> Unit {
 /// A `PathFinder`: vertices numbered as `explode` meets their keys, each at the
 /// last coordinate given for it; `vertices` as rows (`starts`), the compacted
 /// graph as edge slots listed per vertex in JavaScript's key order (`edges`).
-pub struct Network {
-  priv tolerance : Double
-  priv xs : FixedArray[Double]
-  priv ys : FixedArray[Double]
-  priv keys : PairIndex
-  priv graph_order : Array[Int32]
-  priv starts : FixedArray[Int32]
-  priv nbrs : FixedArray[Int32]
-  priv weights : FixedArray[Double]
-  priv in_compacted : FixedArray[Bool]
-  priv head : FixedArray[Int32]
-  priv tail : FixedArray[Int32]
-  priv slot_nbr : Array[Int32]
-  priv slot_weight : Array[Double]
-  priv slot_seq : Array[Seq]
-  priv slot_next : Array[Int32]
-  priv slot_prev : Array[Int32]
-  priv edges : PairIndex
-  priv mut base_slots : Int32
-  priv mut compacted : Int32
-  priv costs : FixedArray[Double]
+struct Network {
+  tolerance : Double
+  xs : FixedArray[Double]
+  ys : FixedArray[Double]
+  keys : PairIndex
+  graph_order : Array[Int32]
+  starts : FixedArray[Int32]
+  nbrs : FixedArray[Int32]
+  weights : FixedArray[Double]
+  in_compacted : FixedArray[Bool]
+  head : FixedArray[Int32]
+  tail : FixedArray[Int32]
+  slot_nbr : Array[Int32]
+  slot_weight : Array[Double]
+  slot_seq : Array[Seq]
+  slot_next : Array[Int32]
+  slot_prev : Array[Int32]
+  edges : PairIndex
+  mut base_slots : Int32
+  mut compacted : Int32
+  costs : FixedArray[Double]
 }
 
 ///|

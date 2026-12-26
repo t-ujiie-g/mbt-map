@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/relate"
 
 import {
@@ -23,9 +23,7 @@ pub fn within_limit(@geom.Table, Int32, @geom.Table, Int32) -> Bool
 // Errors
 
 // Types and methods
-pub struct Matrix {
-  // private fields
-}
+type Matrix
 pub fn Matrix::get(Self, Int32, Int32) -> Int32
 pub fn Matrix::is_contains(Self) -> Bool
 pub fn Matrix::is_covered_by(Self) -> Bool

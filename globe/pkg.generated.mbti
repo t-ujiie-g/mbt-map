@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/globe"
 
 import {
@@ -16,9 +16,7 @@ pub fn tile_mesh(Int32, borders? : Bool, north? : Bool, south? : Bool) -> (Fixed
 // Errors
 
 // Types and methods
-pub struct Globe {
-  // private fields
-}
+type Globe
 pub fn Globe::apply_controls(Self, Double, Double, pan? : (Double, Double), zoom? : Double, bearing? : Double, pitch? : Double) -> Unit
 pub fn Globe::atmosphere(Self) -> (@core.Mat4, Vec3, Double, Double)
 pub fn Globe::bounds(Self) -> @core.LngLatBounds
@@ -62,9 +60,7 @@ pub fn Globe::unproject(Self, Double, Double) -> @core.LngLat
 pub fn Globe::update_transition(Self) -> Unit
 pub fn Globe::world_size(Self) -> Double
 
-pub struct GlobeEase {
-  // private fields
-}
+type GlobeEase
 pub fn GlobeEase::at(Self, Double) -> @core.Camera
 pub fn GlobeEase::transform(Self) -> Globe
 

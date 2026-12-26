@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/worker"
 
 import {
@@ -64,9 +64,7 @@ pub const MAX_GROUPS : Int32 = 64
 // Errors
 
 // Types and methods
-pub struct PackedTile {
-  // private fields
-}
+type PackedTile
 pub fn PackedTile::layer_count(Self) -> Int32
 pub fn PackedTile::length(Self) -> Int32
 pub fn PackedTile::to_bytes(Self) -> Bytes

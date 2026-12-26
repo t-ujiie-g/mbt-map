@@ -187,14 +187,14 @@ priv enum Projection {
 ///|
 /// A coordinate reference system: from an EPSG code (`from_epsg`) or a
 /// parsed PROJ string (`new`).
-pub struct Crs {
-  priv m : Trig
-  priv projection : Projection
-  priv datum : Datum
-  priv datum_wgs84 : Bool
-  priv to_meter : Double
-  priv from_greenwich : Double
-  priv long_wrap : Double
+struct Crs {
+  m : Trig
+  projection : Projection
+  datum : Datum
+  datum_wgs84 : Bool
+  to_meter : Double
+  from_greenwich : Double
+  long_wrap : Double
 }
 
 ///|

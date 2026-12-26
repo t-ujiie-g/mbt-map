@@ -2,11 +2,11 @@
 /// Zero-copy protobuf cursor. Reads never raise (in wasm-gc a call that may raise
 /// allocates): a failed read records the first error, returns 0 and jumps to the end
 /// so `at_end` loops stop. Check `error` once at a boundary.
-pub struct Reader {
-  priv data : Bytes
-  priv mut pos : Int32
-  priv mut end : Int32
-  priv mut error : PbfError?
+struct Reader {
+  data : Bytes
+  mut pos : Int32
+  mut end : Int32
+  mut error : PbfError?
 }
 
 ///|

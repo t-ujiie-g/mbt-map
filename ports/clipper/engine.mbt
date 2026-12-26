@@ -4,25 +4,25 @@
 ///|
 /// Clipper2's sweep-line engine (`ClipperBase` and `Clipper64`): add subject
 /// and clip paths, then `execute` a boolean operation.
-pub struct Clipper64 {
-  priv mut cliptype : ClipType
-  priv mut fillrule : FillRule
-  priv mut bot_y : Int64
-  priv mut minima_list_sorted : Bool
-  priv mut using_polytree : Bool
-  priv mut actives : Active?
-  priv mut sel : Active?
-  priv minima_list : Array[LocalMinima]
-  priv mut current_locmin : Int32
-  priv scanlines : Array[Int64]
-  priv intersect_nodes : Array[IntersectNode]
-  priv horz_seg_list : Array[HorzSegment]
-  priv horz_join_list : Array[HorzJoin]
-  priv mut preserve_collinear : Bool
-  priv mut reverse_solution : Bool
-  priv mut has_open_paths : Bool
-  priv mut succeeded : Bool
-  priv outrec_list : Array[OutRec]
+struct Clipper64 {
+  mut cliptype : ClipType
+  mut fillrule : FillRule
+  mut bot_y : Int64
+  mut minima_list_sorted : Bool
+  mut using_polytree : Bool
+  mut actives : Active?
+  mut sel : Active?
+  minima_list : Array[LocalMinima]
+  mut current_locmin : Int32
+  scanlines : Array[Int64]
+  intersect_nodes : Array[IntersectNode]
+  horz_seg_list : Array[HorzSegment]
+  horz_join_list : Array[HorzJoin]
+  mut preserve_collinear : Bool
+  mut reverse_solution : Bool
+  mut has_open_paths : Bool
+  mut succeeded : Bool
+  outrec_list : Array[OutRec]
 }
 
 ///|

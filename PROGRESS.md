@@ -14,7 +14,7 @@ Where things stand, decisions and open issues. The development history before th
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
 - **次**：0.2.0 は公開済み（ユーザー）。MoonBit の固定版を moonc v0.10.22・moon 0.1.20261119 に上げた（2026-11-22、下の節）。いまは 0.2.1 の地図の padding（`setPadding`、VISION §8、下の節）：P.1〜P.3 と点検が済み、版の番号と CHANGELOG を 0.2.1 にした（2026-11-22）。次は 0.2.1 の公開（タグ、npm の承認、`moon publish` はユーザー）。その後 Phase 21（範囲・段階・完了条件をユーザーと確認してから）。
-- **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
+- **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。2026-12-25 に rc3（moonc v1.0.0-rc3・moon 0.1.20261218）へ上げた。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
 - **Phase 21**（2026-12-06〜、時間・比較・印刷）：範囲・段階・完了条件を 2026-12-06 にユーザーと確認した（VISION §8）。段階は 21.1 タイムスライダー、21.2 比較、21.3 概観図とブックマーク、21.4 印刷のレイアウトと地図画像、21.5 PDF の生成（地図は画像）、21.6 フォントの埋め込み、21.7 線と面のベクトル出力、21.8 例と文書、点検（ベクトル出力まで入れるのは 2026-12-06 のユーザー判断）。21.6 まで済み（下の節）。21.7 も済み（設計の確認 2026-12-19、21.7a と 21.7b）。21.8（3 つのショーケースの「Time & print」タブ、CHANGELOG、README）も済み（2026-12-25）。次は Phase 21 の点検（リファクタリングとセキュリティ、ミューテーションテスト）。
@@ -332,6 +332,15 @@ padding の段階が足したもの（`core`・`globe`・`map`・`bundle/main`�
 - `moon prove` の試験導入は見送り（ユーザー判断。rc1 の制約が外れてから見直す）。スタイルの JSON の深さ 128 はそのまま（同）。
 - `.mbti` の差分なし。大きさ（`bench/results/npm-size.json`）：動いたのは 4 行だけで、GeoJSON ワーカー 38,528 → 38,472 B、surfaces 29,270 → 29,227 B、viewshed -5 B、式つき GeoJSON ワーカー +1 B。`mbt-map` と表示ワーカーは 1 B も変わらないので、描画のベンチは取り直していない。
 - 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1027、wasm-gc 1040、js 1087、native 1027）、npm のテスト 479 と大きさ、bench のテスト 23、pack test、ゴールデン 52 個すべて。
+
+**3：rc3 への引き上げ（2026-12-25、Phase 21 の点検の前にユーザー判断）**
+
+- 固定版：moonc v1.0.0-rc3+59b6157b9・moon 0.1.20261218（この Mac に入っていた版）。Linux x86_64 のアーカイブの sha256 は配布元の `.sha256` と一致、コアは取得したものを記録した。
+- rc3 の新しい警告 `pub_struct_all_private`（フィールドが全部 `priv` の `pub struct`）31 か所：`pub struct` を抽象型（`struct`、フィールドの `priv` を外す）にした。型は公開のまま、フィールドはこれまでどおり外から見えない。`.mbti` では `type X` になる（移植のモジュール `clipper`・`pbf`・`proj` を含む。公開する API の形は同じ）。`render_webgl2` の `Renderer` が抽象型になったので、それだけが使う `Gl`・`LineAtlas`・`PatternAtlas` は `priv` にした（`missing_priv`）。`based_int_float_literal`（16 進の整数を `Double` に使う）がテストに 1 か所。
+- 生成物は別のコミット：`.mbti` の見出しが「Generated using `moon info`」に、抽象型が `type X` に。`moon fmt` は 1 行だけ（`map/map.mbt` のフィールドの型を 1 行に）。
+- 大きさ（`bench/results/npm-size.json`）：多くが小さくなった。`mbt-map` 171,070 → 170,686 B、表示ワーカー 89,596 → 89,344、PDF の部分 24,145 → 23,937、式つき GeoJSON ワーカー -259、表の操作 -347、surfaces -238、DE-9IM -181、GeoTIFF -175、データのワーカー -145。大きくなったのは KML/GPX +78、Parquet +50、shapes +33、geometry +31 など。
+- 描画の CPU 時間（`render/run.mjs --uncapped`、2 回、M2・GPU）：pan 1.905・1.905 ms（rc1 の記録 2.13）、pan-back 1.885・1.425（2.165）、zoom-in 1.795・1.61、zoom-out 1.965・2.00。同じ回の MapLibre は pan 0.685・0.61、pan-back 1.245・1.525。遅くはなっていない（回ごとの揺れの範囲で、やや速い）。
+- 確かめ：`moon check --target all --deny-warn`、`moon test --target all`（wasm 1557、wasm-gc 1570、js 1618、native 1557）、npm のテスト 540 と大きさ、bench のテスト 30、ゴールデン 54 本すべて、pack test（chromium の 14 件）。ゴールデンの結果の差は、外のサーバのデータ（Esri のサンプル、GIBS の層の数）と、同じ地図を 2 回描いたときのアンチエイリアスの揺れ（print・export・raster・style、どれも上限の内側）だけ。lepcc は一度、比較相手の C++（ASan 版）が壊したデータの 1 件で返らなくなった。止めると golden はその 1 件を C++ が落ちた件として外す。単独で流し直すと止まらず、0 differ だった。
 
 **調べたこと**
 

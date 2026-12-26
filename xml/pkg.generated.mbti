@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/xml"
 
 import {
@@ -24,9 +24,7 @@ pub fn XmlError::message(Self) -> String
 pub fn XmlError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
-pub struct Document {
-  // private fields
-}
+type Document
 pub fn Document::attribute(Self, Int32, String) -> String?
 pub fn Document::attribute_count(Self, Int32) -> Int32
 pub fn Document::attribute_name(Self, Int32, Int32) -> String
@@ -44,9 +42,7 @@ pub fn Document::parent(Self, Int32) -> Int32?
 pub fn Document::parse(Bytes) -> Self raise XmlError
 pub fn Document::text(Self, Int32) -> String
 
-pub struct Names {
-  // private fields
-}
+type Names
 pub fn Names::add(Self, String) -> Int32
 pub fn Names::at(Self, Int32) -> String
 pub fn Names::find(Self, String) -> Int32

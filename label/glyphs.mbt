@@ -3,11 +3,11 @@
 /// sends each glyph once, so a bitmap left out of a rebuilt atlas (`keep`) waits in
 /// `old` until every worker has said it will send that glyph again (`forget`,
 /// `forgotten`): tiles made before then may still use it.
-pub struct GlyphStore[B] {
-  priv mut bitmaps : Map[Int32, B]
-  priv old : Map[Int32, B]
-  priv mut epoch : Int32
-  priv mut waits : Int32
+struct GlyphStore[B] {
+  mut bitmaps : Map[Int32, B]
+  old : Map[Int32, B]
+  mut epoch : Int32
+  mut waits : Int32
 }
 
 ///|

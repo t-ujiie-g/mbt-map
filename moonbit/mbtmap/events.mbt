@@ -151,9 +151,9 @@ fn event_of(kind : EventType, e : JsValue) -> Event {
 
 ///|
 /// A listener `Map::on` added; `off` removes it.
-pub struct Listener {
-  priv map : Map
-  priv args : FixedArray[JsValue]
+struct Listener {
+  map : Map
+  args : FixedArray[JsValue]
 }
 
 ///|

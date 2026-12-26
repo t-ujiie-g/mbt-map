@@ -30,20 +30,20 @@ let xml_namespace : String = "http://www.w3.org/XML/1998/namespace"
 /// A parsed document, nodes in document order (an element's descendants follow it
 /// up to its `end`); per node a name id (or `text_name`, ...), the text's byte or
 /// the element's attribute range in `starts`/`stops`, and a namespace id (-1: none).
-pub struct Document {
-  priv src : Bytes
-  priv names : Array[Int32]
-  priv ends : Array[Int32]
-  priv parents : Array[Int32]
-  priv starts : Array[Int32]
-  priv stops : Array[Int32]
-  priv nss : Array[Int32]
-  priv attr_names : Array[String]
-  priv attr_values : Array[String]
-  priv attr_nss : Array[Int32]
-  priv qnames : Names
-  priv locals : Array[String]
-  priv uris : Names
+struct Document {
+  src : Bytes
+  names : Array[Int32]
+  ends : Array[Int32]
+  parents : Array[Int32]
+  starts : Array[Int32]
+  stops : Array[Int32]
+  nss : Array[Int32]
+  attr_names : Array[String]
+  attr_values : Array[String]
+  attr_nss : Array[Int32]
+  qnames : Names
+  locals : Array[String]
+  uris : Names
 }
 
 ///|

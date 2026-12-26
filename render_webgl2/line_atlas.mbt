@@ -35,7 +35,7 @@ priv struct DashRange {
 ///|
 /// A port of MapLibre's `LineAtlas`: dash patterns as signed distance fields
 /// (128 at a dash's edge), one byte per pixel, each pattern written once.
-struct LineAtlas {
+priv struct LineAtlas {
   data : FixedArray[Byte]
   entries : Array[(Array[Double], Bool, DashEntry?)]
   mut next_row : Int32

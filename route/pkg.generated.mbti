@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/route"
 
 import {
@@ -14,9 +14,7 @@ pub fn snap_lines(Array[Double], Array[(Int32, Int32)], Double, trig? : @trig.Tr
 // Errors
 
 // Types and methods
-pub struct Network {
-  // private fields
-}
+type Network
 pub fn Network::compacted_vertices(Self) -> Int32
 pub fn Network::find_path(Self, Double, Double, Double, Double) -> (Array[(Double, Double)], Double)?
 pub fn Network::new(@geom.Table, tolerance? : Double, snap? : Double, trig? : @trig.Trig) -> Self?

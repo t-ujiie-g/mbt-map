@@ -103,7 +103,7 @@
       "ok": true,
       "mean": 0.003,
       "p99": 0,
-      "max": 40
+      "max": 39
     },
     {
       "paint": "globe",
@@ -159,7 +159,7 @@
       "ok": true,
       "mean": 0.003,
       "p99": 0,
-      "max": 40
+      "max": 39
     },
     {
       "paint": "vertical-perspective",

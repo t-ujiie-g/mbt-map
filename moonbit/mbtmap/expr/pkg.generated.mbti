@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap/expr"
 
 import {
@@ -89,9 +89,7 @@ pub(all) enum Curve {
   CubicBezier(Double, Double, Double, Double)
 }
 
-pub struct Expr {
-  // private fields
-}
+type Expr
 pub fn Expr::to_json(Self) -> @json.Json
 
 // Type aliases

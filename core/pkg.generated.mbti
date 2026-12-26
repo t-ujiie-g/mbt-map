@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap_engine/core"
 
 import {
@@ -157,16 +157,12 @@ pub fn BBox::is_empty(Self) -> Bool
 pub fn BBox::not_equal(Self, Self) -> Bool
 pub fn BBox::to_repr(Self) -> @debug.Repr
 
-pub struct Bezier {
-  // private fields
-}
+type Bezier
 pub fn Bezier::at(Self, Double) -> Double
 pub fn Bezier::ease() -> Self
 pub fn Bezier::new(Double, Double, Double, Double) -> Self
 
-pub struct ByteReader {
-  // private fields
-}
+type ByteReader
 pub fn ByteReader::done(Self) -> Bool
 pub fn ByteReader::f64(Self) -> Double
 pub fn ByteReader::fail(Self) -> Unit
@@ -179,9 +175,7 @@ pub fn ByteReader::u32(Self) -> Int32
 pub fn ByteReader::u8(Self) -> Int32
 pub fn ByteReader::utf8(Self) -> String
 
-pub struct ByteWriter {
-  // private fields
-}
+type ByteWriter
 pub fn ByteWriter::append(Self, Self) -> Unit
 pub fn ByteWriter::clear(Self) -> Unit
 pub fn ByteWriter::f32(Self, Double) -> Unit
@@ -221,9 +215,7 @@ pub fn CameraTarget::not_equal(Self, Self) -> Bool
 pub fn CameraTarget::padding_from(Self, Padding) -> Padding?
 pub fn CameraTarget::to_repr(Self) -> @debug.Repr
 
-pub struct Ease {
-  // private fields
-}
+type Ease
 pub fn Ease::at(Self, Double) -> Camera
 pub fn Ease::padding_at(Self, Double) -> Padding
 

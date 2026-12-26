@@ -1,7 +1,7 @@
 ///|
 /// Minimal protobuf encoder, for building test data and fixtures.
-pub struct Writer {
-  priv buf : Array[Byte]
+struct Writer {
+  buf : Array[Byte]
 }
 
 ///|

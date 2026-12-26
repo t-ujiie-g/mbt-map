@@ -1,12 +1,12 @@
 ///|
 /// Draws packed tile layers with WebGL2. Colors are straight RGBA in [0, 1];
 /// sizes are in device pixels unless noted.
-pub struct Renderer {
-  priv gl : Gl
-  priv atlas : LineAtlas
-  priv patterns : PatternAtlas
-  priv icons : PatternAtlas
-  priv mut glyph_side : Int32
+struct Renderer {
+  gl : Gl
+  atlas : LineAtlas
+  patterns : PatternAtlas
+  icons : PatternAtlas
+  mut glyph_side : Int32
 }
 
 ///|

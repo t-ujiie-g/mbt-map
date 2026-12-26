@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/mbtmap/style"
 
 import {
@@ -42,22 +42,16 @@ pub fn video_source(urls~ : Array[String], coordinates~ : @json.Json) -> Source
 // Errors
 
 // Types and methods
-pub struct Layer {
-  // private fields
-}
+type Layer
 pub fn Layer::id(Self) -> String
 pub fn Layer::json(@json.Json) -> Self
 pub fn Layer::to_json(Self) -> @json.Json
 
-pub struct Source {
-  // private fields
-}
+type Source
 pub fn Source::json(@json.Json) -> Self
 pub fn Source::to_json(Self) -> @json.Json
 
-pub struct Style {
-  // private fields
-}
+type Style
 pub fn Style::json(@json.Json) -> Self
 pub fn Style::new(sources~ : Array[(String, Source)], layers~ : Array[Layer], name? : String, sprite? : String, glyphs? : String, center? : (Double, Double), zoom? : Double, bearing? : Double, pitch? : Double, terrain? : @json.Json, sky? : @json.Json, projection? : @json.Json, light? : @json.Json) -> Self
 pub fn Style::to_json(Self) -> @json.Json

@@ -28,7 +28,7 @@
       ],
       "maxSize": 300,
       "split": {
-        "differ": 5048,
+        "differ": 5026,
         "mean": 0.001,
         "p99": 0,
         "max": 11
@@ -91,7 +91,7 @@
       ],
       "maxSize": 256,
       "split": {
-        "differ": 36327,
+        "differ": 36325,
         "mean": 0.012,
         "p99": 0,
         "max": 236

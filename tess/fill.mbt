@@ -37,14 +37,14 @@ pub fn FillBuffers::num_vertices(self : FillBuffers) -> Int32 {
 ///|
 /// Triangulates polygon features. Reuse one instance; its scratch buffers keep
 /// their capacity, so steady-state use does not allocate.
-pub struct FillTessellator {
-  priv earcut : Earcut
-  priv areas : Array[Double]
-  priv polygon_rings : Array[Int32]
-  priv polygon_starts : Array[Int32]
-  priv flat : Array[Int32]
-  priv hole_starts : Array[Int32]
-  priv triangles : Array[Int32]
+struct FillTessellator {
+  earcut : Earcut
+  areas : Array[Double]
+  polygon_rings : Array[Int32]
+  polygon_starts : Array[Int32]
+  flat : Array[Int32]
+  hole_starts : Array[Int32]
+  triangles : Array[Int32]
 }
 
 ///|

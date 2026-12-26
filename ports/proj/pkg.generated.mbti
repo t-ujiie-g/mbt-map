@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "t-ujiie-g/proj"
 
 import {
@@ -13,9 +13,7 @@ pub fn transform(Crs, Crs, Double, Double) -> (Double, Double)?
 // Errors
 
 // Types and methods
-pub struct Crs {
-  // private fields
-}
+type Crs
 pub fn Crs::from_epsg(Int32, trig? : @trig.Trig) -> Self?
 pub fn Crs::is_geographic(Self) -> Bool
 pub fn Crs::new(Definition, trig? : @trig.Trig) -> Self?

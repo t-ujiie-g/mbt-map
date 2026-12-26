@@ -32,16 +32,16 @@
     {
       "check": "f=json",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Military/FeatureServer/3",
-      "features": 117,
+      "features": 127,
       "ok": true
     },
     {
       "check": "f=pbf",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Military/FeatureServer/3",
-      "features": 117,
+      "features": 127,
       "bytes": [
-        8475,
-        35480
+        9093,
+        38347
       ],
       "ok": true
     },
@@ -64,48 +64,48 @@
     {
       "check": "f=json",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Military/FeatureServer/9",
-      "features": 144,
+      "features": 183,
       "ok": true
     },
     {
       "check": "f=pbf",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Military/FeatureServer/9",
-      "features": 144,
+      "features": 183,
       "bytes": [
-        14600,
-        52421
+        18075,
+        66025
       ],
       "ok": true
     },
     {
       "check": "f=json",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Wildfire/FeatureServer/1",
-      "features": 70,
+      "features": 1,
       "ok": true
     },
     {
       "check": "f=pbf",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Wildfire/FeatureServer/1",
-      "features": 70,
+      "features": 1,
       "bytes": [
-        14887,
-        95453
+        489,
+        1337
       ],
       "ok": true
     },
     {
       "check": "f=json",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Wildfire/FeatureServer/2",
-      "features": 1000,
+      "features": 13,
       "ok": true
     },
     {
       "check": "f=pbf",
       "layer": "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Wildfire/FeatureServer/2",
-      "features": 1000,
+      "features": 13,
       "bytes": [
-        174696,
-        693339
+        2146,
+        7504
       ],
       "ok": true
     },

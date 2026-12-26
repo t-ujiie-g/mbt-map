@@ -33,10 +33,10 @@ pub fn TilerOptions::default() -> TilerOptions {
 ///|
 /// Cuts a table's features into vector tiles: some up front, the rest when
 /// `tile` asks for them (geojson-vt's `GeoJSONVT` with a `TileIndex`, updateable).
-pub struct Tiler {
-  priv options : TilerOptions
-  priv tiles : Map[Int64, Tile]
-  priv source : Source
+struct Tiler {
+  options : TilerOptions
+  tiles : Map[Int64, Tile]
+  source : Source
 }
 
 ///|
