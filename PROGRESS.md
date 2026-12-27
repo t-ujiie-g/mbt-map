@@ -2,9 +2,9 @@
 
 Where things stand, decisions and open issues. The development history before this repository (Phases 0–20, measurements and reviews) stays in the previous repository `t-ujiie-g/mbmap`; this file starts afresh.
 
-## 現在の状況（2026-12-26）
+## 現在の状況（2026-12-27）
 
-- **いま**（2026-12-26）：Phase 21（時間・比較・印刷）は 21.1〜21.8 が済んだ（下の Phase 21 の行）。MoonBit の固定版を rc3 に上げた後、Phase 21 の点検（リファクタリング、セキュリティチェック、ミューテーションテストを PR ごとに）も済んだ。その前の段（2026-11-17 まで）：単独で使える移植 11 個を `ports/` に切り出して mooncakes に公開し、テーブルの段階（T.1〜T.6c）を済ませた。
+- **いま**（2026-12-27）：0.3.0 を公開した（Phase 21 の時間・比較・印刷、MoonBit rc3、移植 4 つの新しい版）。次の段階はまだ決めていない（2026-12-27 のユーザー判断で、しばらく休む）。Phase 21 は 21.1〜21.8 と点検（リファクタリング、セキュリティチェック、ミューテーションテストを PR ごとに）まで済んだ。その前の段（2026-11-17 まで）：単独で使える移植 11 個を `ports/` に切り出して mooncakes に公開し、テーブルの段階（T.1〜T.6c）を済ませた。
 - **済んだ段階**（どれも下に日付つきの節がある。決めたことは次の節「進め方と名前の決定」）：
   - 移行：mbmap の Phase 0〜20 とその後の点検（mbmap #165 まで）を、このリポジトリへ移して改名した。
   - MoonBit の API：`mbt-map/moonbit` の入口、型付きの `mbtmap`（地図、カメラ、イベント、生成したスタイルと式）、rabbita の部品 `mbtmap_rabbita` とデモ。
@@ -13,7 +13,7 @@ Where things stand, decisions and open issues. The development history before th
   - 公開の流れ：タグで npm への段階公開と GitHub のリリース、mooncakes は手で。
   - 公開前の直し：3D Tiles の読み直しの繰り返し、出典の HTML、地形で手前の低い土地が描かれない件、CDN から HTML 1 枚で読む、グリフのアトラスがあふれる件、世界のコピー（`renderWorldCopies`）、トップの地図、Firefox と WebKit での pack test、タッチ操作がページに漏れる件と `idle`（公開前の QA）、`updateData` の「全部消して足す」で描画側の属性が消える件・背景レイヤーの描く順・DEM より大きく引いた地形でページが固まる件。
   - 0.1.1：公開後の小さい直し（`interactive: false` の tabindex、属性テーブルの `reveal` と 180° またぎの `zoomTo`、値が 1 つのクラスの凡例、`protomaps` のフィクスチャ）、3D レイヤーの半球光（`hemisphere`）、測地バッファを日付変更線と極で切る・MultiPoint は点ごとの円、サンプルの import map を使う入口だけに。
-- **次**：0.3.0 の公開はユーザー（版上げは済み：npm と MoonBit の API は 0.3.0、移植は `clipper`・`pbf`・`mvt` 0.1.1、`proj` 0.1.2。rc3 で抽象型になった型と、`mvt` が使う `pbf` の版）。次の段階は VISION §8 をユーザーと確かめてから。0.2.1・0.2.2 は公開済み。
+- **次**：未定。始めるときは VISION §8 と §5 の「後回し」、下の「未解決」からユーザーと選ぶ。0.3.0 は公開済み（npm と MoonBit の API は 0.3.0、移植は `clipper`・`pbf`・`mvt` 0.1.1、`proj` 0.1.2）。
 - **MoonBit 1.0 RC**（2026-11-29〜、下の節）：固定版を moonc v1.0.0-rc1・moon 0.1.20261126 に上げ、非推奨の 8 か所を直した。2026-12-25 に rc3（moonc v1.0.0-rc3・moon 0.1.20261218）へ上げた。既定で切られている警告のうち 3 つを全モジュールで有効にした。`moon prove` は見送り。
 - **ミューテーションテスト**（2026-11-29、下の節）：`bench/` に手元のコマンドを足し、`ports/pbf` と `ports/robust` のテストを直した。続けて移植の全部へ広げ、不具合を 2 件直した（`tiff` の SLONG8、`geodesic` の `densify` の上限）。続けて `proj` の Bonne（南の標準緯線）の逆変換と `geodesic` の `circle` の負の点数を直した。
 - **0.2.2**（2026-11-30）：上の不具合の修正をまとめた版。版の番号と CHANGELOG を 0.2.2 にし、コードが変わった移植 `tiff`・`geodesic`・`proj` を 0.1.1 にした。タグ、npm の承認、mooncakes への公開はユーザー。
